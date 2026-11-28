@@ -8,13 +8,18 @@
 <body>
   <h1>Panel principal</h1>
   <p id="saludo"></p>
-   <button onclick="cerrarSesion()">Cerrar sesión</button>
+  <button onclick="cerrarSesion()">Cerrar sesión</button>
+
   <p><a href="sucursales.html">Sucursales</a></p>
+  <p id="enlaceUsuarios" hidden><a href="usuarios.html">Usuarios</a></p>
+  <p><a href="cuenta.html">Mi cuenta</a></p>
+
   <script src="js/auth.js"></script>
   <script>
     const sesion = validarAcceso();
     if (sesion) {
       document.getElementById('saludo').textContent = 'Hola, ' + sesion.usuario.nombre;
+      document.getElementById('enlaceUsuarios').hidden = sesion.usuario.rol !== 'propietario';
     }
   </script>
 </body>

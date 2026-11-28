@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OralDesk - Mi cuenta</title>
+</head>
+<body>
+  <p><a href="principal.html">← Volver al panel</a></p>
+  <h1>Mi cuenta</h1>
+  <p id="datos"></p>
+
+  <h2>Cambiar mi contraseña</h2>
+  <form id="formPassword" autocomplete="off">
+    <p><label>Contraseña actual: <input name="actual" type="password" maxlength="72" required autocomplete="current-password"></label></p>
+    <p><label>Contraseña nueva (mínimo 8 caracteres): <input name="nueva" type="password" minlength="8" maxlength="72" required autocomplete="new-password"></label></p>
+    <p><label>Repite la nueva: <input name="nueva2" type="password" minlength="8" maxlength="72" required autocomplete="new-password"></label></p>
+    <p><button type="submit" id="btnCambiar">Cambiar contraseña</button></p>
+    <p id="mensaje"></p>
+  </form>
+
+  <script src="js/auth.js"></script>
+  <script src="js/cuenta.js"></script>
+</body>
+</html>

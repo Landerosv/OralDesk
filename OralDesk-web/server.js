@@ -21,6 +21,7 @@
     app.use(express.static(path.join(__dirname, 'public')));
     app.use('/api/auth', require('./routes/auth'));
     app.use('/api/sucursales', require('./routes/sucursales'));
+    app.use('/api/usuarios', require('./routes/usuarios'));
     
     // Errores (siempre al final)
     app.use('/api', rutaNoEncontrada);

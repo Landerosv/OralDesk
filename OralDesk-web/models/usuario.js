@@ -1,13 +1,21 @@
 const mongoose = require('mongoose');
 
 const usuarioSchema = new mongoose.Schema({
-  nombre: { type: String, required: [true, 'El nombre es obligatorio'], trim: true },
+    nombre: {
+      type: String,
+      required: [true, 'El nombre es obligatorio'],
+      trim: true,
+      set: (v) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : v),
+      maxlength: [80, 'El nombre no puede pasar de 80 caracteres'],
+      match: [/\p{L}/u, 'El nombre debe contener al menos una letra']
+    },
   correo: {
     type: String,
     required: [true, 'El correo es obligatorio'],
     unique: true,
     lowercase: true,
     trim: true,
+    maxlength: [254, 'El correo no puede pasar de 254 caracteres'],
     match: [/^[^@\s]+@[^@\s]+\.[^@\s]+$/, 'El correo no tiene un formato válido']
   },
   password: { type: String, required: [true, 'La contraseña es obligatoria'], select: false },
@@ -21,7 +29,7 @@ const usuarioSchema = new mongoose.Schema({
     immutable: true, // un usuario no puede cambiarse de organización después de creado
     index: true
   },
-  
+  passwordCambiadoEn: { type: Date },
   activo: { type: Boolean, default: true },
   intentosFallidos: { type: Number, default: 0 },
   bloqueadoHasta: { type: Date }

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OralDesk - Usuarios</title>
+</head>
+<body>
+  <p><a href="principal.html">← Volver al panel</a></p>
+  <h1>Usuarios</h1>
+
+  <section>
+    <h2 id="tituloForm">Nuevo usuario (personal)</h2>
+    <form id="formUsuario" autocomplete="off">
+      <p><label>Nombre: <input name="nombre" maxlength="80" required></label></p>
+      <p><label>Correo: <input name="correo" type="email" maxlength="254" required autocomplete="off"></label></p>
+      <p><label><span id="textoPassword">Contraseña (mínimo 8 caracteres)</span>:
+        <input name="password" type="password" minlength="8" maxlength="72" required autocomplete="new-password"></label></p>
+            <p><label>Repite la contraseña: <input name="password2" type="password" minlength="8" maxlength="72" autocomplete="new-password"></label></p>
+        <p><label><input name="esDentista" type="checkbox"> Atiende como dentista</label></p>
+      <p>
+        <button type="submit" id="btnGuardar">Crear usuario</button>
+        <button type="button" id="btnCancelar" hidden>Cancelar edición</button>
+      </p>
+      <p id="mensajeForm"></p>
+    </form>
+  </section>
+
+  <h2>Lista</h2>
+  <form id="formFiltro">
+    <input name="buscar" placeholder="Buscar por nombre o correo" maxlength="50">
+    <select name="activo">
+      <option value="">Todos</option>
+      <option value="true">Activos</option>
+      <option value="false">Inactivos</option>
+    </select>
+    <button type="submit">Buscar</button>
+  </form>
+  <p id="mensaje"></p>
+  <table border="1">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Correo</th>
+        <th>Rol</th>
+        <th>Dentista</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody id="tabla"></tbody>
+  </table>
+
+  <script src="js/auth.js"></script>
+  <script src="js/usuarios.js"></script>
+</body>
+</html>

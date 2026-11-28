@@ -22,9 +22,13 @@
 
     try {
       // Se consulta la base: el token solo dice quién eres, no si todavía tienes acceso
-      const usuario = await Usuario.findById(datos.id).select('rol activo organizacionId');
+      const usuario = await Usuario.findById(datos.id).select('rol activo organizacionId passwordCambiadoEn');
       if (!usuario || !usuario.activo) {
         return res.status(401).json({ msg: 'Tu cuenta está desactivada o ya no existe.' });
+      }
+      // Los tokens emitidos antes de un cambio de contraseña dejan de valer
+      if (usuario.passwordCambiadoEn && datos.iat < Math.floor(usuario.passwordCambiadoEn.getTime() / 1000)) {
+        return res.status(401).json({ msg: 'Tu contraseña cambió. Inicia sesión de nuevo.' });
       }
       const organizacionActiva = await Organizacion.exists({ _id: usuario.organizacionId, activo: true });
       if (!organizacionActiva) {

@@ -1,6 +1,7 @@
 
 const Sucursal = require('../models/sucursal');
 const { HttpError } = require('../middlewares/errorHandler');
+const { deMiOrganizacion } = require('../utils/organizacion');
 const MAX_SUCURSALES_ACTIVAS = 20; 
 const CAMPOS = ['nombre', 'direccion', 'telefono', 'horaApertura', 'horaCierre', 'consultorios', 'activo'];
 
@@ -17,12 +18,6 @@ const CAMPOS = ['nombre', 'direccion', 'telefono', 'horaApertura', 'horaCierre',
     if (sucursal.horaApertura >= sucursal.horaCierre) {
       throw new HttpError(400, 'La hora de apertura debe ser anterior a la de cierre');
     }
-  }
-
-  // Limita toda consulta a la organización de quien hace la petición.
-  // El organizacionId sale del token, nunca de lo que mande la pantalla.
-  function deMiOrganizacion(req, extra = {}) {
-    return { ...extra, organizacionId: req.usuario.organizacionId };
   }
 
   // Revisa que la organización no pase del máximo de sucursales activas
