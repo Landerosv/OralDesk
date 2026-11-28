@@ -8,16 +8,51 @@
 <body>
   <p><a href="principal.html">← Volver al panel</a></p>
   <h1>Mi cuenta</h1>
-  <p id="datos"></p>
 
-  <h2>Cambiar mi contraseña</h2>
-  <form id="formPassword" autocomplete="off">
-    <p><label>Contraseña actual: <input name="actual" type="password" maxlength="72" required autocomplete="current-password"></label></p>
-    <p><label>Contraseña nueva (mínimo 8 caracteres): <input name="nueva" type="password" minlength="8" maxlength="72" required autocomplete="new-password"></label></p>
-    <p><label>Repite la nueva: <input name="nueva2" type="password" minlength="8" maxlength="72" required autocomplete="new-password"></label></p>
-    <p><button type="submit" id="btnCambiar">Cambiar contraseña</button></p>
-    <p id="mensaje"></p>
-  </form>
+  <nav>
+    <button type="button" data-pestana="perfil">Perfil</button>
+    <button type="button" data-pestana="seguridad">Seguridad</button>
+    <button type="button" data-pestana="clinica" id="tabClinica" hidden>Mi clínica</button>
+  </nav>
+  <p id="mensajeGeneral"></p>
+
+  <section id="perfil" data-seccion>
+    <h2>Perfil</h2>
+    <p>Correo: <span id="datoCorreo"></span></p>
+    <p>Rol: <span id="datoRol"></span> · Atiende como dentista: <span id="datoDentista"></span></p>
+    <p>Clínica: <span id="datoClinica"></span></p>
+    <p>Miembro desde: <span id="datoDesde"></span></p>
+    <form id="formPerfil">
+      <p><label>Nombre: <input name="nombre" maxlength="80" required></label></p>
+      <p><button type="submit">Guardar nombre</button></p>
+      <p id="mensajePerfil"></p>
+    </form>
+  </section>
+
+  <section id="seguridad" data-seccion hidden>
+    <h2>Cambiar mi contraseña</h2>
+    <form id="formPassword" autocomplete="off">
+      <p><label>Contraseña actual: <input name="actual" type="password" maxlength="72" required autocomplete="current-password"></label></p>
+      <p><label>Contraseña nueva (mínimo 8 caracteres): <input name="nueva" type="password" minlength="8" maxlength="72" required autocomplete="new-password"></label></p>
+      <p><label>Repite la nueva: <input name="nueva2" type="password" minlength="8" maxlength="72" required autocomplete="new-password"></label></p>
+      <p><button type="submit">Cambiar contraseña</button></p>
+      <p id="mensajePassword"></p>
+    </form>
+
+    <h2>Sesiones</h2>
+    <p>Si crees que alguien más usó tu cuenta, cierra todas tus sesiones. También se cerrará esta.</p>
+    <p><button type="button" id="btnCerrarTodas">Cerrar sesión en todos los dispositivos</button></p>
+    <p id="mensajeSesiones"></p>
+  </section>
+
+  <section id="clinica" data-seccion hidden>
+    <h2>Mi clínica</h2>
+    <form id="formClinica">
+      <p><label>Nombre de la clínica: <input name="nombre" maxlength="100" required></label></p>
+      <p><button type="submit">Guardar</button></p>
+      <p id="mensajeClinica"></p>
+    </form>
+  </section>
 
   <script src="js/auth.js"></script>
   <script src="js/cuenta.js"></script>

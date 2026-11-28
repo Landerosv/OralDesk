@@ -58,4 +58,15 @@ async function api(url, metodo = 'GET', cuerpo) {
   }
 
   return { ok: respuesta.ok, status: respuesta.status, datos };
+} 
+
+// Actualiza los datos del usuario guardados en el navegador (por ejemplo, tras cambiar el nombre)
+function actualizarUsuarioGuardado(cambios) {
+  const almacen = localStorage.getItem('usuario') ? localStorage : sessionStorage;
+  try {
+    const actual = JSON.parse(almacen.getItem('usuario') || '{}');
+    almacen.setItem('usuario', JSON.stringify({ ...actual, ...cambios }));
+  } catch (error) {
+    // si el dato guardado estaba dañado, no se hace nada
+  }
 }

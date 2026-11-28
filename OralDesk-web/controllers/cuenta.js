@@ -2,7 +2,7 @@ const bcrypt = require('bcryptjs');
 const Usuario = require('../models/usuario');
 const { HttpError } = require('../middlewares/errorHandler');
 const { registrarFallo } = require('./auth');
-
+const Organizacion = require('../models/organizacion');
 // PUT /api/auth/password  (cualquier usuario con sesión, cambia SU contraseña)
 async function cambiarPassword(req, res, next) {
   try {
@@ -49,4 +49,61 @@ async function cambiarPassword(req, res, next) {
   }
 }
 
-module.exports = { cambiarPassword };
+///// acomodar
+// GET /api/cuenta
+async function obtenerCuenta(req, res, next) {
+  try {
+    const usuario = await Usuario.findById(req.usuario.id).select('nombre correo rol esDentista createdAt');
+    const organizacion = await Organizacion.findById(req.usuario.organizacionId).select('nombre');
+    if (!usuario || !organizacion) throw new HttpError(404, 'Cuenta no encontrada');
+    res.status(200).json({ usuario, organizacion });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// PUT /api/cuenta  (solo el nombre; el correo es el identificador de acceso y no se cambia aquí)
+async function actualizarPerfil(req, res, next) {
+  try {
+    const { nombre } = req.body || {};
+    if (typeof nombre !== 'string' || !nombre.trim()) throw new HttpError(400, 'El nombre es obligatorio');
+
+    const usuario = await Usuario.findById(req.usuario.id);
+    if (!usuario) throw new HttpError(404, 'Usuario no encontrado');
+    usuario.nombre = nombre;
+    await usuario.save();
+    res.status(200).json(usuario);
+  } catch (error) {
+    next(error);
+  }
+}
+
+// POST /api/cuenta/cerrar-sesiones
+// Reutiliza passwordCambiadoEn: todo token emitido antes de esta fecha deja de valer
+async function cerrarSesiones(req, res, next) {
+  try {
+    await Usuario.updateOne({ _id: req.usuario.id }, { passwordCambiadoEn: new Date() });
+    res.status(200).json({ msg: 'Se cerraron todas tus sesiones. Inicia sesión de nuevo.' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// PUT /api/cuenta/organizacion  (solo el propietario)
+async function actualizarOrganizacion(req, res, next) {
+  try {
+    const { nombre } = req.body || {};
+    if (typeof nombre !== 'string' || !nombre.trim()) {
+      throw new HttpError(400, 'El nombre de la clínica es obligatorio');
+    }
+    const organizacion = await Organizacion.findById(req.usuario.organizacionId);
+    if (!organizacion) throw new HttpError(404, 'Organización no encontrada');
+    organizacion.nombre = nombre;
+    await organizacion.save();
+    res.status(200).json(organizacion);
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { cambiarPassword, obtenerCuenta, actualizarPerfil, cerrarSesiones, actualizarOrganizacion };

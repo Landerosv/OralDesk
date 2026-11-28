@@ -6,7 +6,9 @@
       type: String,
       required: [true, 'El nombre de la organización es obligatorio'],
       trim: true,
-      maxlength: [100, 'El nombre no puede pasar de 100 caracteres']
+      set: (v) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : v),
+      maxlength: [100, 'El nombre no puede pasar de 100 caracteres'],
+      match: [/\p{L}/u, 'El nombre debe contener al menos una letra']
     },
       activo: { type: Boolean, default: true }
   }, { timestamps: true });
