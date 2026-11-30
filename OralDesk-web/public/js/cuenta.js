@@ -15,7 +15,7 @@ document.querySelectorAll('[data-pestana]').forEach((b) =>
   b.addEventListener('click', () => mostrarPestana(b.dataset.pestana))
 );
 if (esPropietario) document.getElementById('tabClinica').hidden = false; // solo comodidad: la API lo exige igual
-
+document.getElementById('filaDentista').hidden = !esPropietario;
 // --- Envío genérico: bloquea el botón, muestra errores y llama a alExito si salió bien ---
 async function enviar(boton, mensajeEl, peticion, alExito) {
   mensajeEl.textContent = '';
@@ -50,6 +50,7 @@ async function cargarCuenta() {
     document.getElementById('datoClinica').textContent = organizacion.nombre;
     document.getElementById('datoDesde').textContent = new Date(usuario.createdAt).toLocaleDateString('es-MX');
     formPerfil.elements.nombre.value = usuario.nombre;
+    formPerfil.elements.esDentista.checked = usuario.esDentista;
     formClinica.elements.nombre.value = organizacion.nombre;
     mensajeGeneral.textContent = '';
   } catch (error) {
@@ -60,14 +61,19 @@ async function cargarCuenta() {
 // --- Perfil ---
 formPerfil.addEventListener('submit', (evento) => {
   evento.preventDefault();
+  const datos = { nombre: formPerfil.elements.nombre.value.trim() };
+  if (esPropietario) datos.esDentista = formPerfil.elements.esDentista.checked;
+
   enviar(
     formPerfil.querySelector('button'),
     document.getElementById('mensajePerfil'),
-    () => api('/api/cuenta', 'PUT', { nombre: formPerfil.elements.nombre.value.trim() }),
-    (datos) => {
-      actualizarUsuarioGuardado({ nombre: datos.nombre });
-      formPerfil.elements.nombre.value = datos.nombre;
-      document.getElementById('mensajePerfil').textContent = 'Nombre actualizado.';
+    () => api('/api/cuenta', 'PUT', datos),
+    (respuesta) => {
+      actualizarUsuarioGuardado({ nombre: respuesta.nombre, esDentista: respuesta.esDentista });
+      formPerfil.elements.nombre.value = respuesta.nombre;
+      formPerfil.elements.esDentista.checked = respuesta.esDentista;
+      document.getElementById('datoDentista').textContent = respuesta.esDentista ? 'Sí' : 'No';
+      document.getElementById('mensajePerfil').textContent = 'Perfil actualizado.';
     }
   );
 });

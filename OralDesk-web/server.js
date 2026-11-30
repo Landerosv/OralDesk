@@ -23,6 +23,7 @@
     app.use('/api/sucursales', require('./routes/sucursales'));
     app.use('/api/usuarios', require('./routes/usuarios'));
     app.use('/api/cuenta', require('./routes/cuenta'));
+    app.use('/api/pacientes', require('./routes/pacientes'));
     // Errores (siempre al final)
     app.use('/api', rutaNoEncontrada);
     app.use(manejadorErrores);

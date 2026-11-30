@@ -136,7 +136,7 @@ async function cambiarEstado(u) {
 
       if (!r.ok) {
         mensajeForm.textContent = r.datos.msg || 'No se pudo guardar.';
-        return; // el formulario conserva lo escrito para que corrija
+        return; 
       }
 
     limpiarFormulario();
@@ -154,6 +154,6 @@ async function cambiarEstado(u) {
     cargarUsuarios();
   });
 
+  formFiltro.elements.activo.addEventListener('change', cargarUsuarios);
   btnCancelar.addEventListener('click', limpiarFormulario);
-
   if (esPropietario) cargarUsuarios();

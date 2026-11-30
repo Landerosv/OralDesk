@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OralDesk - Pacientes</title>
+</head>
+<body>
+  <p><a href="principal.html">← Volver al panel</a></p>
+  <h1>Pacientes</h1>
+
+  <section>
+    <h2 id="tituloForm">Nuevo paciente</h2>
+    <form id="formPaciente" autocomplete="off">
+      <p><label>Nombre: <input name="nombre" maxlength="80" required></label></p>
+      <p><label>Apellidos: <input name="apellidos" maxlength="80" required></label></p>
+      <p><label>Fecha de nacimiento: <input name="fechaNacimiento" type="date" min="1900-01-01" required></label></p>
+      <p><label>Teléfono (10 dígitos): <input name="telefono" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="Escribe 10 dígitos, solo números" required></label></p>
+      <p><label>Correo (opcional): <input name="correo" type="email" maxlength="254"></label></p>
+      <p><label>Dirección (opcional): <input name="direccion" maxlength="200"></label></p>
+
+      <fieldset>
+        <legend>Contacto de emergencia</legend>
+        <p id="avisoContacto"></p>
+        <p><label>Nombre: <input name="contactoNombre" maxlength="80"></label></p>
+        <p><label>Teléfono (10 dígitos): <input name="contactoTelefono" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="Escribe 10 dígitos, solo números"></label></p>
+      </fieldset>
+
+      <p>
+        <button type="submit" id="btnGuardar">Registrar paciente</button>
+        <button type="button" id="btnCancelar" hidden>Cancelar edición</button>
+      </p>
+      <p id="mensajeForm"></p>
+    </form>
+  </section>
+
+  <h2>Lista</h2>
+  <form id="formFiltro">
+    <input name="buscar" placeholder="Buscar por nombre, apellidos, teléfono o correo" maxlength="100" size="45">
+    <select name="activo">
+      <option value="true">Activos</option>
+      <option value="false">Inactivos</option>
+      <option value="">Todos</option>
+    </select>
+    <button type="submit">Buscar</button>
+  </form>
+  <p id="mensaje"></p>
+  <table border="1">
+    <thead>
+      <tr>
+        <th>Paciente</th>
+        <th>Edad</th>
+        <th>Teléfono</th>
+        <th>Correo</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody id="tabla"></tbody>
+  </table>
+  <p>
+    <button type="button" id="btnAnterior">← Anterior</button>
+    <span id="infoPagina"></span>
+    <button type="button" id="btnSiguiente">Siguiente →</button>
+  </p>
+
+  <script src="js/auth.js"></script>
+  <script src="js/pacientes.js"></script>
+</body>
+</html>
