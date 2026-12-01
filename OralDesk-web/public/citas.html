@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OralDesk - Citas</title>
+</head>
+<body>
+  <p><a href="principal.html">← Volver al panel</a></p>
+  <h1>Citas</h1>
+
+  <section>
+    <h2 id="tituloForm">Nueva cita</h2>
+    <form id="formCita" autocomplete="off">
+      <fieldset>
+        <legend>Paciente</legend>
+        <p>
+          <label>Buscar: <input id="buscarPaciente" placeholder="Nombre, apellidos o teléfono" maxlength="100" size="35"></label>
+          <button type="button" id="btnBuscarPaciente">Buscar</button>
+        </p>
+        <p><label>Paciente: <select name="pacienteId" required></select></label></p>
+      </fieldset>
+
+      <p><label>Dentista: <select name="dentistaId" required></select></label></p>
+      <p>
+        <label>Sucursal: <select name="sucursalId" required></select></label>
+        <span id="horarioSucursal"></span>
+      </p>
+      <p><label>Fecha: <input name="fecha" type="date" required></label></p>
+      <p>
+        <label>Hora de inicio: <input name="horaInicio" type="time" step="300" required></label>
+        <label>Hora de fin: <input name="horaFin" type="time" step="300" required></label>
+      </p>
+      <p><label>Motivo: <input name="motivo" maxlength="200" size="45" placeholder="Limpieza, revisión, extracción..." required></label></p>
+      <p><label>Notas (opcional):<br><textarea name="notas" maxlength="500" rows="3" cols="50"></textarea></label></p>
+      <p id="campoEstado" hidden>
+        <label>Estado:
+          <select name="estado">
+            <option value="programada">Programada</option>
+            <option value="confirmada">Confirmada</option>
+            <option value="atendida">Atendida</option>
+            <option value="no_asistio">No asistió</option>
+            <option value="cancelada">Cancelada</option>
+          </select>
+        </label>
+      </p>
+
+      <p>
+        <button type="submit" id="btnGuardar">Agendar cita</button>
+        <button type="button" id="btnCancelar" hidden>Cancelar edición</button>
+      </p>
+      <p id="mensajeForm"></p>
+    </form>
+  </section>
+
+  <h2>Agenda</h2>
+  <form id="formFiltro">
+    <label>Desde: <input name="desde" type="date"></label>
+    <label>Hasta: <input name="hasta" type="date"></label>
+    <select name="dentistaId"></select>
+    <select name="sucursalId"></select>
+    <select name="estado">
+      <option value="">Todos los estados</option>
+      <option value="programada">Programadas</option>
+      <option value="confirmada">Confirmadas</option>
+      <option value="atendida">Atendidas</option>
+      <option value="no_asistio">No asistió</option>
+      <option value="cancelada">Canceladas</option>
+    </select>
+    <button type="submit">Filtrar</button>
+  </form>
+  <p id="resumen"></p>
+  <p id="resumenDentistas"></p>
+  <p id="mensaje"></p>
+  <table border="1">
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Hora</th>
+        <th>Paciente</th>
+        <th>Dentista</th>
+        <th>Sucursal</th>
+        <th>Motivo</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody id="tabla"></tbody>
+  </table>
+  <p>
+    <button type="button" id="btnAnterior">← Anterior</button>
+    <span id="infoPagina"></span>
+    <button type="button" id="btnSiguiente">Siguiente →</button>
+  </p>
+
+  <script src="js/auth.js"></script>
+  <script src="js/citas.js"></script>
+</body>
+</html>
