@@ -1,0 +1,358 @@
+/* =========================================================
+   OralDesk 
+   Paleta: blancos, grises y azules. 
+   ========================================================= */
+
+/* Para la fuente */
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap");
+
+:root {
+    /* Azules */
+    --azul-900: #16314f;
+    --azul-800: #24507d;
+    --azul-700: #34689e;
+    --azul-600: #4a80b8;
+    --azul-300: #a9c8e8;
+    --azul-100: #e6eff9;
+    /* Grises */
+    --gris-900: #1f2733;
+    --gris-600: #5a6676;
+    --gris-400: #9aa5b4;
+    --gris-300: #d3d9e1;
+    --gris-100: #f2f4f7;
+    /* Blancos */
+    --blanco: #ffffff;
+    /* Estados */
+    --error-fondo: #fdecee;
+    --error-texto: #8f2a36;
+    --ok-fondo: #e6f3ee;
+    --ok-texto: #1f6048;
+
+    --radio: 12px;
+    --fuente: "Outfit", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; 
+}
+
+*, *::before, *::after { 
+    box-sizing: border-box;
+}
+
+html, body { 
+    height: 100%; 
+}
+
+body {
+    margin: 0;
+    font-family: var(--fuente);
+    color: var(--gris-900);
+    background: var(--gris-100);
+    -webkit-font-smoothing: antialiased;
+}
+
+a { 
+    color: var(--azul-700); 
+    text-underline-offset: 3px; 
+}
+
+a:hover { 
+    color: var(--azul-900);
+}
+
+:focus-visible {
+    outline: 3px solid var(--azul-300);
+    outline-offset: 2px;
+}
+
+/* ---------- Pantalla dividida (login) ---------- */
+.pantalla {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+}
+
+/* Panel izquierdo: azul con diente */
+.panel-visual {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(1.5rem, 3.5vw, 3rem);
+    color: var(--blanco);
+    background:
+        radial-gradient(ellipse 60% 45% at 50% 62%, rgba(169, 200, 232, .35), transparent 70%),
+        linear-gradient(160deg, var(--azul-700) 0%, var(--azul-800) 100%);
+}
+
+.marca {
+    position: relative;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: .2rem;
+    font-size: 1.4rem;
+    font-weight: 500;
+    letter-spacing: .01em;
+    color: var(--blanco);
+    text-decoration: none;
+}
+.marca svg { 
+    width: 1.5rem; 
+    height: 1.5rem;
+}
+
+.marca-agua {
+    position: absolute;
+    z-index: 1;
+    top: 17%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    font-size: clamp(5rem, 15vw, 9.8rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -.02em;
+    white-space: nowrap;
+    color: transparent;
+    background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.05));
+    -webkit-background-clip: text;
+            background-clip: text;
+    user-select: none;
+    pointer-events: none;
+}
+
+.diente {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    top: 50%;
+    width: clamp(150px, 20vw, 270px);
+    transform: translate(-50%, -52%);
+    filter: drop-shadow(0 30px 28px rgba(10, 30, 60, .35));
+    animation: flotar 7s ease-in-out infinite;
+}
+
+@keyframes flotar {
+    0%, 100% { transform: translate(-45%, -52%); }
+    50%      { transform: translate(-45%, -55%); }
+}
+
+.mensaje-visual {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 3rem;
+}
+
+.mensaje-visual h2 {
+    margin: 0;
+    max-width: 12ch;
+    font-size: clamp(1.9rem, 3.4vw, 3.1rem);
+    font-weight: 300;
+    line-height: 1.08;
+    letter-spacing: -.01em;
+}
+
+/* Panel derecho: formulario */
+.panel-acceso {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    background: var(--blanco);
+}
+
+.tarjeta {
+    width: 100%;
+    max-width: 400px;
+}
+
+.tarjeta h1 {
+    margin: 0 0 .4rem;
+    font-size: 2rem;
+    font-weight: 500;
+    letter-spacing: -.01em;
+    color: var(--azul-900);
+}
+
+.tarjeta .subtitulo {
+    margin: 0 0 2rem;
+    color: var(--gris-600);
+    line-height: 1.5;
+}
+
+/* ---------- Formularios (reutilizable) ---------- */
+form label {
+    display: block;
+    margin: 1.1rem 0 .4rem;
+    font-size: .9rem;
+    font-weight: 500;
+    color: var(--gris-900);
+}
+
+form input[type="email"],
+form input[type="password"],
+form input[type="text"] {
+    width: 100%;
+    padding: .85rem 1rem;
+    font: inherit;
+    color: var(--gris-900);
+    background: var(--gris-100);
+    border: 1.5px solid var(--gris-300);
+    border-radius: var(--radio);
+    transition: border-color .15s, background-color .15s, box-shadow .15s;
+}
+
+form input::placeholder { 
+    color: var(--gris-400);
+}
+
+form input[type="email"]:hover,
+form input[type="password"]:hover,
+form input[type="text"]:hover {
+    border-color: var(--gris-400);
+}
+
+form input[type="email"]:focus,
+form input[type="password"]:focus,
+form input[type="text"]:focus {
+    outline: none;
+    background: var(--blanco);
+    border-color: var(--azul-600);
+    box-shadow: 0 0 0 4px var(--azul-100);
+}
+
+/* "Recordarme": la etiqueta envuelve al checkbox */
+form label:has(input[type="checkbox"]) {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: 1.2rem 0 1.6rem;
+    font-weight: 400;
+    color: var(--gris-600);
+    cursor: pointer;
+}
+
+form input[type="checkbox"] {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--azul-700);
+    cursor: pointer;
+}
+
+form button[type="submit"] {
+    width: 100%;
+    padding: .95rem 1.2rem;
+    font: inherit;
+    font-weight: 500;
+    color: var(--blanco);
+    background: var(--azul-900);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color .15s, transform .1s;
+}
+
+form button[type="submit"]:hover { 
+    background: var(--azul-800);
+}
+
+form button[type="submit"]:active {
+    transform: scale(.985); 
+}
+
+form button[type="submit"]:disabled {
+    background: var(--gris-400);
+    cursor: not-allowed;
+}
+
+.tarjeta { 
+    position: relative; 
+}
+
+.tarjeta > p { 
+    margin: 1.4rem 0 0; text-align: center; color: var(--gris-600);
+}
+
+/* Mensajes (#mensaje). Se oculta mientras esté vacío. */
+#mensaje {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin: 2rem 0 0;
+    padding: .8rem 1rem;
+    border-radius: var(--radio);
+    font-size: .92rem;
+    line-height: 1.45;
+    text-align: left;
+    color: var(--error-texto);
+    background: var(--error-fondo);
+}
+
+#mensaje:empty { 
+    display: none; 
+}
+
+#mensaje.ok, #mensaje.exito, #mensaje.success {
+    color: var(--ok-texto);
+    background: var(--ok-fondo);
+}
+
+/* Globos de validación flotantes */
+.campo { 
+    position: relative; 
+}
+
+.globo {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    z-index: 10;
+    max-width: 100%;
+    padding: .65rem .95rem;
+    font-size: .88rem;
+    line-height: 1.35;
+    color: var(--blanco);
+    background: var(--azul-900);
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(22, 49, 79, .28);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    pointer-events: none;
+    transition: opacity .18s, transform .18s, visibility .18s;
+}
+
+.globo::before {            /* piquito que apunta al campo */
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: 22px;
+    width: 10px;
+    height: 10px;
+    background: var(--azul-900);
+    transform: rotate(45deg);
+}
+.globo.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .pantalla { grid-template-columns: 1fr; }
+    .panel-visual { min-height: 340px; }
+    .mensaje-visual { flex-direction: column; align-items: flex-start; gap: .8rem; }
+    .mensaje-visual h2 { max-width: none; font-size: 1.7rem; }
+    .diente { width: 130px; top: 46%; }
+    .marca-agua { top: 22%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .diente { animation: none; }
+    * { transition: none !important; }
+}

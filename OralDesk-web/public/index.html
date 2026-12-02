@@ -4,25 +4,94 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Consultorio dental · Iniciar sesión</title>
+  <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
-  <h1>Iniciar sesión</h1>
+  <div class="pantalla">
 
-  <form id="formLogin" novalidate>
-    <label for="correo">Correo electrónico</label>
-    <input type="email" id="correo" name="correo" autocomplete="username" maxlength="254" autofocus>
+    <!-- Panel izquierdo (decorativo) -->
+    <aside class="panel-visual" aria-hidden="true">
+      <span class="marca">
+        <svg viewBox="4 3 16 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 5.2c-1.4-1.2-4.6-1.5-5.6 1.4-.8 2.3.6 3.6.9 5.4.3 2 .6 5.6 1.9 5.6 1.1 0 1-2.4 1.4-3.2.3-.6.9-.6 1.2 0 .4.8.3 3.2 1.4 3.2 1.3 0 1.6-3.6 1.9-5.6.3-1.8 1.7-3.1.9-5.4-1-2.9-4.2-2.6-6-1.4Z" fill="#fff" fill-opacity=".92"/>
+        </svg>
+        OralDesk
+      </span>
 
-    <label for="password">Contraseña</label>
-    <input type="password" id="password" name="password" autocomplete="current-password" maxlength="72">
+      <p class="marca-agua">ORALDESK</p>
 
-    <label>
-      <input type="checkbox" id="recordar"> Recordarme
-    </label>
+      <svg class="diente" viewBox="0 0 240 310" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="dBase" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#e9f2fc"/>
+            <stop offset=".35" stop-color="#8db6e6"/>
+            <stop offset=".7" stop-color="#3f7cc4"/>
+            <stop offset="1" stop-color="#2b5f9c"/>
+          </linearGradient>
+          <radialGradient id="dBrillo" cx=".3" cy=".22" r=".55">
+            <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
+            <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="dRosa" cx=".08" cy=".6" r=".35">
+            <stop offset="0" stop-color="#f3c9d4" stop-opacity=".7"/>
+            <stop offset="1" stop-color="#f3c9d4" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="dDifuso" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="5"/>
+          </filter>
+          <clipPath id="dForma">
+            <path id="dPath" d="M120 42C92 20 42 28 30 80c-9 40 15 70 22 120 6 45 18 90 38 90 18 0 18-50 30-65 12 15 12 65 30 65 20 0 32-45 38-90 7-50 31-80 22-120C198 28 148 20 120 42Z"/>
+          </clipPath>
+        </defs>
 
-    <button type="submit" id="btnEntrar">Entrar</button>
-  </form>
-  <p><a href="registro.html">¿Nueva clínica? Regístrate aquí</a></p>
-  <p id="mensaje" role="alert"></p>
+        <use href="#dPath" fill="url(#dBase)"/>
+        <g clip-path="url(#dForma)">
+          <rect width="240" height="310" fill="url(#dRosa)"/>
+          <rect width="240" height="310" fill="url(#dBrillo)"/>
+          <ellipse cx="62" cy="92" rx="14" ry="38" fill="#fff" fill-opacity=".55" filter="url(#dDifuso)" transform="rotate(14 62 92)"/>
+          <ellipse cx="170" cy="70" rx="22" ry="8" fill="#fff" fill-opacity=".35" filter="url(#dDifuso)"/>
+          <path d="M192 120c-6 40-14 80-26 118" stroke="#1f4f88" stroke-opacity=".35" stroke-width="14" fill="none" filter="url(#dDifuso)"/>
+        </g>
+      </svg>
+
+      <div class="mensaje-visual">
+        <h2>Menos papeleo, más sonrisas.</h2>
+      </div>
+    </aside>
+
+    <!-- Panel derecho: inicio de sesión -->
+    <main class="panel-acceso">
+      <div class="tarjeta">
+        <h1>Iniciar sesión</h1>
+        <p class="subtitulo">Usa el correo con el que registraste tu clínica.</p>
+
+        <form id="formLogin" novalidate>
+
+          <label for="correo">Correo electrónico</label>
+          <div class="campo">
+            <input type="email" id="correo" name="correo" autocomplete="username" maxlength="254" autofocus>
+            <div class="globo" id="globoCorreo" role="alert"></div>
+          </div>
+
+          <label for="password">Contraseña</label>
+          <div class="campo">
+            <input type="password" id="password" name="password" autocomplete="current-password" maxlength="72">
+            <div class="globo" id="globoPassword" role="alert"></div>
+          </div>
+
+          <label>
+            <input type="checkbox" id="recordar"> Recordarme
+          </label>
+
+          <button type="submit" id="btnEntrar">Entrar</button>
+        </form>
+        
+        <p><a href="registro.html">¿Nueva clínica? Regístrate aquí</a></p>
+        <p id="mensaje" role="alert"></p>
+      </div>
+    </main>
+
+  </div>
 
   <script src="js/login.js"></script>
 </body>
