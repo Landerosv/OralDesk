@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OralDesk - Inventario</title>
+</head>
+<body>
+  <p><a href="principal.html">← Volver al panel</a> · <a href="productos.html">Catálogo de productos</a></p>
+  <h1>Inventario</h1>
+
+  <!-- ===== Resumen ===== -->
+  <section>
+    <h2>Resumen</h2>
+    <p id="resumenTotales"></p>
+    <table border="1">
+      <thead>
+        <tr>
+          <th>Sucursal</th>
+          <th>Productos con existencia</th>
+          <th>Unidades</th>
+          <th>Valor</th>
+          <th>Bajo mínimo</th>
+          <th>Agotados</th>
+        </tr>
+      </thead>
+      <tbody id="tablaResumen"></tbody>
+    </table>
+    <p id="masUsados"></p>
+  </section>
+
+  <!-- ===== Registrar movimiento ===== -->
+  <section>
+    <h2>Registrar movimiento</h2>
+    <form id="formMovimiento" autocomplete="off">
+      <p>
+        <label>Tipo:
+          <select name="tipo">
+            <option value="entrada">Entrada (llega producto)</option>
+            <option value="salida">Salida (se usa o se da de baja)</option>
+            <option value="traspaso">Traspaso entre sucursales</option>
+            <option value="ajuste">Ajuste por conteo físico</option>
+          </select>
+        </label>
+      </p>
+
+      <fieldset>
+        <legend>Producto</legend>
+        <p>
+          <label>Buscar: <input id="buscarProducto" placeholder="Código o nombre" maxlength="50" size="30"></label>
+          <button type="button" id="btnBuscarProducto">Buscar</button>
+        </p>
+        <p><label>Producto: <select name="productoId" required></select></label></p>
+      </fieldset>
+
+      <p><label><span id="etiquetaSucursal">Sucursal</span>: <select name="sucursalId" required></select></label></p>
+      <p id="campoDestino" hidden><label>Sucursal de destino: <select name="sucursalDestinoId"></select></label></p>
+      <p id="existenciaActual"></p>
+
+      <p><label><span id="etiquetaCantidad">Cantidad</span>: <input name="cantidad" type="number" min="1" max="100000" step="1" required></label></p>
+      <p id="campoMotivo"><label>Motivo: <select name="motivo"></select></label></p>
+      <p id="campoCosto"><label>Costo unitario ($, opcional): <input name="costoUnitario" type="number" min="0" max="1000000" step="0.01"></label>
+        <small>Si lo escribes, se vuelve el costo actual del producto.</small></p>
+      <p id="campoCita" hidden><label>Cita de hoy (opcional): <select name="citaId"></select></label></p>
+      <p><label><span id="etiquetaNota">Nota (opcional)</span>:<br><textarea name="nota" maxlength="300" rows="2" cols="50"></textarea></label></p>
+
+      <p><button type="submit" id="btnRegistrar">Registrar entrada</button></p>
+      <p id="mensajeForm"></p>
+    </form>
+  </section>
+
+  <!-- ===== Configurar existencia (solo propietario) ===== -->
+  <section id="seccionConfig" hidden>
+    <h2>Mínimo y ubicación</h2>
+    <p id="configDe"></p>
+    <form id="formConfig" autocomplete="off">
+      <p><label>Mínimo en esta sucursal: <input name="minimo" type="number" min="0" max="100000" step="1"></label>
+        <small>Vacío = usar el mínimo del producto.</small></p>
+      <p><label>Ubicación: <input name="ubicacion" maxlength="60" placeholder="Gaveta 3, Almacén..."></label></p>
+      <p>
+        <button type="submit">Guardar</button>
+        <button type="button" id="btnCerrarConfig">Cerrar</button>
+      </p>
+      <p id="mensajeConfig"></p>
+    </form>
+  </section>
+
+  <!-- ===== Existencias ===== -->
+  <section>
+    <h2>Existencias</h2>
+    <form id="formFiltroExistencias">
+      <input name="buscar" placeholder="Código o nombre" maxlength="50" size="25">
+      <select name="sucursalId"></select>
+      <select name="categoria"></select>
+      <select name="estado">
+        <option value="">Todas</option>
+        <option value="bajo">Bajo mínimo</option>
+        <option value="agotado">Agotadas</option>
+      </select>
+      <button type="submit">Buscar</button>
+    </form>
+    <p id="mensajeExistencias"></p>
+    <table border="1">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Producto</th>
+          <th>Sucursal</th>
+          <th>Existencia</th>
+          <th>Mínimo</th>
+          <th>Ubicación</th>
+          <th>Valor</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tablaExistencias"></tbody>
+    </table>
+    <p>
+      <button type="button" id="btnAnteriorEx">← Anterior</button>
+      <span id="infoPaginaEx"></span>
+      <button type="button" id="btnSiguienteEx">Siguiente →</button>
+    </p>
+  </section>
+
+  <!-- ===== Historial de movimientos ===== -->
+  <section>
+    <h2>Historial de movimientos</h2>
+    <p id="filtroProducto" hidden>
+      <span id="filtroProductoTexto"></span>
+      <button type="button" id="btnQuitarProducto">Ver todos los productos</button>
+    </p>
+    <form id="formFiltroMovimientos">
+      <select name="tipo">
+        <option value="">Todos los tipos</option>
+        <option value="entrada">Entradas</option>
+        <option value="salida">Salidas</option>
+        <option value="traspaso">Traspasos</option>
+        <option value="ajuste">Ajustes</option>
+      </select>
+      <select name="sucursalId"></select>
+      <label>Desde: <input name="desde" type="date"></label>
+      <label>Hasta: <input name="hasta" type="date"></label>
+      <button type="submit">Filtrar</button>
+    </form>
+    <p id="mensajeMovimientos"></p>
+    <table border="1">
+      <thead>
+        <tr>
+          <th>Fecha y hora</th>
+          <th>Tipo</th>
+          <th>Motivo</th>
+          <th>Producto</th>
+          <th>Cantidad</th>
+          <th>Sucursal</th>
+          <th>Existencia</th>
+          <th>Registró</th>
+          <th>Nota</th>
+        </tr>
+      </thead>
+      <tbody id="tablaMovimientos"></tbody>
+    </table>
+    <p>
+      <button type="button" id="btnAnteriorMov">← Anterior</button>
+      <span id="infoPaginaMov"></span>
+      <button type="button" id="btnSiguienteMov">Siguiente →</button>
+    </p>
+  </section>
+
+  <script src="js/auth.js"></script>
+  <script src="js/inventario.js"></script>
+</body>
+</html>

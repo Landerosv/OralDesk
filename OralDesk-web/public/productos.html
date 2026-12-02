@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OralDesk - Catálogo de productos</title>
+</head>
+<body>
+  <p><a href="principal.html">← Volver al panel</a> · <a href="inventario.html">Ir a Inventario</a></p>
+  <h1>Catálogo de productos</h1>
+
+  <section id="seccionForm" hidden>
+    <h2 id="tituloForm">Nuevo producto</h2>
+    <form id="formProducto" autocomplete="off">
+      <p><label>Código: <input name="codigo" maxlength="20" pattern="[A-Za-z0-9\-]{2,20}" title="De 2 a 20 letras, números o guiones" placeholder="GUA-001" required></label></p>
+      <p><label>Nombre: <input name="nombre" maxlength="100" size="40" required></label></p>
+      <p><label>Categoría: <select name="categoria" required></select></label></p>
+      <p><label>Unidad: <select name="unidad" required></select></label></p>
+      <p><label>Costo unitario ($): <input name="costo" type="number" min="0" max="1000000" step="0.01" value="0" required></label></p>
+      <p><label>Mínimo por sucursal: <input name="stockMinimo" type="number" min="0" max="100000" step="1" value="0" required></label>
+        <small>Cuando la existencia llega a este número se marca como "bajo mínimo". 0 = sin alerta.</small></p>
+      <p><label>Descripción (opcional):<br><textarea name="descripcion" maxlength="300" rows="2" cols="50"></textarea></label></p>
+      <p>
+        <button type="submit" id="btnGuardar">Agregar producto</button>
+        <button type="button" id="btnCancelar" hidden>Cancelar edición</button>
+      </p>
+      <p id="mensajeForm"></p>
+    </form>
+  </section>
+
+  <h2>Productos</h2>
+  <form id="formFiltro">
+    <input name="buscar" placeholder="Buscar por código o nombre" maxlength="50" size="30">
+    <select name="categoria"></select>
+    <select name="activo">
+      <option value="true">Activos</option>
+      <option value="false">Inactivos</option>
+      <option value="">Todos</option>
+    </select>
+    <button type="submit">Buscar</button>
+  </form>
+  <p id="mensaje"></p>
+  <table border="1">
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>Producto</th>
+        <th>Categoría</th>
+        <th>Unidad</th>
+        <th>Costo</th>
+        <th>Mínimo</th>
+        <th>Existencia total</th>
+        <th>Estado</th>
+        <th id="thAcciones">Acciones</th>
+      </tr>
+    </thead>
+    <tbody id="tabla"></tbody>
+  </table>
+  <p>
+    <button type="button" id="btnAnterior">← Anterior</button>
+    <span id="infoPagina"></span>
+    <button type="button" id="btnSiguiente">Siguiente →</button>
+  </p>
+
+  <script src="js/auth.js"></script>
+  <script src="js/productos.js"></script>
+</body>
+</html>
