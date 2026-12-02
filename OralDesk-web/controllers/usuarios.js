@@ -1,3 +1,4 @@
+const { bloquearSiHayCitas } = require('../utils/citasPendientes');
 const bcrypt = require('bcryptjs');
 const Usuario = require('../models/usuario');
 const { HttpError } = require('../middlewares/errorHandler');
@@ -146,6 +147,12 @@ async function actualizar(req, res, next) {
     if (Object.keys(cambios).length === 0) {
       throw new HttpError(400, 'No se envió ningún campo para actualizar');
     }
+    if (usuario.activo && cambios.activo === false) {
+      await bloquearSiHayCitas(req, { dentistaId: usuario._id }, 'No se puede desactivar a este usuario');
+    }
+    if (usuario.esDentista && cambios.esDentista === false) {
+      await bloquearSiHayCitas(req, { dentistaId: usuario._id }, 'No se puede quitar la marca de dentista a este usuario');
+    }
     if (!usuario.activo && cambios.activo === true) await validarLimite(req, usuario._id);
 
     Object.assign(usuario, cambios);
@@ -162,7 +169,9 @@ async function desactivar(req, res, next) {
     const usuario = await Usuario.findOne(deMiOrganizacion(req, { _id: req.params.id }));
     if (!usuario) throw new HttpError(404, 'Usuario no encontrado');
     protegerPropietario(req, usuario);
-
+    if (usuario.activo) {
+      await bloquearSiHayCitas(req, { dentistaId: usuario._id }, 'No se puede desactivar a este usuario');
+    }
     usuario.activo = false;
     await usuario.save();
     res.status(200).json({ msg: 'Usuario desactivado' });

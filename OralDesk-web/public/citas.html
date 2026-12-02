@@ -27,23 +27,9 @@
         <span id="horarioSucursal"></span>
       </p>
       <p><label>Fecha: <input name="fecha" type="date" required></label></p>
-      <p>
-        <label>Hora de inicio: <input name="horaInicio" type="time" step="300" required></label>
-        <label>Hora de fin: <input name="horaFin" type="time" step="300" required></label>
-      </p>
+      <p><label>Duración: <select name="duracionMin"></select></label></p>
+      <p><label>Hora (solo se ofrecen los horarios libres): <select name="hora" required></select></label></p>
       <p><label>Motivo: <input name="motivo" maxlength="200" size="45" placeholder="Limpieza, revisión, extracción..." required></label></p>
-      <p><label>Notas (opcional):<br><textarea name="notas" maxlength="500" rows="3" cols="50"></textarea></label></p>
-      <p id="campoEstado" hidden>
-        <label>Estado:
-          <select name="estado">
-            <option value="programada">Programada</option>
-            <option value="confirmada">Confirmada</option>
-            <option value="atendida">Atendida</option>
-            <option value="no_asistio">No asistió</option>
-            <option value="cancelada">Cancelada</option>
-          </select>
-        </label>
-      </p>
 
       <p>
         <button type="submit" id="btnGuardar">Agendar cita</button>
@@ -55,19 +41,18 @@
 
   <h2>Agenda</h2>
   <form id="formFiltro">
-    <label>Desde: <input name="desde" type="date"></label>
-    <label>Hasta: <input name="hasta" type="date"></label>
+    <label>Desde: <input name="desde" type="date" required></label>
+    <label>Hasta: <input name="hasta" type="date" required></label>
     <select name="dentistaId"></select>
     <select name="sucursalId"></select>
     <select name="estado">
       <option value="">Todos los estados</option>
-      <option value="programada">Programadas</option>
+      <option value="pendiente">Pendientes</option>
       <option value="confirmada">Confirmadas</option>
       <option value="atendida">Atendidas</option>
-      <option value="no_asistio">No asistió</option>
+      <option value="noAsistio">No asistió</option>
       <option value="cancelada">Canceladas</option>
     </select>
-    <button type="submit">Filtrar</button>
   </form>
   <p id="resumen"></p>
   <p id="resumenDentistas"></p>
@@ -87,11 +72,6 @@
     </thead>
     <tbody id="tabla"></tbody>
   </table>
-  <p>
-    <button type="button" id="btnAnterior">← Anterior</button>
-    <span id="infoPagina"></span>
-    <button type="button" id="btnSiguiente">Siguiente →</button>
-  </p>
 
   <script src="js/auth.js"></script>
   <script src="js/citas.js"></script>

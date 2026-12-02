@@ -37,6 +37,7 @@ function editar(s) {
   c.horaApertura.value = s.horaApertura;
   c.horaCierre.value = s.horaCierre;
   c.consultorios.value = s.consultorios;
+  c.zonaHoraria.value = s.zonaHoraria || 'America/Mexico_City';
   c.activo.checked = s.activo;
 
   tituloForm.textContent = 'Editar sucursal';
@@ -102,6 +103,7 @@ form.addEventListener('submit', async (evento) => {
     horaApertura: c.horaApertura.value,
     horaCierre: c.horaCierre.value,
     consultorios: Number(c.consultorios.value),
+    zonaHoraria: c.zonaHoraria.value,
     activo: c.activo.checked
   };
 

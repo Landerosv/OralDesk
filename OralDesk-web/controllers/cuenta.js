@@ -1,3 +1,4 @@
+const { bloquearSiHayCitas } = require('../utils/citasPendientes');
 const bcrypt = require('bcryptjs');
 const Usuario = require('../models/usuario');
 const { HttpError } = require('../middlewares/errorHandler');
@@ -72,6 +73,9 @@ async function cambiarPassword(req, res, next) {
 
       if (esDentista !== undefined) {
         // Solo el propietario decide esto sobre sí mismo; el del personal lo define el propietario desde Usuarios
+        if (esDentista === false && usuario.esDentista) {
+          await bloquearSiHayCitas(req, { dentistaId: usuario._id }, 'No puedes dejar de atender como dentista');
+        }
         if (req.usuario.rol !== 'propietario') {
           throw new HttpError(403, 'Solo el propietario puede cambiar esta opción desde su cuenta');
         }

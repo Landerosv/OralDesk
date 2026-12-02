@@ -1,5 +1,6 @@
 
 const mongoose = require('mongoose');
+const { IDS_ZONAS } = require('../utils/zonas');
 
 const horaRegex = /^([01]\d|2[0-3]):[0-5]\d$/; // formato 24 h, por ejemplo 09:00
 
@@ -54,6 +55,11 @@ const sucursalSchema = new mongoose.Schema({
     min: [1, 'Debe haber al menos un consultorio'],
     max: [50, 'El máximo es 50 consultorios'],
     validate: { validator: Number.isInteger, message: 'Los consultorios deben ser un número entero' }
+  },
+  zonaHoraria: {
+    type: String,
+    default: 'America/Mexico_City',
+    enum: { values: IDS_ZONAS, message: 'La zona horaria no es válida' }
   },
   activo: { type: Boolean, default: true }
 }, { timestamps: true });

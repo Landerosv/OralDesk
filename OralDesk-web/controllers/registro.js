@@ -1,4 +1,4 @@
-
+    const { IDS_ZONAS } = require('../utils/zonas');
     const bcrypt = require('bcryptjs');
     const Organizacion = require('../models/organizacion');
     const Usuario = require('../models/usuario');
@@ -22,9 +22,13 @@
             const correo = limpiar(body.correo).toLowerCase();
             const password = body.password;
             const esDentista = body.esDentista === true;
+            const zonaHoraria = body.zonaHoraria === undefined ? 'America/Mexico_City' : body.zonaHoraria;
 
         if (!nombreOrg || !nombre || !correo || typeof password !== 'string' || !password) {
             throw new HttpError(400, 'Todos los campos son obligatorios');
+        }
+        if (!IDS_ZONAS.includes(zonaHoraria)) {
+            throw new HttpError(400, 'La zona horaria no es válida');
         }
         if (nombreOrg.length > 100 || nombre.length > 80 || correo.length > 254) {
             throw new HttpError(400, 'Algún campo excede la longitud permitida');
@@ -53,12 +57,13 @@
     });
     // Sucursal inicial con datos por defecto; el propietario los edita después
     await Sucursal.create({
-      organizacionId: organizacion._id,
-      nombre: 'Matriz',
-      direccion: 'Por definir',
-      horaApertura: '09:00',
-      horaCierre: '18:00',
-      consultorios: 1
+        organizacionId: organizacion._id,
+        nombre: 'Matriz',
+        direccion: 'Por definir',
+        horaApertura: '09:00',
+        horaCierre: '18:00',
+        consultorios: 1,
+        zonaHoraria
     });
 
     res.status(201).json({ msg: 'Clínica registrada. Ya puedes iniciar sesión.' });

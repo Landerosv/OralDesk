@@ -3,12 +3,10 @@ const puedeUsar = sesion && ['propietario', 'personal'].includes(sesion.usuario.
 if (sesion && !puedeUsar) window.location.replace('principal.html');
 
 const ESTADOS = {
-  programada: 'Programada', confirmada: 'Confirmada', atendida: 'Atendida',
-  cancelada: 'Cancelada', no_asistio: 'No asistió'
+  pendiente: 'Pendiente', confirmada: 'Confirmada', atendida: 'Atendida',
+  cancelada: 'Cancelada', noAsistio: 'No asistió'
 };
-const CERRADOS = ['atendida', 'cancelada', 'no_asistio']; // ya no se reprograman
-const CAMPOS_AGENDA = ['pacienteId', 'dentistaId', 'sucursalId', 'fecha', 'horaInicio', 'horaFin'];
-const LIMITE = 20; // citas por página
+const ZONA_POR_DEFECTO = 'America/Mexico_City';
 
 const tabla = document.getElementById('tabla');
 const mensaje = document.getElementById('mensaje');
@@ -18,28 +16,48 @@ const form = document.getElementById('formCita');
 const formFiltro = document.getElementById('formFiltro');
 const mensajeForm = document.getElementById('mensajeForm');
 const tituloForm = document.getElementById('tituloForm');
-const campoEstado = document.getElementById('campoEstado');
 const horarioSucursal = document.getElementById('horarioSucursal');
 const buscarPaciente = document.getElementById('buscarPaciente');
 const btnBuscarPaciente = document.getElementById('btnBuscarPaciente');
 const btnGuardar = document.getElementById('btnGuardar');
 const btnCancelar = document.getElementById('btnCancelar');
-const btnAnterior = document.getElementById('btnAnterior');
-const btnSiguiente = document.getElementById('btnSiguiente');
-const infoPagina = document.getElementById('infoPagina');
 
-let pagina = 1;
-let idEditando = null; // null = agendando; con valor = editando esa cita
-let sucursales = [];   // se guardan para mostrar su horario
+let idEditando = null;      // null = agendando; con valor = editando esa cita
+let original = null;        // la cita tal como estaba al empezar a editarla
+let sucursales = [];        // se guardan para mostrar su horario
+let ultimaPeticionCitas = 0;     // para ignorar respuestas viejas que llegan tarde
+let ultimaPeticionHorarios = 0;
 
-const hoy = () => new Date().toLocaleDateString('en-CA'); // AAAA-MM-DD
+// ---------- Fechas y horas ----------
 
-function formatoFecha(iso) {
-  const [a, m, d] = iso.slice(0, 10).split('-');
+const aTexto = (fecha) => fecha.toLocaleDateString('en-CA'); // AAAA-MM-DD, según el navegador
+const hoy = () => aTexto(new Date());
+function enDias(n) {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return aTexto(d);
+}
+
+// La cita se guarda en hora universal: se muestra en la hora de su sucursal
+const zonaDe = (c) => (c.sucursalId && c.sucursalId.zonaHoraria) || ZONA_POR_DEFECTO;
+const fechaLocal = (c) => new Date(c.inicio).toLocaleDateString('en-CA', { timeZone: zonaDe(c) }); // AAAA-MM-DD
+const horaLocal = (iso, zona) => new Date(iso).toLocaleTimeString('en-GB', { timeZone: zona, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+
+function formatoFecha(texto) {
+  const [a, m, d] = texto.split('-');
   return d + '/' + m + '/' + a;
 }
 
+function formatoDuracion(min) {
+  if (min < 60) return min + ' min';
+  const h = Math.floor(min / 60);
+  return h + ' h' + (min % 60 ? ' ' + (min % 60) + ' min' : '');
+}
+
 const textoPaciente = (p) => p.apellidos + ', ' + p.nombre + ' — ' + p.telefono;
+const nombrePaciente = (c) => (c.pacienteId ? c.pacienteId.apellidos + ', ' + c.pacienteId.nombre : '—');
+
+// ---------- Selects ----------
 
 // new Option() pone el texto como texto, nunca como HTML
 function llenarSelect(select, opciones, primera) {
@@ -78,7 +96,7 @@ async function cargarCatalogos() {
 }
 
 // Busca pacientes activos para el select (máximo 20 resultados)
-async function buscarPacientes(seleccionado) {
+async function buscarPacientes() {
   const params = new URLSearchParams({ activo: 'true', limite: 20 });
   const texto = buscarPaciente.value.trim();
   if (texto) params.set('buscar', texto);
@@ -90,36 +108,69 @@ async function buscarPacientes(seleccionado) {
     }
     const opciones = r.datos.datos.map((p) => ({ valor: p._id, texto: textoPaciente(p) }));
     llenarSelect(form.elements.pacienteId, opciones, opciones.length ? '— Elige un paciente —' : '— Sin resultados —');
-    if (seleccionado) asegurarOpcion(form.elements.pacienteId, seleccionado.valor, seleccionado.texto);
-    else if (opciones.length === 1) form.elements.pacienteId.value = opciones[0].valor;
+    if (opciones.length === 1) {
+      form.elements.pacienteId.value = opciones[0].valor;
+      alCambiarDatos(); // el paciente cuenta para los horarios libres
+    }
   } catch (error) {
     mensajeForm.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
   }
 }
 
-// Muestra el horario de la sucursal elegida y limita las horas a ese horario
 function mostrarHorario() {
   const s = sucursales.find((x) => x._id === form.elements.sucursalId.value);
   horarioSucursal.textContent = s ? 'Horario: ' + s.horaApertura + ' a ' + s.horaCierre : '';
-  for (const nombre of ['horaInicio', 'horaFin']) {
-    form.elements[nombre].min = s ? s.horaApertura : '';
-    form.elements[nombre].max = s ? s.horaCierre : '';
+}
+
+// ---------- Horarios libres ----------
+
+// Pide al servidor los horarios libres (con las mismas reglas que al agendar) y llena el select de hora.
+// horaActual: al editar, la hora que ya tiene la cita, para poder conservarla.
+async function cargarHorarios(horaActual) {
+  const f = form.elements;
+  const numero = ++ultimaPeticionHorarios;
+  const anterior = f.hora.value; // si sigue disponible, se conserva la elección
+
+  if (!f.dentistaId.value || !f.sucursalId.value || !f.fecha.value) {
+    llenarSelect(f.hora, [], '— Elige dentista, sucursal y fecha —');
+    return;
+  }
+  llenarSelect(f.hora, [], 'Buscando horarios...');
+
+  const params = new URLSearchParams({
+    dentistaId: f.dentistaId.value,
+    sucursalId: f.sucursalId.value,
+    fecha: f.fecha.value,
+    duracion: f.duracionMin.value
+  });
+  const pacienteId = idEditando ? original.pacienteId._id : f.pacienteId.value;
+  if (pacienteId) params.set('pacienteId', pacienteId);
+  if (idEditando) params.set('excluirCitaId', idEditando); // al editar, la cita no se estorba a sí misma
+
+  try {
+    const r = await api('/api/citas/disponibilidad?' + params.toString());
+    if (numero !== ultimaPeticionHorarios) return; // llegó una respuesta vieja: se ignora
+    const horarios = r.ok ? r.datos.horarios : [];
+    if (!r.ok) mensajeForm.textContent = r.datos.msg || 'No se pudieron consultar los horarios.';
+
+    llenarSelect(f.hora, horarios.map((h) => ({ valor: h, texto: h })), horarios.length ? '— Elige una hora —' : '— Sin horarios libres —');
+    if (horaActual) asegurarOpcion(f.hora, horaActual, horaActual + ' (actual)');
+    else if (anterior && horarios.includes(anterior)) f.hora.value = anterior;
+  } catch (error) {
+    if (numero === ultimaPeticionHorarios) mensajeForm.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
   }
 }
 
-// Al poner la hora de inicio, si la de fin está vacía se propone media hora después
-function proponerHoraFin() {
-  const inicio = form.elements.horaInicio.value;
-  if (!inicio || form.elements.horaFin.value) return;
-  const [h, m] = inicio.split(':').map(Number);
-  const total = h * 60 + m + 30;
-  if (total >= 24 * 60) return;
-  form.elements.horaFin.value = String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
+// Cualquier cambio que afecte a los horarios libres
+function alCambiarDatos() {
+  mensajeForm.textContent = '';
+  cargarHorarios();
 }
 
-// Una cita atendida, cancelada o "no asistió" solo permite cambiar estado y notas
-function bloquearAgenda(bloquear) {
-  for (const nombre of CAMPOS_AGENDA) form.elements[nombre].disabled = bloquear;
+// ---------- Formulario ----------
+
+function bloquearPaciente(bloquear) {
+  form.elements.pacienteId.disabled = bloquear;
   buscarPaciente.disabled = bloquear;
   btnBuscarPaciente.disabled = bloquear;
 }
@@ -127,12 +178,14 @@ function bloquearAgenda(bloquear) {
 function limpiarFormulario() {
   form.reset();
   idEditando = null;
+  original = null;
   tituloForm.textContent = 'Nueva cita';
   btnGuardar.textContent = 'Agendar cita';
   btnCancelar.hidden = true;
-  campoEstado.hidden = true;
-  bloquearAgenda(false);
+  bloquearPaciente(false);
   form.elements.fecha.min = hoy(); // no se agenda en el pasado
+  form.elements.duracionMin.value = '30';
+  llenarSelect(form.elements.hora, [], '— Elige dentista, sucursal y fecha —');
   mensajeForm.textContent = '';
   mostrarHorario();
 }
@@ -140,30 +193,106 @@ function limpiarFormulario() {
 function editar(c) {
   const f = form.elements;
   idEditando = c._id;
+  original = {
+    pacienteId: c.pacienteId,
+    dentistaId: c.dentistaId._id,
+    sucursalId: c.sucursalId._id,
+    fecha: fechaLocal(c),
+    hora: horaLocal(c.inicio, zonaDe(c)),
+    duracionMin: c.duracionMin,
+    motivo: c.motivo
+  };
 
-  if (c.pacienteId) asegurarOpcion(f.pacienteId, c.pacienteId._id, textoPaciente(c.pacienteId));
-  if (c.dentistaId) asegurarOpcion(f.dentistaId, c.dentistaId._id, c.dentistaId.nombre + ' (inactivo)');
-  if (c.sucursalId) asegurarOpcion(f.sucursalId, c.sucursalId._id, c.sucursalId.nombre + ' (inactiva)');
+  asegurarOpcion(f.pacienteId, c.pacienteId._id, textoPaciente(c.pacienteId));
+  asegurarOpcion(f.dentistaId, c.dentistaId._id, c.dentistaId.nombre + ' (inactivo)');
+  asegurarOpcion(f.sucursalId, c.sucursalId._id, c.sucursalId.nombre + ' (inactiva)');
   f.fecha.min = ''; // la cita puede ser de un día que ya pasó
-  f.fecha.value = c.fecha.slice(0, 10);
-  f.horaInicio.value = c.horaInicio;
-  f.horaFin.value = c.horaFin;
+  f.fecha.value = original.fecha;
+  f.duracionMin.value = String(c.duracionMin);
   f.motivo.value = c.motivo;
-  f.notas.value = c.notas || '';
-  f.estado.value = c.estado;
+  bloquearPaciente(true); // una cita es de un paciente: para cambiarlo, se cancela y se agenda otra
 
-  const cerrada = CERRADOS.includes(c.estado);
-  bloquearAgenda(cerrada);
-  campoEstado.hidden = false;
   tituloForm.textContent = 'Editar cita';
   btnGuardar.textContent = 'Guardar cambios';
   btnCancelar.hidden = false;
-  mensajeForm.textContent = cerrada
-    ? 'Esta cita está ' + ESTADOS[c.estado].toLowerCase() + ': solo puedes cambiar el estado o las notas.'
-    : '';
+  mensajeForm.textContent = '';
   mostrarHorario();
+  cargarHorarios(original.hora);
   form.scrollIntoView();
 }
+
+// Al editar solo se mandan los campos que cambiaron: así cambiar el motivo de una cita no cuenta como reprogramarla
+function construirCambios() {
+  const f = form.elements;
+  const actual = {
+    dentistaId: f.dentistaId.value,
+    sucursalId: f.sucursalId.value,
+    fecha: f.fecha.value,
+    hora: f.hora.value,
+    duracionMin: Number(f.duracionMin.value),
+    motivo: f.motivo.value.trim()
+  };
+  const cambios = {};
+  if (actual.motivo !== original.motivo) cambios.motivo = actual.motivo;
+  if (actual.dentistaId !== original.dentistaId) cambios.dentistaId = actual.dentistaId;
+  if (actual.duracionMin !== original.duracionMin) cambios.duracionMin = actual.duracionMin;
+
+  const cambiaSucursal = actual.sucursalId !== original.sucursalId;
+  const cambiaMomento = actual.fecha !== original.fecha || actual.hora !== original.hora;
+  if (cambiaSucursal) cambios.sucursalId = actual.sucursalId;
+  // Al cambiar de sucursal el servidor exige la fecha y la hora nuevas
+  if (cambiaSucursal || cambiaMomento) {
+    cambios.fecha = actual.fecha;
+    cambios.hora = actual.hora;
+  }
+  return cambios;
+}
+
+form.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  mensajeForm.textContent = '';
+  const f = form.elements;
+
+  let r;
+  btnGuardar.disabled = true; // evita doble clic y citas duplicadas
+  try {
+    if (idEditando) {
+      const cambios = construirCambios();
+      if (Object.keys(cambios).length === 0) {
+        mensajeForm.textContent = 'No hay cambios que guardar.';
+        return;
+      }
+      r = await api('/api/citas/' + idEditando, 'PUT', cambios);
+    } else {
+      r = await api('/api/citas', 'POST', {
+        pacienteId: f.pacienteId.value,
+        dentistaId: f.dentistaId.value,
+        sucursalId: f.sucursalId.value,
+        fecha: f.fecha.value,
+        hora: f.hora.value,
+        duracionMin: Number(f.duracionMin.value),
+        motivo: f.motivo.value.trim()
+      });
+    }
+
+    if (!r.ok) {
+      mensajeForm.textContent = r.datos.msg || 'No se pudo guardar.';
+      if (r.status === 409) cargarHorarios(); // alguien ocupó ese horario: se actualiza la lista de libres
+      return; // el formulario conserva lo escrito para que corrija
+    }
+
+    const editaba = !!idEditando;
+    limpiarFormulario();
+    mensajeForm.textContent = editaba ? 'Cita actualizada.' : 'Cita agendada correctamente.';
+    await cargarCitas();
+  } catch (error) {
+    mensajeForm.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+  } finally {
+    btnGuardar.disabled = false;
+  }
+});
+
+// ---------- Lista ----------
 
 function crearBoton(texto, alHacerClic) {
   const b = document.createElement('button');
@@ -173,16 +302,21 @@ function crearBoton(texto, alHacerClic) {
   return b;
 }
 
-const nombrePaciente = (c) => (c.pacienteId ? c.pacienteId.apellidos + ', ' + c.pacienteId.nombre : '—');
-
 async function cambiarEstado(c, estado) {
   mensaje.textContent = '';
-  if (estado === 'cancelada'
-      && !confirm('¿Cancelar la cita de ' + nombrePaciente(c) + ' del ' + formatoFecha(c.fecha) + ' a las ' + c.horaInicio + '?')) return;
+  const cuerpo = { estado };
+  if (estado === 'cancelada') {
+    const motivo = prompt('¿Por qué se cancela la cita de ' + nombrePaciente(c) + ' del ' + formatoFecha(fechaLocal(c)) +
+      ' a las ' + horaLocal(c.inicio, zonaDe(c)) + '?');
+    if (motivo === null) return; // canceló el aviso
+    if (!motivo.trim()) {
+      mensaje.textContent = 'Indica el motivo de la cancelación.';
+      return;
+    }
+    cuerpo.motivo = motivo.trim();
+  }
   try {
-    const r = estado === 'cancelada'
-      ? await api('/api/citas/' + c._id, 'DELETE')
-      : await api('/api/citas/' + c._id, 'PUT', { estado });
+    const r = await api('/api/citas/' + c._id + '/estado', 'PUT', cuerpo);
     if (!r.ok) {
       mensaje.textContent = r.datos.msg || 'No se pudo cambiar el estado.';
       return;
@@ -196,10 +330,11 @@ async function cambiarEstado(c, estado) {
 }
 
 function crearFila(c) {
+  const zona = zonaDe(c);
   const tr = document.createElement('tr');
   const valores = [
-    formatoFecha(c.fecha),
-    c.horaInicio + ' – ' + c.horaFin,
+    formatoFecha(fechaLocal(c)),
+    horaLocal(c.inicio, zona) + ' – ' + horaLocal(c.fin, zona) + ' (' + formatoDuracion(c.duracionMin) + ')',
     nombrePaciente(c),
     c.dentistaId ? c.dentistaId.nombre : '—',
     c.sucursalId ? c.sucursalId.nombre : '—',
@@ -212,24 +347,19 @@ function crearFila(c) {
     tr.appendChild(td);
   }
 
+  // Solo se muestran los botones que pueden aplicar
+  const abierta = c.estado === 'pendiente' || c.estado === 'confirmada';
+  const yaEmpezo = new Date(c.inicio) <= new Date();
   const tdAcciones = document.createElement('td');
-  tdAcciones.appendChild(crearBoton('Editar', () => editar(c)));
-  if (c.estado === 'programada') tdAcciones.appendChild(crearBoton('Confirmar', () => cambiarEstado(c, 'confirmada')));
-  if (!CERRADOS.includes(c.estado)) {
+  if (abierta) tdAcciones.appendChild(crearBoton('Editar', () => editar(c)));
+  if (c.estado === 'pendiente') tdAcciones.appendChild(crearBoton('Confirmar', () => cambiarEstado(c, 'confirmada')));
+  if (abierta && yaEmpezo) {
     tdAcciones.appendChild(crearBoton('Atendida', () => cambiarEstado(c, 'atendida')));
-    tdAcciones.appendChild(crearBoton('No asistió', () => cambiarEstado(c, 'no_asistio')));
-    tdAcciones.appendChild(crearBoton('Cancelar', () => cambiarEstado(c, 'cancelada')));
+    tdAcciones.appendChild(crearBoton('No asistió', () => cambiarEstado(c, 'noAsistio')));
   }
+  if (abierta) tdAcciones.appendChild(crearBoton('Cancelar', () => cambiarEstado(c, 'cancelada')));
   tr.appendChild(tdAcciones);
   return tr;
-}
-
-// Parámetros de fecha que comparten la lista y el resumen
-function parametrosFecha() {
-  const params = new URLSearchParams();
-  if (formFiltro.elements.desde.value) params.set('desde', formFiltro.elements.desde.value);
-  if (formFiltro.elements.hasta.value) params.set('hasta', formFiltro.elements.hasta.value);
-  return params;
 }
 
 function mostrarResumen(r) {
@@ -241,7 +371,7 @@ function mostrarResumen(r) {
   const { total, porEstado, porDentista } = r.datos;
   const partes = Object.entries(porEstado)
     .filter(([, n]) => n > 0)
-    .map(([estado, n]) => ESTADOS[estado] + ': ' + n);
+    .map(([estado, n]) => (ESTADOS[estado] || estado) + ': ' + n);
   resumen.textContent = 'En el periodo: ' + total + ' citas' + (partes.length ? ' (' + partes.join(', ') + ')' : '');
   resumenDentistas.textContent = porDentista.length
     ? 'Por dentista: ' + porDentista.map((d) => d.nombre + ' ' + d.total + ' (' + d.atendidas + ' atendidas)').join(', ')
@@ -249,79 +379,54 @@ function mostrarResumen(r) {
 }
 
 async function cargarCitas() {
+  const numero = ++ultimaPeticionCitas;
   mensaje.textContent = 'Cargando...';
   try {
-    const params = parametrosFecha();
-    params.set('pagina', pagina);
-    params.set('limite', LIMITE);
-    for (const nombre of ['dentistaId', 'sucursalId', 'estado']) {
-      if (formFiltro.elements[nombre].value) params.set(nombre, formFiltro.elements[nombre].value);
+    const f = formFiltro.elements;
+    const rango = new URLSearchParams({ desde: f.desde.value, hasta: f.hasta.value });
+    if (f.sucursalId.value) rango.set('sucursalId', f.sucursalId.value);
+
+    const params = new URLSearchParams(rango);
+    for (const nombre of ['dentistaId', 'estado']) {
+      if (f[nombre].value) params.set(nombre, f[nombre].value);
     }
 
     const [r, rResumen] = await Promise.all([
       api('/api/citas?' + params.toString()),
-      api('/api/citas/resumen?' + parametrosFecha().toString())
+      api('/api/citas/resumen?' + rango.toString()) // el resumen no se filtra por dentista ni estado: los desglosa
     ]);
+    if (numero !== ultimaPeticionCitas) return; // llegó una respuesta vieja: se ignora
+
     mostrarResumen(rResumen);
+    tabla.innerHTML = '';
     if (!r.ok) {
       mensaje.textContent = r.datos.msg || 'No se pudieron cargar las citas.';
       return;
     }
-
-    const { datos, total, paginas } = r.datos;
-    // Si la página quedó vacía, se regresa a la última que tenga datos
-    if (!datos.length && pagina > 1 && paginas > 0) {
-      pagina = paginas;
-      return cargarCitas();
-    }
-
-    tabla.innerHTML = '';
-    for (const cita of datos) tabla.appendChild(crearFila(cita));
-    mensaje.textContent = total ? '' : 'No hay citas que coincidan.';
-    infoPagina.textContent = total ? 'Página ' + pagina + ' de ' + paginas + ' (' + total + ' citas)' : '';
-    btnAnterior.disabled = pagina <= 1;
-    btnSiguiente.disabled = pagina >= paginas;
+    for (const cita of r.datos.datos) tabla.appendChild(crearFila(cita));
+    mensaje.textContent = r.datos.datos.length ? '' : 'No hay citas en ese periodo.';
+    if (r.datos.limiteAlcanzado) mensaje.textContent = 'Se muestran las primeras 1000 citas: acota más el periodo o los filtros.';
   } catch (error) {
-    mensaje.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    if (numero === ultimaPeticionCitas) mensaje.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
   }
 }
 
-form.addEventListener('submit', async (evento) => {
-  evento.preventDefault();
-  mensajeForm.textContent = '';
+// ---------- Eventos ----------
 
-  const f = form.elements;
-  const datos = {
-    pacienteId: f.pacienteId.value,
-    dentistaId: f.dentistaId.value,
-    sucursalId: f.sucursalId.value,
-    fecha: f.fecha.value,
-    horaInicio: f.horaInicio.value,
-    horaFin: f.horaFin.value,
-    motivo: f.motivo.value.trim(),
-    notas: f.notas.value.trim() // vacío = sin notas
-  };
-  if (idEditando) datos.estado = f.estado.value;
+// Los filtros se aplican solos al cambiar cualquier opción
+formFiltro.addEventListener('change', (e) => {
+  const f = formFiltro.elements;
+  if (e.target.name === 'desde' && f.hasta.value && f.hasta.value < f.desde.value) f.hasta.value = f.desde.value;
+  cargarCitas();
+});
+formFiltro.addEventListener('submit', (e) => e.preventDefault());
 
-  btnGuardar.disabled = true; // evita doble clic y citas duplicadas
-  try {
-    const r = idEditando
-      ? await api('/api/citas/' + idEditando, 'PUT', datos)
-      : await api('/api/citas', 'POST', datos);
-
-    if (!r.ok) {
-      mensajeForm.textContent = r.datos.msg || 'No se pudo guardar.';
-      return;
-    }
-
-    limpiarFormulario();
-    mensajeForm.textContent = 'Cita guardada correctamente.';
-    await cargarCitas();
-  } catch (error) {
-    mensajeForm.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
-  } finally {
-    btnGuardar.disabled = false;
-  }
+for (const nombre of ['pacienteId', 'dentistaId', 'fecha', 'duracionMin']) {
+  form.elements[nombre].addEventListener('change', alCambiarDatos);
+}
+form.elements.sucursalId.addEventListener('change', () => {
+  mostrarHorario();
+  alCambiarDatos();
 });
 
 // Enter en la búsqueda de paciente busca, no envía el formulario de la cita
@@ -331,29 +436,17 @@ buscarPaciente.addEventListener('keydown', (e) => {
     buscarPacientes();
   }
 });
-btnBuscarPaciente.addEventListener('click', () => buscarPacientes());
-form.elements.sucursalId.addEventListener('change', mostrarHorario);
-form.elements.horaInicio.addEventListener('change', proponerHoraFin);
-
-formFiltro.addEventListener('submit', (evento) => {
-  evento.preventDefault();
-  pagina = 1;
-  cargarCitas();
-});
-for (const nombre of ['dentistaId', 'sucursalId', 'estado']) {
-  formFiltro.elements[nombre].addEventListener('change', () => {
-    pagina = 1;
-    cargarCitas();
-  });
-}
-
-btnAnterior.addEventListener('click', () => { if (pagina > 1) { pagina--; cargarCitas(); } });
-btnSiguiente.addEventListener('click', () => { pagina++; cargarCitas(); });
+btnBuscarPaciente.addEventListener('click', buscarPacientes);
 btnCancelar.addEventListener('click', limpiarFormulario);
 
 async function iniciar() {
-  formFiltro.elements.desde.value = hoy(); // por defecto: de hoy en adelante
-  form.elements.fecha.min = hoy();
+  const duraciones = [];
+  for (let m = 15; m <= 240; m += 15) duraciones.push({ valor: String(m), texto: formatoDuracion(m) });
+  llenarSelect(form.elements.duracionMin, duraciones);
+  limpiarFormulario();
+
+  formFiltro.elements.desde.value = hoy();       // por defecto: la próxima semana
+  formFiltro.elements.hasta.value = enDias(6);
   try {
     await cargarCatalogos();
   } catch (error) {

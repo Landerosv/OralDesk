@@ -51,6 +51,15 @@ if (!esPropietario) form.elements.tipo.querySelector('option[value="ajuste"]').r
 
 const hoy = () => new Date().toLocaleDateString('en-CA'); // AAAA-MM-DD
 
+// Las citas guardan el instante exacto (UTC); se muestra la hora en la zona de la sucursal
+function horaLocal(iso, zona) {
+  try {
+    return new Date(iso).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: zona || 'America/Mexico_City' });
+  } catch (e) {
+    return '';
+  }
+}
+
 function fechaHora(iso) {
   return new Date(iso).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
 }
@@ -171,10 +180,10 @@ async function revisarCampoCita() {
     const r = await api('/api/citas?' + params.toString());
     if (!r.ok) return;
     const citas = r.datos.datos
-      .filter((c) => !['cancelada', 'no_asistio'].includes(c.estado))
+      .filter((c) => !['cancelada', 'noAsistio'].includes(c.estado))
       .map((c) => ({
         valor: c._id,
-        texto: c.horaInicio + ' — ' + (c.pacienteId ? c.pacienteId.apellidos + ', ' + c.pacienteId.nombre : '—') + ' (' + c.motivo + ')'
+        texto: horaLocal(c.inicio, c.sucursalId && c.sucursalId.zonaHoraria) + ' — ' + (c.pacienteId ? c.pacienteId.apellidos + ', ' + c.pacienteId.nombre : '—') + ' (' + c.motivo + ')'
       }));
     llenarSelect(f.citaId, citas, citas.length ? '— Sin cita —' : '— No hay citas hoy en esta sucursal —');
   } catch (error) {
@@ -429,7 +438,7 @@ function crearFilaMovimiento(m) {
   if (m.tipo === 'salida') cantidad = '−' + cantidad;
 
   let nota = m.nota || '';
-  if (m.citaId) nota = 'Cita ' + m.citaId.horaInicio + ' (' + m.citaId.motivo + ')' + (nota ? '. ' + nota : '');
+  if (m.citaId) nota = 'Cita ' + horaLocal(m.citaId.inicio, m.sucursalId && m.sucursalId.zonaHoraria) + ' (' + m.citaId.motivo + ')' + (nota ? '. ' + nota : '');
   if (m.tipo === 'entrada' && m.costoUnitario !== undefined) nota = dinero.format(m.costoUnitario) + ' c/u' + (nota ? '. ' + nota : '');
 
   const valores = [
