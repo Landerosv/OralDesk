@@ -3,171 +3,264 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OralDesk - Inventario</title>
+  <meta name="theme-color" content="#f2f4f7">
+  <title>OralDesk · Inventario</title>
+  <link rel="stylesheet" href="css/panel.css">
 </head>
 <body>
-  <p><a href="principal.html">← Volver al panel</a> · <a href="productos.html">Catálogo de productos</a></p>
-  <h1>Inventario</h1>
+  <header class="barra">
+    <a class="marca" href="principal.html" aria-label="OralDesk, ir al panel">
+      <svg viewBox="4 3 16 17" fill="none" aria-hidden="true">
+        <path d="M12 5.2c-1.4-1.2-4.6-1.5-5.6 1.4-.8 2.3.6 3.6.9 5.4.3 2 .6 5.6 1.9 5.6 1.1 0 1-2.4 1.4-3.2.3-.6.9-.6 1.2 0 .4.8.3 3.2 1.4 3.2 1.3 0 1.6-3.6 1.9-5.6.3-1.8 1.7-3.1.9-5.4-1-2.9-4.2-2.6-6-1.4Z" fill="currentColor"/>
+      </svg>
+      <span>OralDesk</span>
+    </a>
+    <nav class="pestanas" aria-label="Módulo de inventario">
+      <a href="inventario.html" aria-current="page">Inventario</a>
+      <a href="productos.html">Catálogo</a>
+    </nav>
+    <a class="salir" href="principal.html">← Panel</a>
+  </header>
 
-  <!-- ===== Resumen ===== -->
-  <section>
-    <h2>Resumen</h2>
-    <p id="resumenTotales"></p>
-    <table border="1">
-      <thead>
-        <tr>
-          <th>Sucursal</th>
-          <th>Productos con existencia</th>
-          <th>Unidades</th>
-          <th>Valor</th>
-          <th>Bajo mínimo</th>
-          <th>Agotados</th>
-        </tr>
-      </thead>
-      <tbody id="tablaResumen"></tbody>
-    </table>
-    <p id="masUsados"></p>
-  </section>
+  <main class="contenido">
+    <div class="titulo-pagina">
+      <h1>Inventario</h1>
+      <p>Existencias por sucursal, entradas, salidas y traspasos.</p>
+    </div>
 
-  <!-- ===== Registrar movimiento ===== -->
-  <section>
-    <h2>Registrar movimiento</h2>
-    <form id="formMovimiento" autocomplete="off">
-      <p>
-        <label>Tipo:
-          <select name="tipo">
-            <option value="entrada">Entrada (llega producto)</option>
-            <option value="salida">Salida (se usa o se da de baja)</option>
-            <option value="traspaso">Traspaso entre sucursales</option>
-            <option value="ajuste">Ajuste por conteo físico</option>
-          </select>
+    <!-- ===== Resumen ===== -->
+    <section class="resumen" aria-label="Resumen">
+      <div class="indicadores">
+        <div class="indicador">
+          <span class="etiqueta">Valor del inventario</span>
+          <span class="valor" id="valorTotal">—</span>
+          <span class="ayuda" id="valorAyuda"></span>
+        </div>
+        <button type="button" class="indicador" id="indicadorBajo" disabled>
+          <span class="etiqueta">Bajo mínimo</span>
+          <span class="valor" id="totalBajo">—</span>
+          <span id="estadoBajo"></span>
+        </button>
+        <button type="button" class="indicador" id="indicadorAgotados" disabled>
+          <span class="etiqueta">Agotados</span>
+          <span class="valor" id="totalAgotados">—</span>
+          <span id="estadoAgotados"></span>
+        </button>
+      </div>
+
+      <details class="tarjeta detalle">
+        <summary>Por sucursal y más usados</summary>
+        <div class="detalle-cuerpo">
+          <div class="tabla-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Sucursal</th>
+                  <th class="num">Con existencia</th>
+                  <th class="num">Unidades</th>
+                  <th class="num">Valor</th>
+                  <th class="num">Bajo mínimo</th>
+                  <th class="num">Agotados</th>
+                </tr>
+              </thead>
+              <tbody id="tablaResumen"></tbody>
+            </table>
+          </div>
+          <div>
+            <h3 class="subtitulo" id="tituloMasUsados">Más usados</h3>
+            <ol class="lista-simple" id="masUsados"></ol>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <div class="espacio-trabajo">
+      <!-- ===== Registrar movimiento (a la derecha en pantallas anchas) ===== -->
+      <aside class="tarjeta inspector" aria-labelledby="tituloMovimiento">
+        <h2 id="tituloMovimiento">Registrar movimiento</h2>
+        <form id="formMovimiento" autocomplete="off">
+          <fieldset class="segmentos" id="selectorTipo">
+            <legend class="solo-lectores">Tipo de movimiento</legend>
+            <div class="segmentos-opciones">
+              <label><input type="radio" name="tipo" value="entrada" checked><span>Entrada</span></label>
+              <label><input type="radio" name="tipo" value="salida"><span>Salida</span></label>
+              <label><input type="radio" name="tipo" value="traspaso"><span>Traspaso</span></label>
+              <label><input type="radio" name="tipo" value="ajuste"><span>Ajuste</span></label>
+            </div>
+            <p class="ayuda" id="descripcionTipo"></p>
+          </fieldset>
+
+          <div class="campo">
+            <label class="etiqueta-campo" for="buscarProducto">Producto</label>
+            <div class="fila-busqueda">
+              <input id="buscarProducto" type="search" placeholder="Código o nombre" maxlength="50">
+              <button type="button" id="btnBuscarProducto" class="boton secundario">Buscar</button>
+            </div>
+            <select name="productoId" aria-label="Producto" required></select>
+          </div>
+
+          <label class="campo">
+            <span class="etiqueta-campo" id="etiquetaSucursal">Sucursal</span>
+            <select name="sucursalId" required></select>
+          </label>
+          <label class="campo" id="campoDestino" hidden>
+            <span class="etiqueta-campo">Sucursal de destino</span>
+            <select name="sucursalDestinoId"></select>
+          </label>
+          <p class="nota-campo" id="existenciaActual" aria-live="polite">Elige un producto y una sucursal para ver cuánto hay.</p>
+
+          <label class="campo">
+            <span class="etiqueta-campo" id="etiquetaCantidad">Cantidad</span>
+            <input name="cantidad" type="number" inputmode="numeric" min="1" max="100000" step="1" required>
+          </label>
+          <label class="campo" id="campoMotivo">
+            <span class="etiqueta-campo">Motivo</span>
+            <select name="motivo"></select>
+          </label>
+          <label class="campo" id="campoCosto">
+            <span class="etiqueta-campo">Costo unitario (opcional)</span>
+            <input name="costoUnitario" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" placeholder="$0.00">
+            <span class="ayuda">Si lo escribes, se vuelve el costo actual del producto.</span>
+          </label>
+          <label class="campo" id="campoCita" hidden>
+            <span class="etiqueta-campo">Cita de hoy (opcional)</span>
+            <select name="citaId"></select>
+          </label>
+          <label class="campo">
+            <span class="etiqueta-campo" id="etiquetaNota">Nota (opcional)</span>
+            <textarea name="nota" maxlength="300" rows="2"></textarea>
+          </label>
+
+          <div class="pie-formulario">
+            <button type="submit" id="btnRegistrar" class="boton primario ancho">Registrar entrada</button>
+            <p class="mensaje" id="mensajeForm" role="status"></p>
+          </div>
+        </form>
+      </aside>
+
+      <div class="principal">
+        <!-- ===== Existencias ===== -->
+        <section class="tarjeta" id="tarjetaExistencias" aria-labelledby="tituloExistencias">
+          <div class="tarjeta-encabezado">
+            <h2 id="tituloExistencias">Existencias</h2>
+            <span class="contador" id="contadorEx"></span>
+          </div>
+          <form class="filtros" id="formFiltroExistencias" role="search">
+            <input class="buscar" name="buscar" type="search" placeholder="Buscar por código o nombre" maxlength="50" aria-label="Buscar producto">
+            <select name="sucursalId" aria-label="Sucursal"></select>
+            <select name="categoria" aria-label="Categoría"></select>
+            <select name="estado" aria-label="Estado">
+              <option value="">Todos los estados</option>
+              <option value="bajo">Bajo mínimo</option>
+              <option value="agotado">Agotados</option>
+            </select>
+            <button type="submit" class="boton secundario">Buscar</button>
+          </form>
+          <p class="mensaje" id="mensajeExistencias" role="status"></p>
+          <div class="tabla-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Sucursal</th>
+                  <th class="num">Existencia</th>
+                  <th class="num">Mínimo</th>
+                  <th>Estado</th>
+                  <th><span class="solo-lectores">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody id="tablaExistencias"></tbody>
+            </table>
+          </div>
+          <div class="paginacion" id="paginacionEx" hidden>
+            <button type="button" id="btnAnteriorEx" class="boton secundario">← Anterior</button>
+            <span id="infoPaginaEx"></span>
+            <button type="button" id="btnSiguienteEx" class="boton secundario">Siguiente →</button>
+          </div>
+        </section>
+
+        <!-- ===== Historial de movimientos ===== -->
+        <section class="tarjeta" id="tarjetaHistorial" aria-labelledby="tituloHistorial">
+          <div class="tarjeta-encabezado">
+            <h2 id="tituloHistorial">Historial de movimientos</h2>
+            <span class="contador" id="contadorMov"></span>
+          </div>
+          <p class="chip-filtro" id="filtroProducto" hidden>
+            <span id="filtroProductoTexto"></span>
+            <button type="button" id="btnQuitarProducto" aria-label="Quitar el filtro de producto" title="Ver todos los productos">×</button>
+          </p>
+          <form class="filtros" id="formFiltroMovimientos">
+            <select name="tipo" aria-label="Tipo de movimiento">
+              <option value="">Todos los tipos</option>
+              <option value="entrada">Entradas</option>
+              <option value="salida">Salidas</option>
+              <option value="traspaso">Traspasos</option>
+              <option value="ajuste">Ajustes</option>
+            </select>
+            <select name="sucursalId" aria-label="Sucursal"></select>
+            <label class="campo">
+              <span class="etiqueta-campo">Desde</span>
+              <input name="desde" type="date">
+            </label>
+            <label class="campo">
+              <span class="etiqueta-campo">Hasta</span>
+              <input name="hasta" type="date">
+            </label>
+            <button type="submit" class="boton secundario">Filtrar</button>
+          </form>
+          <p class="mensaje" id="mensajeMovimientos" role="status"></p>
+          <div class="tabla-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cuándo</th>
+                  <th>Movimiento</th>
+                  <th>Producto</th>
+                  <th class="num">Cantidad</th>
+                  <th>Sucursal</th>
+                  <th class="num">Existencia</th>
+                  <th>Nota</th>
+                </tr>
+              </thead>
+              <tbody id="tablaMovimientos"></tbody>
+            </table>
+          </div>
+          <div class="paginacion" id="paginacionMov" hidden>
+            <button type="button" id="btnAnteriorMov" class="boton secundario">← Anterior</button>
+            <span id="infoPaginaMov"></span>
+            <button type="button" id="btnSiguienteMov" class="boton secundario">Siguiente →</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== Mínimo y ubicación (solo propietario) ===== -->
+  <dialog class="dialogo" id="dialogoConfig" aria-labelledby="tituloConfig">
+    <div class="dialogo-contenido">
+      <h2 id="tituloConfig">Mínimo y ubicación</h2>
+      <p class="ayuda" id="configDe"></p>
+      <form id="formConfig" autocomplete="off">
+        <label class="campo">
+          <span class="etiqueta-campo">Mínimo en esta sucursal</span>
+          <input name="minimo" type="number" inputmode="numeric" min="0" max="100000" step="1">
+          <span class="ayuda" id="configAyuda"></span>
         </label>
-      </p>
-
-      <fieldset>
-        <legend>Producto</legend>
-        <p>
-          <label>Buscar: <input id="buscarProducto" placeholder="Código o nombre" maxlength="50" size="30"></label>
-          <button type="button" id="btnBuscarProducto">Buscar</button>
-        </p>
-        <p><label>Producto: <select name="productoId" required></select></label></p>
-      </fieldset>
-
-      <p><label><span id="etiquetaSucursal">Sucursal</span>: <select name="sucursalId" required></select></label></p>
-      <p id="campoDestino" hidden><label>Sucursal de destino: <select name="sucursalDestinoId"></select></label></p>
-      <p id="existenciaActual"></p>
-
-      <p><label><span id="etiquetaCantidad">Cantidad</span>: <input name="cantidad" type="number" min="1" max="100000" step="1" required></label></p>
-      <p id="campoMotivo"><label>Motivo: <select name="motivo"></select></label></p>
-      <p id="campoCosto"><label>Costo unitario ($, opcional): <input name="costoUnitario" type="number" min="0" max="1000000" step="0.01"></label>
-        <small>Si lo escribes, se vuelve el costo actual del producto.</small></p>
-      <p id="campoCita" hidden><label>Cita de hoy (opcional): <select name="citaId"></select></label></p>
-      <p><label><span id="etiquetaNota">Nota (opcional)</span>:<br><textarea name="nota" maxlength="300" rows="2" cols="50"></textarea></label></p>
-
-      <p><button type="submit" id="btnRegistrar">Registrar entrada</button></p>
-      <p id="mensajeForm"></p>
-    </form>
-  </section>
-
-  <!-- ===== Configurar existencia (solo propietario) ===== -->
-  <section id="seccionConfig" hidden>
-    <h2>Mínimo y ubicación</h2>
-    <p id="configDe"></p>
-    <form id="formConfig" autocomplete="off">
-      <p><label>Mínimo en esta sucursal: <input name="minimo" type="number" min="0" max="100000" step="1"></label>
-        <small>Vacío = usar el mínimo del producto.</small></p>
-      <p><label>Ubicación: <input name="ubicacion" maxlength="60" placeholder="Gaveta 3, Almacén..."></label></p>
-      <p>
-        <button type="submit">Guardar</button>
-        <button type="button" id="btnCerrarConfig">Cerrar</button>
-      </p>
-      <p id="mensajeConfig"></p>
-    </form>
-  </section>
-
-  <!-- ===== Existencias ===== -->
-  <section>
-    <h2>Existencias</h2>
-    <form id="formFiltroExistencias">
-      <input name="buscar" placeholder="Código o nombre" maxlength="50" size="25">
-      <select name="sucursalId"></select>
-      <select name="categoria"></select>
-      <select name="estado">
-        <option value="">Todas</option>
-        <option value="bajo">Bajo mínimo</option>
-        <option value="agotado">Agotadas</option>
-      </select>
-      <button type="submit">Buscar</button>
-    </form>
-    <p id="mensajeExistencias"></p>
-    <table border="1">
-      <thead>
-        <tr>
-          <th>Código</th>
-          <th>Producto</th>
-          <th>Sucursal</th>
-          <th>Existencia</th>
-          <th>Mínimo</th>
-          <th>Ubicación</th>
-          <th>Valor</th>
-          <th>Estado</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
-      <tbody id="tablaExistencias"></tbody>
-    </table>
-    <p>
-      <button type="button" id="btnAnteriorEx">← Anterior</button>
-      <span id="infoPaginaEx"></span>
-      <button type="button" id="btnSiguienteEx">Siguiente →</button>
-    </p>
-  </section>
-
-  <!-- ===== Historial de movimientos ===== -->
-  <section>
-    <h2>Historial de movimientos</h2>
-    <p id="filtroProducto" hidden>
-      <span id="filtroProductoTexto"></span>
-      <button type="button" id="btnQuitarProducto">Ver todos los productos</button>
-    </p>
-    <form id="formFiltroMovimientos">
-      <select name="tipo">
-        <option value="">Todos los tipos</option>
-        <option value="entrada">Entradas</option>
-        <option value="salida">Salidas</option>
-        <option value="traspaso">Traspasos</option>
-        <option value="ajuste">Ajustes</option>
-      </select>
-      <select name="sucursalId"></select>
-      <label>Desde: <input name="desde" type="date"></label>
-      <label>Hasta: <input name="hasta" type="date"></label>
-      <button type="submit">Filtrar</button>
-    </form>
-    <p id="mensajeMovimientos"></p>
-    <table border="1">
-      <thead>
-        <tr>
-          <th>Fecha y hora</th>
-          <th>Tipo</th>
-          <th>Motivo</th>
-          <th>Producto</th>
-          <th>Cantidad</th>
-          <th>Sucursal</th>
-          <th>Existencia</th>
-          <th>Registró</th>
-          <th>Nota</th>
-        </tr>
-      </thead>
-      <tbody id="tablaMovimientos"></tbody>
-    </table>
-    <p>
-      <button type="button" id="btnAnteriorMov">← Anterior</button>
-      <span id="infoPaginaMov"></span>
-      <button type="button" id="btnSiguienteMov">Siguiente →</button>
-    </p>
-  </section>
+        <label class="campo">
+          <span class="etiqueta-campo">Ubicación</span>
+          <input name="ubicacion" maxlength="60" placeholder="Gaveta 3, almacén…">
+        </label>
+        <p class="mensaje" id="mensajeConfig" role="status"></p>
+        <div class="acciones-dialogo">
+          <button type="button" id="btnCerrarConfig" class="boton secundario">Cancelar</button>
+          <button type="submit" class="boton primario">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
 
   <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
   <script src="js/inventario.js"></script>
 </body>
 </html>

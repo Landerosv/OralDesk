@@ -2,6 +2,12 @@ const sesion = validarAcceso();
 const esPropietario = sesion && sesion.usuario.rol === 'propietario';
 
 const TIPOS = { entrada: 'Entrada', salida: 'Salida', traspaso: 'Traspaso', ajuste: 'Ajuste' };
+const DESCRIPCION_TIPO = {
+  entrada: 'Llega producto a la sucursal: una compra, una donación o una devolución.',
+  salida: 'Se usa en una consulta o se da de baja por caducado, dañado o perdido.',
+  traspaso: 'Pasa producto de una sucursal a otra.',
+  ajuste: 'Deja la existencia igual a lo que contaste físicamente.'
+};
 const MOTIVOS = {
   entrada: { compra: 'Compra', donacion: 'Donación', devolucion: 'Devolución', inventario_inicial: 'Inventario inicial' },
   salida: { uso_consulta: 'Uso en consulta', caducado: 'Caducado', danado: 'Dañado', perdida: 'Pérdida', otro: 'Otro' },
@@ -16,9 +22,15 @@ const BOTON_TIPO = {
   entrada: 'Registrar entrada', salida: 'Registrar salida',
   traspaso: 'Registrar traspaso', ajuste: 'Guardar ajuste'
 };
+const REGISTRADO = {
+  entrada: 'Entrada registrada', salida: 'Salida registrada',
+  traspaso: 'Traspaso registrado', ajuste: 'Ajuste registrado'
+};
 const RUTA_TIPO = { entrada: 'entradas', salida: 'salidas', traspaso: 'traspasos', ajuste: 'ajustes' };
 const LIMITE = 20;
 const dinero = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
+const dineroRedondo = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
+const dineroCompacto = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', notation: 'compact', maximumFractionDigits: 1 });
 const $ = (id) => document.getElementById(id);
 
 // Formulario de movimiento
@@ -27,8 +39,8 @@ const mensajeForm = $('mensajeForm');
 const buscarProducto = $('buscarProducto');
 const existenciaActual = $('existenciaActual');
 const btnRegistrar = $('btnRegistrar');
-// Configurar existencia
-const seccionConfig = $('seccionConfig');
+// Mínimo y ubicación
+const dialogoConfig = $('dialogoConfig');
 const formConfig = $('formConfig');
 const mensajeConfig = $('mensajeConfig');
 // Existencias
@@ -42,17 +54,26 @@ const mensajeMovimientos = $('mensajeMovimientos');
 
 let paginaEx = 1;
 let paginaMov = 1;
-let productoHistorial = null; // { _id, nombre } cuando el historial se filtra por un producto
-let existenciaConfig = null;  // existencia que se está configurando
+let productoHistorial = null;  // { _id, nombre } cuando el historial se filtra por un producto
+let existenciaConfig = null;   // existencia que se está configurando en el diálogo
 let productosEncontrados = []; // resultados de la búsqueda (para saber la unidad)
+let turnoExistencia = 0;       // evita mostrar la existencia de una selección anterior
 
 // El ajuste solo lo puede hacer el propietario
-if (!esPropietario) form.elements.tipo.querySelector('option[value="ajuste"]').remove();
+if (!esPropietario) form.querySelector('input[name="tipo"][value="ajuste"]').closest('label').remove();
 
 const hoy = () => new Date().toLocaleDateString('en-CA'); // AAAA-MM-DD
 
 function fechaHora(iso) {
-  return new Date(iso).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
+  const fecha = new Date(iso);
+  const opciones = { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' };
+  if (fecha.getFullYear() !== new Date().getFullYear()) opciones.year = 'numeric';
+  return fecha.toLocaleString('es-MX', opciones);
+}
+
+// En las tarjetas: sin centavos y, si es muy grande, abreviado ($2.4 M)
+function dineroTarjeta(valor) {
+  return valor >= 1000000 ? dineroCompacto.format(valor) : dineroRedondo.format(valor);
 }
 
 // new Option() pone el texto como texto, nunca como HTML
@@ -64,23 +85,45 @@ function llenarSelect(select, opciones, primera) {
   if ([...select.options].some((o) => o.value === anterior)) select.value = anterior;
 }
 
-function crearBoton(texto, alHacerClic) {
+function crearBoton(texto, alHacerClic, clase = 'boton discreto') {
   const b = document.createElement('button');
   b.type = 'button';
+  b.className = clase;
   b.textContent = texto;
   b.addEventListener('click', alHacerClic);
   return b;
 }
 
-function crearCelda(tr, valor) {
+// contenido puede ser texto o un elemento (insignia, dos líneas, botones)
+function crearCelda(tr, contenido, clase) {
   const td = document.createElement('td');
-  td.textContent = valor; // texto, nunca HTML
+  if (clase) td.className = clase;
+  if (contenido instanceof Node) td.appendChild(contenido);
+  else td.textContent = contenido; // texto, nunca HTML
   tr.appendChild(td);
   return td;
 }
 
+// Texto principal con una línea secundaria debajo (por ejemplo, nombre y código)
+function dosLineas(principal, secundaria) {
+  const fragmento = document.createDocumentFragment();
+  const linea = document.createElement('span');
+  linea.textContent = principal;
+  fragmento.appendChild(linea);
+  if (secundaria) {
+    const sub = document.createElement('span');
+    sub.className = 'sub';
+    sub.textContent = secundaria;
+    fragmento.appendChild(sub);
+  }
+  return fragmento;
+}
+
+// Si todo cabe en una página, la paginación se oculta
 function pintarPaginacion(prefijo, pagina, paginas, total, nombre) {
-  $('infoPagina' + prefijo).textContent = total ? 'Página ' + pagina + ' de ' + paginas + ' (' + total + ' ' + nombre + ')' : '';
+  $('contador' + prefijo).textContent = total ? total + ' ' + nombre : '';
+  $('paginacion' + prefijo).hidden = paginas <= 1;
+  $('infoPagina' + prefijo).textContent = 'Página ' + pagina + ' de ' + paginas;
   $('btnAnterior' + prefijo).disabled = pagina <= 1;
   $('btnSiguiente' + prefijo).disabled = pagina >= paginas;
 }
@@ -90,7 +133,7 @@ function pintarPaginacion(prefijo, pagina, paginas, total, nombre) {
 async function cargarSucursales() {
   const r = await api('/api/sucursales?activo=true');
   if (!r.ok) {
-    mensajeForm.textContent = r.datos.msg || 'No se pudieron cargar las sucursales.';
+    avisar(mensajeForm, r.datos.msg || 'No se pudieron cargar las sucursales.', 'error');
     return;
   }
   const opciones = r.datos.map((s) => ({ valor: s._id, texto: s.nombre }));
@@ -116,7 +159,7 @@ async function buscarProductos(seleccionado) {
   try {
     const r = await api('/api/productos?' + params.toString());
     if (!r.ok) {
-      mensajeForm.textContent = r.datos.msg || 'No se pudieron buscar los productos.';
+      avisar(mensajeForm, r.datos.msg || 'No se pudieron buscar los productos.', 'error');
       return;
     }
     productosEncontrados = r.datos.datos;
@@ -127,7 +170,7 @@ async function buscarProductos(seleccionado) {
     else if (opciones.length === 1) form.elements.productoId.value = opciones[0].valor;
     mostrarExistenciaActual();
   } catch (error) {
-    mensajeForm.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    avisar(mensajeForm, 'No se pudo conectar con el servidor. Intenta de nuevo.', 'error');
   }
 }
 
@@ -138,6 +181,7 @@ function ajustarFormulario() {
   const f = form.elements;
   const tipo = f.tipo.value;
 
+  $('descripcionTipo').textContent = DESCRIPCION_TIPO[tipo];
   $('etiquetaSucursal').textContent = tipo === 'traspaso' ? 'Sucursal de origen' : 'Sucursal';
   $('campoDestino').hidden = tipo !== 'traspaso';
   f.sucursalDestinoId.required = tipo === 'traspaso';
@@ -185,17 +229,25 @@ async function revisarCampoCita() {
 // Muestra cuánto hay del producto en la sucursal elegida
 async function mostrarExistenciaActual() {
   const f = form.elements;
-  existenciaActual.textContent = '';
-  if (!f.productoId.value || !f.sucursalId.value) return;
+  const turno = ++turnoExistencia;
+  if (!f.productoId.value || !f.sucursalId.value) {
+    existenciaActual.textContent = 'Elige un producto y una sucursal para ver cuánto hay.';
+    return;
+  }
   try {
     const params = new URLSearchParams({ productoId: f.productoId.value, sucursalId: f.sucursalId.value });
     const r = await api('/api/inventario/existencias?' + params.toString());
-    if (!r.ok) return;
+    if (!r.ok || turno !== turnoExistencia) return; // llegó tarde: ya se eligió otra cosa
     const producto = productosEncontrados.find((p) => p._id === f.productoId.value);
     const unidad = producto ? producto.unidad : '';
     const e = r.datos.datos[0];
-    existenciaActual.textContent = 'Existencia actual en esta sucursal: ' + (e ? e.cantidad : 0) + ' ' + unidad + '(s)'
-      + (e && e.bajoMinimo ? ' — bajo mínimo (' + e.minimoEfectivo + ')' : '');
+    if (!e) {
+      existenciaActual.textContent = 'Todavía no hay en esta sucursal.';
+      return;
+    }
+    existenciaActual.textContent = 'Hay ' + conUnidad(e.cantidad, unidad) + ' en esta sucursal';
+    if (e.cantidad === 0) existenciaActual.appendChild(crearInsignia('Agotado', 'error'));
+    else if (e.bajoMinimo) existenciaActual.appendChild(crearInsignia('Bajo mínimo (' + e.minimoEfectivo + ')', 'aviso'));
   } catch (error) {
     // el dato es solo informativo
   }
@@ -207,18 +259,17 @@ function prepararMovimiento(e, tipo) {
   f.tipo.value = tipo;
   ajustarFormulario();
   buscarProducto.value = '';
-  const producto = { _id: e.producto._id, codigo: e.producto.codigo, nombre: e.producto.nombre, unidad: e.producto.unidad };
   f.sucursalId.value = e.sucursal._id;
-  buscarProductos(producto);
+  buscarProductos({ _id: e.producto._id, codigo: e.producto.codigo, nombre: e.producto.nombre, unidad: e.producto.unidad });
   revisarCampoCita();
-  mensajeForm.textContent = '';
-  form.scrollIntoView();
+  avisar(mensajeForm, '');
+  // Con el formulario fijo a la derecha no hay que mover la página; en pantallas chicas sí
+  asegurarVisible(form);
   f.cantidad.focus();
 }
 
 form.addEventListener('submit', async (evento) => {
   evento.preventDefault();
-  mensajeForm.textContent = '';
   const f = form.elements;
   const tipo = f.tipo.value;
   const cantidad = Number(f.cantidad.value);
@@ -228,7 +279,7 @@ form.addEventListener('submit', async (evento) => {
     datos.sucursalOrigenId = f.sucursalId.value;
     datos.sucursalDestinoId = f.sucursalDestinoId.value;
     if (datos.sucursalOrigenId === datos.sucursalDestinoId) {
-      mensajeForm.textContent = 'La sucursal de destino debe ser distinta a la de origen.';
+      avisar(mensajeForm, 'La sucursal de destino debe ser distinta a la de origen.', 'error');
       return;
     }
   } else {
@@ -240,48 +291,70 @@ form.addEventListener('submit', async (evento) => {
   if (tipo === 'entrada' && f.costoUnitario.value !== '') datos.costoUnitario = Number(f.costoUnitario.value);
   if (tipo === 'salida' && f.citaId.value) datos.citaId = f.citaId.value;
 
-  btnRegistrar.disabled = true; // evita doble clic y movimientos repetidos
+  // La línea del mensaje anterior se queda: el botón deshabilitado ya indica que se está guardando
+  btnRegistrar.disabled = true;
+  let registrado = false;
   try {
     const r = await api('/api/inventario/' + RUTA_TIPO[tipo], 'POST', datos);
     if (!r.ok) {
-      mensajeForm.textContent = r.datos.msg || 'No se pudo registrar el movimiento.';
+      avisar(mensajeForm, r.datos.msg || 'No se pudo registrar el movimiento.', 'error');
       return;
     }
     const m = r.datos;
     const unidad = m.productoId ? m.productoId.unidad : '';
-    const registrado = { entrada: 'Entrada registrada', salida: 'Salida registrada', traspaso: 'Traspaso registrado', ajuste: 'Ajuste registrado' };
-    let texto = registrado[tipo] + '. ' + (m.productoId ? m.productoId.nombre : '') + ': '
-      + m.existenciaAntes + ' → ' + m.existenciaDespues + ' ' + unidad + '(s)';
-    if (tipo === 'traspaso') texto += ' en origen; destino: ' + m.destinoAntes + ' → ' + m.destinoDespues;
-    // Se limpian cantidad, costo y nota; se conservan tipo, producto y sucursal para registrar otro igual rápido
+    let texto = REGISTRADO[tipo] + '. ' + (m.productoId ? m.productoId.nombre : '') + ': '
+      + m.existenciaAntes + ' → ' + conUnidad(m.existenciaDespues, unidad);
+    if (tipo === 'traspaso') texto += ' en origen; en destino: ' + m.destinoAntes + ' → ' + m.destinoDespues;
+    // Se limpian cantidad, costo y nota; tipo, producto y sucursal se quedan para registrar otro igual rápido
     f.cantidad.value = '';
     f.costoUnitario.value = '';
     f.nota.value = '';
     f.citaId.value = '';
-    await Promise.all([cargarExistencias(), cargarMovimientos(), cargarResumen(), mostrarExistenciaActual()]);
-    mensajeForm.textContent = texto + '.';
+    // La confirmación sale en cuanto responde el servidor; las tablas se actualizan después
+    avisar(mensajeForm, texto + '.', 'ok');
+    registrado = true;
   } catch (error) {
-    mensajeForm.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    avisar(mensajeForm, 'No se pudo conectar con el servidor. Intenta de nuevo.', 'error');
   } finally {
     btnRegistrar.disabled = false;
+  }
+  if (registrado) {
+    cargarExistencias();
+    cargarMovimientos();
+    cargarResumen();
+    mostrarExistenciaActual();
   }
 });
 
 // ---------- Resumen ----------
+
+function pintarIndicador(nombre, total, tono, textoAlerta, textoOk) {
+  $('total' + nombre).textContent = total;
+  $('estado' + nombre).replaceChildren(total > 0 ? crearInsignia(textoAlerta, tono) : crearInsignia(textoOk, 'ok'));
+  $('indicador' + nombre).disabled = total === 0; // en cero no hay nada que ver
+}
 
 async function cargarResumen() {
   try {
     const r = await api('/api/inventario/resumen');
     if (!r.ok) return;
     const { totales, porSucursal, masUsados, diasMasUsados } = r.datos;
-    $('resumenTotales').textContent = 'Valor total del inventario: ' + dinero.format(totales.valor)
-      + ' · Bajo mínimo: ' + totales.bajoMinimo + ' · Agotados: ' + totales.agotados;
+
+    $('valorTotal').textContent = dineroTarjeta(totales.valor);
+    $('valorAyuda').textContent = porSucursal.length === 1 ? 'En 1 sucursal' : 'En ' + porSucursal.length + ' sucursales';
+    pintarIndicador('Bajo', totales.bajoMinimo, 'aviso', 'Revisar', 'Todo en orden');
+    pintarIndicador('Agotados', totales.agotados, 'error', 'Reponer', 'Ninguno');
 
     const tabla = $('tablaResumen');
     tabla.innerHTML = '';
     for (const s of porSucursal) {
       const tr = document.createElement('tr');
-      for (const valor of [s.nombre, s.productos, s.unidades, dinero.format(s.valor), s.bajoMinimo, s.agotados]) crearCelda(tr, valor);
+      crearCelda(tr, s.nombre);
+      crearCelda(tr, s.productos, 'num');
+      crearCelda(tr, s.unidades, 'num');
+      crearCelda(tr, dinero.format(s.valor), 'num');
+      crearCelda(tr, s.bajoMinimo, 'num');
+      crearCelda(tr, s.agotados, 'num');
       tabla.appendChild(tr);
     }
     if (!porSucursal.length) {
@@ -290,75 +363,104 @@ async function cargarResumen() {
       tabla.appendChild(tr);
     }
 
-    $('masUsados').textContent = masUsados.length
-      ? 'Más usados en los últimos ' + diasMasUsados + ' días: '
-        + masUsados.map((p) => p.nombre + ' (' + p.cantidad + ' ' + p.unidad + '(s))').join(', ')
-      : '';
+    $('tituloMasUsados').textContent = 'Más usados · últimos ' + diasMasUsados + ' días';
+    const lista = $('masUsados');
+    lista.innerHTML = '';
+    for (const p of masUsados) {
+      const li = document.createElement('li');
+      const nombre = document.createElement('span');
+      nombre.textContent = p.nombre;
+      const cantidad = document.createElement('span');
+      cantidad.className = 'cantidad';
+      cantidad.textContent = conUnidad(p.cantidad, p.unidad);
+      li.append(nombre, cantidad);
+      lista.appendChild(li);
+    }
+    if (!masUsados.length) {
+      const li = document.createElement('li');
+      li.className = 'ayuda';
+      li.textContent = 'Sin salidas en este periodo.';
+      lista.appendChild(li);
+    }
   } catch (error) {
     // el resumen es informativo; los errores se muestran en las otras secciones
   }
 }
 
+// Las tarjetas de "Bajo mínimo" y "Agotados" llevan a esos productos
+function filtrarExistencias(estado) {
+  formFiltroEx.elements.estado.value = estado;
+  paginaEx = 1;
+  cargarExistencias();
+  desplazarA($('tarjetaExistencias'));
+}
+
 // ---------- Existencias ----------
 
-function estadoExistencia(e) {
-  if (e.cantidad === 0) return 'Agotado';
-  if (e.bajoMinimo) return 'Bajo mínimo';
-  return 'Suficiente';
+function insigniaExistencia(e) {
+  if (e.cantidad === 0) return crearInsignia('Agotado', 'error');
+  if (e.bajoMinimo) return crearInsignia('Bajo mínimo', 'aviso');
+  return crearInsignia('Suficiente', 'neutra', 'ok');
 }
 
 function abrirConfig(e) {
   existenciaConfig = e;
-  $('configDe').textContent = e.producto.codigo + ' — ' + e.producto.nombre + ' en ' + e.sucursal.nombre
-    + ' (mínimo general del producto: ' + e.producto.stockMinimo + ')';
+  $('configDe').textContent = e.producto.nombre + ' · ' + e.sucursal.nombre;
+  $('configAyuda').textContent = 'Si lo dejas vacío se usa el mínimo general del producto (' + e.producto.stockMinimo + ').';
   formConfig.elements.minimo.value = e.minimo === undefined || e.minimo === null ? '' : e.minimo;
   formConfig.elements.ubicacion.value = e.ubicacion || '';
-  mensajeConfig.textContent = '';
-  seccionConfig.hidden = false;
-  seccionConfig.scrollIntoView();
+  avisar(mensajeConfig, '');
+  dialogoConfig.showModal();
+  formConfig.elements.minimo.focus();
 }
 
 function verHistorial(e) {
-  productoHistorial = { _id: e.producto._id, nombre: e.producto.codigo + ' — ' + e.producto.nombre };
-  $('filtroProductoTexto').textContent = 'Mostrando solo: ' + productoHistorial.nombre;
+  productoHistorial = { _id: e.producto._id, nombre: e.producto.nombre + ' (' + e.producto.codigo + ')' };
+  $('filtroProductoTexto').textContent = 'Solo ' + productoHistorial.nombre;
   $('filtroProducto').hidden = false;
   paginaMov = 1;
   cargarMovimientos();
-  $('filtroProducto').scrollIntoView();
+  desplazarA($('tarjetaHistorial'));
 }
 
 function crearFilaExistencia(e) {
   const tr = document.createElement('tr');
-  const minimo = e.minimoEfectivo ? e.minimoEfectivo + (e.minimo === undefined || e.minimo === null ? '' : ' (propio)') : '—';
-  const valores = [
-    e.producto.codigo,
-    e.producto.nombre,
-    e.sucursal.nombre,
-    e.cantidad + ' ' + e.producto.unidad + '(s)',
-    minimo,
-    e.ubicacion || '—',
-    dinero.format(e.valor),
-    estadoExistencia(e)
-  ];
-  for (const valor of valores) crearCelda(tr, valor);
 
-  const td = document.createElement('td');
-  td.appendChild(crearBoton('Entrada', () => prepararMovimiento(e, 'entrada')));
-  if (e.cantidad > 0) {
-    td.appendChild(crearBoton('Salida', () => prepararMovimiento(e, 'salida')));
-    td.appendChild(crearBoton('Traspasar', () => prepararMovimiento(e, 'traspaso')));
-  }
-  td.appendChild(crearBoton('Historial', () => verHistorial(e)));
+  // Producto: nombre, y abajo el código con el acceso a su historial (el historial es del producto)
+  const producto = dosLineas(e.producto.nombre, e.producto.codigo + ' · ');
+  const historial = crearBoton('Historial', () => verHistorial(e), 'boton discreto mini enlace');
+  historial.setAttribute('aria-label', 'Ver historial de ' + e.producto.nombre);
+  producto.lastChild.appendChild(historial);
+  crearCelda(tr, producto);
+  crearCelda(tr, dosLineas(e.sucursal.nombre, e.ubicacion));
+  // Cantidad arriba; su valor en pesos como dato secundario
+  crearCelda(tr, dosLineas(conUnidad(e.cantidad, e.producto.unidad), dinero.format(e.valor)), 'num');
+
+  // El mínimo se edita ahí mismo, junto al dato que cambia
+  const tdMinimo = crearCelda(tr, e.minimoEfectivo ? String(e.minimoEfectivo) : '—', 'num');
+  if (e.minimo !== undefined && e.minimo !== null) tdMinimo.title = 'Mínimo propio de esta sucursal';
   if (esPropietario) {
-    td.appendChild(crearBoton('Ajustar', () => prepararMovimiento(e, 'ajuste')));
-    td.appendChild(crearBoton('Mínimo / ubicación', () => abrirConfig(e)));
+    const editar = crearBoton('Editar', () => abrirConfig(e), 'boton discreto mini');
+    editar.setAttribute('aria-label', 'Editar mínimo y ubicación de ' + e.producto.nombre + ' en ' + e.sucursal.nombre);
+    tdMinimo.append(' ', editar);
   }
-  tr.appendChild(td);
+
+  crearCelda(tr, insigniaExistencia(e));
+
+  const acciones = document.createElement('div');
+  acciones.className = 'acciones';
+  acciones.appendChild(crearBoton('Entrada', () => prepararMovimiento(e, 'entrada')));
+  if (e.cantidad > 0) {
+    acciones.appendChild(crearBoton('Salida', () => prepararMovimiento(e, 'salida')));
+    acciones.appendChild(crearBoton('Traspasar', () => prepararMovimiento(e, 'traspaso')));
+  }
+  if (esPropietario) acciones.appendChild(crearBoton('Ajustar', () => prepararMovimiento(e, 'ajuste')));
+  crearCelda(tr, acciones);
   return tr;
 }
 
 async function cargarExistencias() {
-  mensajeExistencias.textContent = 'Cargando...';
+  avisar(mensajeExistencias, 'Cargando…', 'cargando');
   try {
     const params = new URLSearchParams({ pagina: paginaEx, limite: LIMITE });
     const f = formFiltroEx.elements;
@@ -367,7 +469,7 @@ async function cargarExistencias() {
 
     const r = await api('/api/inventario/existencias?' + params.toString());
     if (!r.ok) {
-      mensajeExistencias.textContent = r.datos.msg || 'No se pudieron cargar las existencias.';
+      avisar(mensajeExistencias, r.datos.msg || 'No se pudieron cargar las existencias.', 'error');
       return;
     }
     const { datos, total, paginas } = r.datos;
@@ -377,17 +479,18 @@ async function cargarExistencias() {
     }
     tablaExistencias.innerHTML = '';
     for (const e of datos) tablaExistencias.appendChild(crearFilaExistencia(e));
-    mensajeExistencias.textContent = total ? '' : 'No hay existencias que coincidan.';
-    pintarPaginacion('Ex', paginaEx, paginas, total, 'registros');
+    avisar(mensajeExistencias, total ? '' : 'No hay existencias que coincidan.');
+    pintarPaginacion('Ex', paginaEx, paginas, total, total === 1 ? 'registro' : 'registros');
   } catch (error) {
-    mensajeExistencias.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    avisar(mensajeExistencias, 'No se pudo conectar con el servidor. Intenta de nuevo.', 'error');
   }
 }
+
+// ---------- Diálogo de mínimo y ubicación ----------
 
 formConfig.addEventListener('submit', async (evento) => {
   evento.preventDefault();
   if (!existenciaConfig) return;
-  mensajeConfig.textContent = '';
   const f = formConfig.elements;
   const datos = {
     minimo: f.minimo.value === '' ? null : Number(f.minimo.value), // vacío = usar el del producto
@@ -396,16 +499,25 @@ formConfig.addEventListener('submit', async (evento) => {
   try {
     const r = await api('/api/inventario/existencias/' + existenciaConfig._id, 'PUT', datos);
     if (!r.ok) {
-      mensajeConfig.textContent = r.datos.msg || 'No se pudo guardar.';
+      avisar(mensajeConfig, r.datos.msg || 'No se pudo guardar.', 'error');
       return;
     }
-    seccionConfig.hidden = true;
-    existenciaConfig = null;
+    dialogoConfig.close();
     await Promise.all([cargarExistencias(), cargarResumen()]);
-    mensajeExistencias.textContent = 'Mínimo y ubicación guardados.';
+    avisar(mensajeExistencias, 'Mínimo y ubicación guardados.', 'ok');
   } catch (error) {
-    mensajeConfig.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    avisar(mensajeConfig, 'No se pudo conectar con el servidor. Intenta de nuevo.', 'error');
   }
+});
+
+$('btnCerrarConfig').addEventListener('click', () => dialogoConfig.close());
+dialogoConfig.addEventListener('close', () => { existenciaConfig = null; });
+
+// Un clic en el fondo oscuro cierra el diálogo (solo si el clic empezó y terminó ahí)
+let pulsoEnFondo = false;
+dialogoConfig.addEventListener('pointerdown', (e) => { pulsoEnFondo = e.target === dialogoConfig; });
+dialogoConfig.addEventListener('click', (e) => {
+  if (pulsoEnFondo && e.target === dialogoConfig) dialogoConfig.close();
 });
 
 // ---------- Historial de movimientos ----------
@@ -414,41 +526,49 @@ function crearFilaMovimiento(m) {
   const tr = document.createElement('tr');
   const unidad = m.productoId ? m.productoId.unidad : '';
   const origen = m.sucursalId ? m.sucursalId.nombre : '—';
-  let sucursal = origen;
-  let existencia = m.existenciaAntes + ' → ' + m.existenciaDespues;
-  if (m.tipo === 'traspaso') {
-    const destino = m.sucursalDestinoId ? m.sucursalDestinoId.nombre : '—';
-    sucursal = origen + ' → ' + destino;
-    existencia = origen + ': ' + m.existenciaAntes + ' → ' + m.existenciaDespues
-      + ' / ' + destino + ': ' + m.destinoAntes + ' → ' + m.destinoDespues;
+  const destino = m.sucursalDestinoId ? m.sucursalDestinoId.nombre : '—';
+
+  // Cuándo y quién
+  crearCelda(tr, dosLineas(fechaHora(m.createdAt), m.usuarioId ? m.usuarioId.nombre : ''), 'sin-corte');
+
+  // Tipo (insignia) y motivo
+  const movimiento = document.createDocumentFragment();
+  movimiento.appendChild(crearInsignia(TIPOS[m.tipo] || m.tipo, 'info', m.tipo));
+  if (m.tipo === 'entrada' || m.tipo === 'salida' || m.tipo === 'ajuste') {
+    const motivo = document.createElement('span');
+    motivo.className = 'sub';
+    motivo.textContent = (MOTIVOS[m.tipo] && MOTIVOS[m.tipo][m.motivo]) || m.motivo;
+    movimiento.appendChild(motivo);
   }
+  crearCelda(tr, movimiento);
+
+  crearCelda(tr, m.productoId ? dosLineas(m.productoId.nombre, m.productoId.codigo) : '—');
+
   // En el ajuste la cantidad es la diferencia; se muestra con signo
-  let cantidad = m.cantidad + ' ' + unidad + '(s)';
-  if (m.tipo === 'ajuste') cantidad = (m.existenciaDespues >= m.existenciaAntes ? '+' : '−') + cantidad;
-  if (m.tipo === 'entrada') cantidad = '+' + cantidad;
-  if (m.tipo === 'salida') cantidad = '−' + cantidad;
+  let signo = '';
+  if (m.tipo === 'entrada') signo = '+';
+  if (m.tipo === 'salida') signo = '−';
+  if (m.tipo === 'ajuste') signo = m.existenciaDespues >= m.existenciaAntes ? '+' : '−';
+  crearCelda(tr, signo + conUnidad(m.cantidad, unidad), 'num');
+
+  if (m.tipo === 'traspaso') {
+    crearCelda(tr, origen + ' → ' + destino);
+    crearCelda(tr, dosLineas(origen + ': ' + m.existenciaAntes + ' → ' + m.existenciaDespues,
+      destino + ': ' + m.destinoAntes + ' → ' + m.destinoDespues), 'num');
+  } else {
+    crearCelda(tr, origen);
+    crearCelda(tr, m.existenciaAntes + ' → ' + m.existenciaDespues, 'num');
+  }
 
   let nota = m.nota || '';
   if (m.citaId) nota = 'Cita ' + m.citaId.horaInicio + ' (' + m.citaId.motivo + ')' + (nota ? '. ' + nota : '');
   if (m.tipo === 'entrada' && m.costoUnitario !== undefined) nota = dinero.format(m.costoUnitario) + ' c/u' + (nota ? '. ' + nota : '');
-
-  const valores = [
-    fechaHora(m.createdAt),
-    TIPOS[m.tipo] || m.tipo,
-    (MOTIVOS[m.tipo] && MOTIVOS[m.tipo][m.motivo]) || m.motivo,
-    m.productoId ? m.productoId.codigo + ' — ' + m.productoId.nombre : '—',
-    cantidad,
-    sucursal,
-    existencia,
-    m.usuarioId ? m.usuarioId.nombre : '—',
-    nota || '—'
-  ];
-  for (const valor of valores) crearCelda(tr, valor);
+  crearCelda(tr, nota || '—');
   return tr;
 }
 
 async function cargarMovimientos() {
-  mensajeMovimientos.textContent = 'Cargando...';
+  avisar(mensajeMovimientos, 'Cargando…', 'cargando');
   try {
     const params = new URLSearchParams({ pagina: paginaMov, limite: LIMITE });
     const f = formFiltroMov.elements;
@@ -457,7 +577,7 @@ async function cargarMovimientos() {
 
     const r = await api('/api/inventario/movimientos?' + params.toString());
     if (!r.ok) {
-      mensajeMovimientos.textContent = r.datos.msg || 'No se pudo cargar el historial.';
+      avisar(mensajeMovimientos, r.datos.msg || 'No se pudo cargar el historial.', 'error');
       return;
     }
     const { datos, total, paginas } = r.datos;
@@ -467,17 +587,17 @@ async function cargarMovimientos() {
     }
     tablaMovimientos.innerHTML = '';
     for (const m of datos) tablaMovimientos.appendChild(crearFilaMovimiento(m));
-    mensajeMovimientos.textContent = total ? '' : 'No hay movimientos que coincidan.';
-    pintarPaginacion('Mov', paginaMov, paginas, total, 'movimientos');
+    avisar(mensajeMovimientos, total ? '' : 'No hay movimientos que coincidan.');
+    pintarPaginacion('Mov', paginaMov, paginas, total, total === 1 ? 'movimiento' : 'movimientos');
   } catch (error) {
-    mensajeMovimientos.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    avisar(mensajeMovimientos, 'No se pudo conectar con el servidor. Intenta de nuevo.', 'error');
   }
 }
 
 // ---------- Eventos ----------
 
-form.elements.tipo.addEventListener('change', () => {
-  mensajeForm.textContent = '';
+$('selectorTipo').addEventListener('change', () => {
+  avisar(mensajeForm, '');
   ajustarFormulario();
 });
 form.elements.motivo.addEventListener('change', revisarCampoCita);
@@ -496,10 +616,8 @@ buscarProducto.addEventListener('keydown', (e) => {
 });
 $('btnBuscarProducto').addEventListener('click', () => buscarProductos());
 
-$('btnCerrarConfig').addEventListener('click', () => {
-  seccionConfig.hidden = true;
-  existenciaConfig = null;
-});
+$('indicadorBajo').addEventListener('click', () => filtrarExistencias('bajo'));
+$('indicadorAgotados').addEventListener('click', () => filtrarExistencias('agotado'));
 
 formFiltroEx.addEventListener('submit', (evento) => {
   evento.preventDefault();
@@ -534,7 +652,7 @@ async function iniciar() {
   try {
     await Promise.all([cargarSucursales(), cargarCategorias()]);
   } catch (error) {
-    mensajeForm.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    avisar(mensajeForm, 'No se pudo conectar con el servidor. Intenta de nuevo.', 'error');
   }
   revisarCampoCita();
   buscarProductos();

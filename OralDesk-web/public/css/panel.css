@@ -1,0 +1,1125 @@
+/* =========================================================
+   OralDesk · Pantallas internas
+   Por ahora lo usan Inventario y Catálogo de productos.
+
+   La paleta y la fuente son las mismas de estilos.css (login).
+   Están copiadas aquí para no heredar las reglas del formulario
+   del login (#mensaje flotante, botones a todo lo ancho, etc.).
+   Si el equipo separa los colores en un archivo propio, borren
+   el bloque "Paleta" y enlacen ese archivo antes que este.
+   ========================================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap");
+
+:root {
+    /* ---------- Paleta (igual que estilos.css) ---------- */
+    --azul-900: #16314f;
+    --azul-800: #24507d;
+    --azul-700: #34689e;
+    --azul-600: #4a80b8;
+    --azul-300: #a9c8e8;
+    --azul-100: #e6eff9;
+    --gris-900: #1f2733;
+    --gris-600: #5a6676;
+    --gris-400: #9aa5b4;
+    --gris-300: #d3d9e1;
+    --gris-100: #f2f4f7;
+    --blanco: #ffffff;
+    --error-fondo: #fdecee;
+    --error-texto: #8f2a36;
+    --ok-fondo: #e6f3ee;
+    --ok-texto: #1f6048;
+    --radio: 12px;
+    --fuente: "Outfit", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+
+    /* ---------- Nuevos para las pantallas internas ---------- */
+    /* Advertencia (por ejemplo, "bajo mínimo") */
+    --aviso-fondo: #fdf3e1;
+    --aviso-texto: #8a5a00;
+    /* Superficies: entre más grande, más "gruesa" (más radio y más sombra) */
+    --radio-tarjeta: 16px;
+    --radio-dialogo: 20px;
+    --sombra-tarjeta: 0 1px 2px rgb(22 49 79 / .05), 0 8px 24px rgb(22 49 79 / .06);
+    --sombra-elevada: 0 1px 2px rgb(22 49 79 / .06), 0 12px 32px rgb(22 49 79 / .11);
+    --sombra-dialogo: 0 2px 8px rgb(22 49 79 / .08), 0 24px 64px rgb(22 49 79 / .24);
+    --linea: rgb(22 49 79 / .08);           /* separadores finos */
+    --relleno-suave: rgb(22 49 79 / .06);   /* fondo de controles secundarios */
+    --relleno-presionado: rgb(22 49 79 / .12);
+    --alto-barra: 64px;
+    --espacio-tarjeta: clamp(1rem, 2vw, 1.5rem);
+    /* Movimiento */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ---------- Base ---------- */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+/* Lo que JavaScript oculta con "hidden" se queda oculto aunque tenga display propio */
+[hidden] {
+    display: none !important;
+}
+
+html {
+    /* El encabezado fijo no tapa lo que se enfoca ni el lugar al que se desplaza la página */
+    scroll-padding-top: calc(var(--alto-barra) + 1rem);
+}
+
+body {
+    margin: 0;
+    font: 400 0.9375rem/1.5 var(--fuente);
+    color: var(--gris-900);
+    background: var(--gris-100);
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: var(--azul-700);
+    text-underline-offset: 3px;
+}
+
+a:hover {
+    color: var(--azul-900);
+}
+
+:focus-visible {
+    outline: 3px solid var(--azul-300);
+    outline-offset: 2px;
+}
+
+/* Oculto a la vista, pero lo leen los lectores de pantalla */
+.solo-lectores {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---------- Tipografía: el espaciado entre letras depende del tamaño ---------- */
+
+h1, h2, h3 {
+    margin: 0;
+    color: var(--azul-900);
+}
+
+.titulo-pagina h1 {
+    font-size: clamp(1.625rem, 1.2rem + 1.2vw, 2.125rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;        /* texto grande: más junto */
+}
+
+.titulo-pagina p {
+    margin: .4rem 0 0;
+    color: var(--gris-600);
+}
+
+.tarjeta h2,
+.dialogo h2 {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.subtitulo {
+    margin: 0 0 .75rem;
+    font-size: .875rem;
+    font-weight: 600;
+    color: var(--gris-900);
+}
+
+.ayuda,
+.sub {
+    font-size: .8125rem;
+    line-height: 1.4;
+    letter-spacing: .005em;         /* texto chico: un poco más abierto */
+    color: var(--gris-600);
+}
+
+.sub {
+    display: block;
+    margin-top: .1rem;
+}
+
+.contador {
+    font-size: .8125rem;
+    color: var(--gris-600);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Encabezado: material translúcido, el contenido pasa por debajo ---------- */
+
+.barra {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    height: var(--alto-barra);
+    padding: 0 clamp(1rem, 3vw, 2rem);
+    background: rgb(255 255 255 / .72);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: 0 1px 0 var(--linea);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .barra { background: rgb(255 255 255 / .96); }
+}
+
+.marca {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    font-size: 1.125rem;
+    font-weight: 500;
+    letter-spacing: .01em;
+    color: var(--azul-900);
+    text-decoration: none;
+}
+
+.marca svg {
+    width: 1.375rem;
+    height: 1.375rem;
+    color: var(--azul-700);
+}
+
+/* Control segmentado para pasar entre las pantallas del módulo */
+.pestanas {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--relleno-suave);
+}
+
+.pestanas a {
+    padding: .4rem .95rem;
+    border-radius: 999px;
+    font-size: .875rem;
+    font-weight: 500;
+    color: var(--gris-600);
+    text-decoration: none;
+    transition: color .15s, background-color .15s;
+}
+
+.pestanas a[aria-current="page"] {
+    color: var(--azul-900);
+    background: var(--blanco);
+    box-shadow: 0 1px 3px rgb(22 49 79 / .12);
+}
+
+.barra .salir {
+    margin-left: auto;
+    font-size: .875rem;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.barra .salir:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Estructura ---------- */
+
+.contenido {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);  /* sin esto, una tabla ancha estira toda la página */
+    gap: 1.25rem;
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: clamp(1rem, 3vw, 2rem);
+}
+
+.titulo-pagina {
+    padding: .25rem 0;
+}
+
+.tarjeta {
+    min-width: 0;                   /* deja que las tablas anchas se desplacen por dentro */
+    padding: var(--espacio-tarjeta);
+    border-radius: var(--radio-tarjeta);
+    background: var(--blanco);
+    box-shadow: var(--sombra-tarjeta);
+}
+
+.tarjeta-encabezado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem .75rem;
+    margin-bottom: 1rem;
+}
+
+.tarjeta > h2 {
+    margin-bottom: 1rem;
+}
+
+/* Tablas a la izquierda y el formulario a la derecha, como un inspector */
+.espacio-trabajo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.principal {
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+@media (min-width: 1280px) {
+    .espacio-trabajo:has(> .inspector:not([hidden])) {
+        grid-template-columns: minmax(0, 1fr) 360px;
+    }
+
+    .espacio-trabajo:has(> .inspector:not([hidden])) > .inspector {
+        grid-column: 2;
+        grid-row: 1;
+        position: sticky;
+        top: calc(var(--alto-barra) + 1.25rem);
+        max-height: calc(100vh - var(--alto-barra) - 2.5rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .espacio-trabajo:has(> .inspector:not([hidden])) > .principal {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    /* El botón principal y su mensaje quedan fijos al pie del panel: siempre a la vista */
+    .espacio-trabajo:has(> .inspector:not([hidden])) > .inspector {
+        padding-bottom: 0;
+    }
+
+    .espacio-trabajo:has(> .inspector:not([hidden])) > .inspector .pie-formulario {
+        position: sticky;
+        bottom: 0;
+        margin: 0 calc(-1 * var(--espacio-tarjeta));
+        padding: .75rem var(--espacio-tarjeta) var(--espacio-tarjeta);
+        background: rgb(255 255 255 / .9);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+    }
+
+    /* La línea de arriba solo aparece cuando hay campos pasando por debajo del pie */
+    @supports (animation-timeline: scroll()) {
+        .espacio-trabajo:has(> .inspector:not([hidden])) > .inspector .pie-formulario {
+            animation: borde-pie linear both;
+            animation-timeline: scroll(nearest block);
+        }
+    }
+}
+
+@keyframes borde-pie {
+    from { box-shadow: 0 -1px 0 var(--linea); }
+    95%  { box-shadow: 0 -1px 0 var(--linea); }
+    to   { box-shadow: 0 -1px 0 transparent; }
+}
+
+.pie-formulario .mensaje {
+    margin-top: .6rem;
+}
+
+/* ---------- Indicadores del resumen ---------- */
+
+.resumen {
+    display: grid;
+    gap: 1rem;
+}
+
+.indicadores {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1rem;
+}
+
+.indicador {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: .35rem;
+    width: 100%;
+    padding: 1.1rem 1.25rem;
+    border: 0;
+    border-radius: var(--radio-tarjeta);
+    background: var(--blanco);
+    box-shadow: var(--sombra-tarjeta);
+    font: inherit;
+    color: inherit;
+    text-align: left;
+}
+
+.indicador .etiqueta {
+    font-size: .8125rem;
+    font-weight: 500;
+    color: var(--gris-600);
+}
+
+/* El número va en color de texto; el estado lo dice la insignia (ícono + texto) */
+.indicador .valor {
+    font-size: 1.875rem;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--azul-900);
+}
+
+button.indicador {
+    cursor: pointer;
+    transition: transform .1s var(--ease-out), box-shadow .15s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button.indicador:not(:disabled):active {
+    transform: scale(.985);
+}
+
+button.indicador:disabled {
+    cursor: default;
+}
+
+/* Detalle desplegable: lo de todos los días a la vista; lo demás, un nivel abajo */
+.detalle {
+    padding: .9rem var(--espacio-tarjeta);
+}
+
+.detalle[open] {
+    padding-bottom: var(--espacio-tarjeta);
+}
+
+.detalle > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .2rem 0;
+    font-size: .875rem;
+    font-weight: 500;
+    color: var(--azul-700);
+    list-style: none;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.detalle > summary::-webkit-details-marker {
+    display: none;
+}
+
+.detalle > summary::before {
+    content: "";
+    width: .45rem;
+    height: .45rem;
+    border-right: 1.6px solid currentColor;
+    border-bottom: 1.6px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 200ms var(--ease-out);
+}
+
+.detalle[open] > summary::before {
+    transform: rotate(45deg);
+}
+
+.detalle-cuerpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+@media (min-width: 900px) {
+    .detalle-cuerpo {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+}
+
+.lista-simple {
+    display: grid;
+    gap: .6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lista-simple li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: .875rem;
+}
+
+.lista-simple .cantidad {
+    color: var(--gris-600);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* ---------- Formularios ---------- */
+
+input,
+select,
+textarea,
+button {
+    font: inherit;
+    color: inherit;
+}
+
+fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.campo {
+    display: grid;
+    gap: .35rem;
+    margin: 0 0 1rem;
+}
+
+.etiqueta-campo {
+    font-size: .8125rem;
+    font-weight: 500;
+    color: var(--gris-900);
+}
+
+.dos-columnas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 .75rem;
+}
+
+/* Ayuda que explica los campos de arriba */
+.ayuda-campo {
+    margin: -.5rem 0 1rem;
+}
+
+/* :where() deja estos estilos con prioridad mínima, así cualquier clase los ajusta */
+:where(input:not([type="radio"], [type="checkbox"]), select, textarea) {
+    width: 100%;
+    min-height: 2.5rem;
+    padding: .55rem .8rem;
+    color: var(--gris-900);
+    background-color: var(--gris-100);
+    border: 1.5px solid var(--gris-300);
+    border-radius: var(--radio);
+    transition: border-color .15s, background-color .15s, box-shadow .15s;
+}
+
+:where(input[type="search"]) {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+:where(textarea) {
+    min-height: 4.5rem;
+    resize: vertical;
+}
+
+:where(select) {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%235a6676' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right .85rem center;
+    background-size: 11px;
+    cursor: pointer;
+}
+
+::placeholder {
+    color: var(--gris-400);
+}
+
+:where(input:not([type="radio"], [type="checkbox"]), select, textarea):focus {
+    outline: none;
+    background-color: var(--blanco);
+    border-color: var(--azul-600);
+    box-shadow: 0 0 0 4px var(--azul-100);
+}
+
+.fila-busqueda {
+    display: flex;
+    gap: .5rem;
+}
+
+.fila-busqueda input {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Lo que hay del producto: la línea queda reservada para que "Cantidad" no se mueva */
+.nota-campo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .5rem;
+    min-height: 1.5rem;
+    margin: -.4rem 0 1rem;
+    font-size: .8125rem;
+    color: var(--gris-600);
+}
+
+/* Control segmentado (tipo de movimiento) */
+.segmentos {
+    margin-bottom: 1rem;
+}
+
+.segmentos-opciones {
+    --segmentos: 4;
+    --indice: 0;
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--relleno-suave);
+}
+
+.segmentos-opciones label {
+    position: relative;
+    z-index: 1;
+    cursor: pointer;
+}
+
+.segmentos-opciones input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.segmentos-opciones span {
+    display: block;
+    padding: .45rem .25rem;
+    border-radius: 8px;
+    font-size: .875rem;
+    font-weight: 500;
+    text-align: center;
+    color: var(--gris-600);
+    transition: color .15s;
+}
+
+.segmentos-opciones input:checked + span {
+    color: var(--azul-900);
+    background: var(--blanco);              /* respaldo si el navegador no soporta :has() */
+    box-shadow: 0 1px 3px rgb(22 49 79 / .14);
+}
+
+.segmentos-opciones input:focus-visible + span {
+    outline: 3px solid var(--azul-300);
+    outline-offset: 1px;
+}
+
+/* Con :has(), una sola pieza blanca se desliza a la opción elegida */
+@supports selector(:has(*)) {
+    .segmentos-opciones input:checked + span {
+        background: none;
+        box-shadow: none;
+    }
+
+    .segmentos-opciones::before {
+        content: "";
+        position: absolute;
+        top: 3px;
+        bottom: 3px;
+        left: 3px;
+        width: calc((100% - 6px) / var(--segmentos));
+        border-radius: 8px;
+        background: var(--blanco);
+        box-shadow: 0 1px 3px rgb(22 49 79 / .14), 0 1px 1px rgb(22 49 79 / .06);
+        transform: translateX(calc(var(--indice) * 100%));
+        transition: transform 200ms var(--ease-out);
+    }
+
+    .segmentos-opciones:not(:has(> label:nth-child(4))) { --segmentos: 3; }
+    .segmentos-opciones:has(> label:nth-child(2) input:checked) { --indice: 1; }
+    .segmentos-opciones:has(> label:nth-child(3) input:checked) { --indice: 2; }
+    .segmentos-opciones:has(> label:nth-child(4) input:checked) { --indice: 3; }
+}
+
+.segmentos .ayuda {
+    margin: .5rem 0 0;
+}
+
+/* ---------- Botones: la respuesta va en el momento de presionar ---------- */
+
+.boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    min-height: 2.5rem;
+    padding: .5rem 1.1rem;
+    border: 0;
+    border-radius: 999px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .15s, color .15s, transform .1s var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.boton:not(:disabled):active {
+    transform: scale(.97);
+}
+
+.boton.primario {
+    color: var(--blanco);
+    background: var(--azul-900);
+}
+
+.boton.primario:not(:disabled):active {
+    background: var(--azul-800);
+}
+
+.boton.secundario {
+    color: var(--azul-900);
+    background: var(--relleno-suave);
+}
+
+.boton.secundario:not(:disabled):active {
+    background: var(--relleno-presionado);
+}
+
+/* Acciones dentro de las tablas: texto azul, sin peso visual hasta que se usan */
+.boton.discreto {
+    min-height: 2rem;
+    padding: .3rem .45rem;
+    font-size: .8125rem;
+    color: var(--azul-700);
+    background: transparent;
+}
+
+.boton.discreto:not(:disabled):active {
+    background: var(--azul-100);
+}
+
+.boton.mini {
+    min-height: 1.75rem;
+    padding: .15rem .45rem;
+}
+
+/* Botón dentro de una línea de texto (por ejemplo, "GUA-M · Historial") */
+.boton.enlace {
+    min-height: 0;
+    margin: -.15rem 0;
+    padding: .1rem .3rem;
+    font-size: inherit;
+    vertical-align: baseline;
+}
+
+/* Los botones grandes se encogen menos: en una superficie ancha, poco se nota mucho */
+.boton.ancho {
+    width: 100%;
+    min-height: 2.75rem;
+}
+
+.boton.ancho:not(:disabled):active {
+    transform: scale(.985);
+}
+
+.boton.ancho + .boton.ancho {
+    margin-top: .5rem;
+}
+
+.boton:disabled {
+    color: var(--gris-600);
+    background: var(--gris-300);
+    cursor: not-allowed;
+}
+
+.boton.discreto:disabled {
+    background: transparent;
+    color: var(--gris-400);
+}
+
+/* ---------- Mensajes ---------- */
+
+.mensaje {
+    min-height: 1.5em;              /* reserva la línea: nada brinca cuando aparece o se va */
+    margin: .75rem 0 0;
+    font-size: .875rem;
+    line-height: 1.5;
+    color: var(--gris-600);
+}
+
+.mensaje.ok,
+.mensaje.error {
+    padding: .6rem .85rem;
+    border-radius: var(--radio);
+}
+
+.mensaje.ok {
+    color: var(--ok-texto);
+    background: var(--ok-fondo);
+}
+
+.mensaje.error {
+    color: var(--error-texto);
+    background: var(--error-fondo);
+}
+
+/* "Cargando..." solo se ve si la respuesta tarda más de 300 ms */
+.mensaje.cargando {
+    animation: aparecer 150ms var(--ease-out) 300ms both;
+}
+
+@keyframes aparecer {
+    from { opacity: 0; }
+}
+
+.tarjeta .filtros + .mensaje {
+    margin: 0 0 .5rem;
+}
+
+/* ---------- Insignias de estado: siempre ícono + texto ---------- */
+
+.insignia {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .15rem .55rem .15rem .45rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 500;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.insignia svg {
+    width: .8rem;
+    height: .8rem;
+    flex: none;
+}
+
+.insignia.ok      { color: var(--ok-texto);    background: var(--ok-fondo); }
+.insignia.aviso   { color: var(--aviso-texto); background: var(--aviso-fondo); }
+.insignia.error   { color: var(--error-texto); background: var(--error-fondo); }
+.insignia.info    { color: var(--azul-800);    background: var(--azul-100); }
+.insignia.neutra  { color: var(--gris-600);    background: var(--gris-100); }
+
+/* Filtro activo (por ejemplo, "solo un producto") con botón para quitarlo */
+.chip-filtro {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    max-width: 100%;
+    margin: 0 0 .75rem;
+    padding: .2rem .25rem .2rem .75rem;
+    border-radius: 999px;
+    font-size: .8125rem;
+    font-weight: 500;
+    color: var(--azul-800);
+    background: var(--azul-100);
+}
+
+.chip-filtro button {
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    font-size: 1.05rem;
+    line-height: 1;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+}
+
+.chip-filtro button:active {
+    background: rgb(36 80 125 / .16);
+}
+
+/* ---------- Filtros y tablas ---------- */
+
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .5rem;
+    margin-bottom: .5rem;
+}
+
+.filtros .campo {
+    margin: 0;
+}
+
+.filtros .buscar {
+    flex: 1 1 12rem;
+    width: auto;
+    min-width: 10rem;
+}
+
+/* Los selects se pueden encoger (el texto se recorta) para que todo quepa en una línea */
+.filtros select {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 7.5rem;
+    max-width: 100%;
+}
+
+.filtros input[type="date"] {
+    width: auto;
+}
+
+/* La tabla llega al borde de la tarjeta para desplazarse; el texto queda alineado con lo demás */
+.tabla-scroll {
+    position: relative;             /* contiene al texto oculto "Acciones" (si no, estira la página) */
+    overflow-x: auto;
+    margin: 0 calc(-1 * var(--espacio-tarjeta));
+    padding: 0 calc(var(--espacio-tarjeta) - .5rem);
+}
+
+table {
+    width: 100%;
+    border-collapse: separate;      /* "collapse" ignora las esquinas redondeadas del resaltado */
+    border-spacing: 0;
+    font-size: .875rem;
+    line-height: 1.35;
+}
+
+/* En pantallas chicas la tabla se desplaza en vez de apretar las columnas */
+.tabla-scroll > table {
+    min-width: 46rem;
+}
+
+td.sin-corte {
+    white-space: nowrap;
+}
+
+th {
+    padding: .55rem .75rem;
+    font-size: .75rem;
+    font-weight: 500;
+    letter-spacing: .02em;
+    text-align: left;
+    color: var(--gris-600);
+    white-space: nowrap;
+    border-bottom: 1px solid var(--gris-300);
+}
+
+td {
+    padding: .65rem .75rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--linea);
+}
+
+th:first-child,
+td:first-child {
+    padding-left: .5rem;
+}
+
+th:last-child,
+td:last-child {
+    padding-right: .5rem;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Números alineados por la derecha y con dígitos del mismo ancho */
+th.num,
+td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .1rem .15rem;
+}
+
+.paginacion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-top: 1rem;
+    font-size: .8125rem;
+    color: var(--gris-600);
+}
+
+.paginacion .boton {
+    min-height: 2.25rem;
+    padding: .35rem .9rem;
+    font-size: .875rem;
+}
+
+/* ---------- Diálogo: atenúa el fondo para enfocar una sola tarea ---------- */
+
+dialog.dialogo {
+    width: min(26rem, calc(100vw - 2rem));
+    padding: 0;
+    border: 0;
+    border-radius: var(--radio-dialogo);
+    color: inherit;
+    background: var(--blanco);
+    box-shadow: var(--sombra-dialogo);
+    /* Estado cerrado; al cerrar se va en 150 ms por el mismo camino por el que llegó */
+    opacity: 0;
+    transform: scale(.96);
+    transition:
+        opacity 150ms var(--ease-out),
+        transform 150ms var(--ease-out),
+        overlay 150ms allow-discrete,
+        display 150ms allow-discrete;
+}
+
+dialog.dialogo[open] {
+    opacity: 1;
+    transform: none;
+    transition-duration: 200ms;
+}
+
+@starting-style {
+    dialog.dialogo[open] {
+        opacity: 0;
+        transform: scale(.96);
+    }
+}
+
+dialog.dialogo::backdrop {
+    background: rgb(22 49 79 / 0);
+    transition:
+        background-color 200ms var(--ease-out),
+        overlay 200ms allow-discrete,
+        display 200ms allow-discrete;
+}
+
+dialog.dialogo[open]::backdrop {
+    background: rgb(22 49 79 / .35);
+}
+
+@starting-style {
+    dialog.dialogo[open]::backdrop {
+        background: rgb(22 49 79 / 0);
+    }
+}
+
+.dialogo-contenido {
+    padding: 1.5rem;
+}
+
+.dialogo-contenido > .ayuda {
+    margin: .3rem 0 1.25rem;
+}
+
+.dialogo .mensaje {
+    margin-top: 0;
+}
+
+.acciones-dialogo {
+    display: flex;
+    justify-content: flex-end;
+    gap: .5rem;
+    margin-top: .5rem;
+}
+
+/* ---------- Solo con mouse: estados al pasar el puntero ---------- */
+
+@media (hover: hover) and (pointer: fine) {
+    .pestanas a:not([aria-current]):hover { color: var(--azul-900); }
+    .boton.primario:not(:disabled):hover { background: var(--azul-800); }
+    .boton.secundario:not(:disabled):hover { background: rgb(22 49 79 / .09); }
+    .boton.discreto:not(:disabled):hover { background: var(--azul-100); }
+    button.indicador:not(:disabled):hover { box-shadow: var(--sombra-elevada); }
+    .chip-filtro button:hover { background: rgb(36 80 125 / .12); }
+    :where(input:not([type="radio"], [type="checkbox"]), select, textarea):hover:not(:focus) {
+        border-color: var(--gris-400);
+    }
+    tbody tr:hover td { background: rgb(230 239 249 / .5); }
+    tbody tr:hover td:first-child { border-radius: 8px 0 0 8px; }
+    tbody tr:hover td:last-child { border-radius: 0 8px 8px 0; }
+}
+
+/* ---------- Pantallas chicas ---------- */
+
+@media (max-width: 560px) {
+    .barra { gap: .75rem; }
+    .marca span { display: none; }
+    .pestanas a { padding: .4rem .75rem; }
+
+    /* El valor arriba a todo lo ancho; los dos conteos lado a lado */
+    .indicadores { grid-template-columns: 1fr 1fr; gap: .75rem; }
+    .indicador:first-child { grid-column: 1 / -1; }
+    .indicador { padding: 1rem; }
+    .indicador .valor { font-size: 1.625rem; }
+}
+
+/* ---------- Preferencias de accesibilidad ---------- */
+
+/* Menos movimiento: sin escalas ni deslizamientos; los cambios de opacidad y color se quedan */
+@media (prefers-reduced-motion: reduce) {
+    .boton:not(:disabled):active,
+    .boton.ancho:not(:disabled):active,
+    button.indicador:not(:disabled):active {
+        transform: none;
+    }
+
+    .segmentos-opciones::before,
+    .detalle > summary::before {
+        transition: none;
+    }
+
+    dialog.dialogo,
+    dialog.dialogo[open] {
+        transform: none;
+    }
+
+    @starting-style {
+        dialog.dialogo[open] { transform: none; }
+    }
+}
+
+/* Menos transparencia: el encabezado se vuelve sólido */
+@media (prefers-reduced-transparency: reduce) {
+    .barra {
+        background: var(--blanco);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* Más contraste: bordes definidos en lugar de sombras suaves */
+@media (prefers-contrast: more) {
+    .tarjeta,
+    .indicador,
+    dialog.dialogo {
+        box-shadow: none;
+        border: 1px solid var(--gris-600);
+    }
+
+    :where(input:not([type="radio"], [type="checkbox"]), select, textarea) {
+        border-color: var(--gris-600);
+    }
+
+    .ayuda,
+    .sub,
+    th,
+    .indicador .etiqueta {
+        color: var(--gris-900);
+    }
+
+    .boton.discreto {
+        text-decoration: underline;
+    }
+}

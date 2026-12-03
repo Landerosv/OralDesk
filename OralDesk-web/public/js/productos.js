@@ -5,6 +5,7 @@ const tabla = document.getElementById('tabla');
 const mensaje = document.getElementById('mensaje');
 const form = document.getElementById('formProducto');
 const formFiltro = document.getElementById('formFiltro');
+const seccionForm = document.getElementById('seccionForm');
 const mensajeForm = document.getElementById('mensajeForm');
 const tituloForm = document.getElementById('tituloForm');
 const btnGuardar = document.getElementById('btnGuardar');
@@ -14,7 +15,7 @@ const btnSiguiente = document.getElementById('btnSiguiente');
 const infoPagina = document.getElementById('infoPagina');
 
 // Solo el propietario ve el formulario y la columna de acciones
-document.getElementById('seccionForm').hidden = !esPropietario;
+seccionForm.hidden = !esPropietario;
 document.getElementById('thAcciones').hidden = !esPropietario;
 
 const CATEGORIAS = {
@@ -41,24 +42,23 @@ function llenarSelect(select, opciones, primera) {
 async function cargarOpciones() {
   const r = await api('/api/productos/opciones');
   if (!r.ok) {
-    mensaje.textContent = r.datos.msg || 'No se pudieron cargar las categorías.';
+    avisar(mensaje, r.datos.msg || 'No se pudieron cargar las categorías.', 'error');
     return;
   }
   const categorias = r.datos.categorias.map((c) => ({ valor: c, texto: CATEGORIAS[c] || c }));
   const unidades = r.datos.unidades.map((u) => ({ valor: u, texto: u }));
   llenarSelect(form.elements.categoria, categorias, '— Elige una categoría —');
-  llenarSelect(form.elements.unidad, unidades, '— Elige una unidad —');
+  llenarSelect(form.elements.unidad, unidades, '— Elige —');
   llenarSelect(formFiltro.elements.categoria, categorias, 'Todas las categorías');
 }
 
 function limpiarFormulario() {
   form.reset();
   idEditando = null;
-  form.elements.codigo.readOnly = false;
   tituloForm.textContent = 'Nuevo producto';
   btnGuardar.textContent = 'Agregar producto';
   btnCancelar.hidden = true;
-  mensajeForm.textContent = '';
+  avisar(mensajeForm, '');
 }
 
 function editar(p) {
@@ -75,65 +75,90 @@ function editar(p) {
   tituloForm.textContent = 'Editar producto';
   btnGuardar.textContent = 'Guardar cambios';
   btnCancelar.hidden = false;
-  mensajeForm.textContent = '';
-  form.scrollIntoView();
+  avisar(mensajeForm, '');
+  // Con el formulario fijo a la derecha no hay que mover la página; en pantallas chicas sí
+  asegurarVisible(seccionForm);
+  f.nombre.focus();
 }
 
-function crearBoton(texto, alHacerClic) {
+function crearBoton(texto, alHacerClic, clase = 'boton discreto') {
   const b = document.createElement('button');
   b.type = 'button';
+  b.className = clase;
   b.textContent = texto;
   b.addEventListener('click', alHacerClic);
   return b;
 }
 
+// contenido puede ser texto o un elemento (insignia, dos líneas, botones)
+function crearCelda(tr, contenido, clase) {
+  const td = document.createElement('td');
+  if (clase) td.className = clase;
+  if (contenido instanceof Node) td.appendChild(contenido);
+  else td.textContent = contenido; // texto, nunca HTML
+  tr.appendChild(td);
+  return td;
+}
+
 async function cambiarEstado(p) {
-  mensaje.textContent = '';
   if (p.activo && !confirm('¿Desactivar ' + p.nombre + '? Ya no se podrán registrar entradas ni salidas, pero se puede reactivar.')) return;
   try {
     const r = p.activo
       ? await api('/api/productos/' + p._id, 'DELETE')
       : await api('/api/productos/' + p._id, 'PUT', { activo: true });
     if (!r.ok) {
-      mensaje.textContent = r.datos.msg || 'No se pudo cambiar el estado.';
+      avisar(mensaje, r.datos.msg || 'No se pudo cambiar el estado.', 'error');
       return;
     }
     if (idEditando === p._id) limpiarFormulario();
     await cargarProductos();
-    mensaje.textContent = p.activo ? 'Producto desactivado.' : 'Producto reactivado.';
+    avisar(mensaje, p.activo ? p.nombre + ' quedó desactivado.' : p.nombre + ' quedó reactivado.', 'ok');
   } catch (error) {
-    mensaje.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    avisar(mensaje, 'No se pudo conectar con el servidor. Intenta de nuevo.', 'error');
   }
 }
 
 function crearFila(p) {
   const tr = document.createElement('tr');
-  const valores = [
-    p.codigo,
-    p.nombre,
-    CATEGORIAS[p.categoria] || p.categoria,
-    p.unidad,
-    dinero.format(p.costo),
-    p.stockMinimo || '—',
-    p.existenciaTotal,
-    p.activo ? 'Activo' : 'Inactivo'
-  ];
-  for (const valor of valores) {
-    const td = document.createElement('td');
-    td.textContent = valor; // texto, nunca HTML
-    tr.appendChild(td);
+
+  // Nombre arriba, código abajo
+  const producto = document.createDocumentFragment();
+  const nombre = document.createElement('span');
+  nombre.textContent = p.nombre;
+  const codigo = document.createElement('span');
+  codigo.className = 'sub';
+  codigo.textContent = p.codigo;
+  producto.append(nombre, codigo);
+  crearCelda(tr, producto);
+
+  crearCelda(tr, CATEGORIAS[p.categoria] || p.categoria);
+  crearCelda(tr, p.unidad);
+  crearCelda(tr, dinero.format(p.costo), 'num');
+  crearCelda(tr, p.stockMinimo || '—', 'num');
+  crearCelda(tr, conUnidad(p.existenciaTotal, p.unidad), 'num');
+
+  // Solo la excepción lleva insignia; "Activo" es lo normal y va discreto
+  if (p.activo) {
+    const activo = document.createElement('span');
+    activo.className = 'ayuda';
+    activo.textContent = 'Activo';
+    crearCelda(tr, activo);
+  } else {
+    crearCelda(tr, crearInsignia('Inactivo', 'neutra'));
   }
+
   if (esPropietario) {
-    const td = document.createElement('td');
-    td.appendChild(crearBoton('Editar', () => editar(p)));
-    td.appendChild(crearBoton(p.activo ? 'Desactivar' : 'Reactivar', () => cambiarEstado(p)));
-    tr.appendChild(td);
+    const acciones = document.createElement('div');
+    acciones.className = 'acciones';
+    acciones.appendChild(crearBoton('Editar', () => editar(p)));
+    acciones.appendChild(crearBoton(p.activo ? 'Desactivar' : 'Reactivar', () => cambiarEstado(p)));
+    crearCelda(tr, acciones);
   }
   return tr;
 }
 
 async function cargarProductos() {
-  mensaje.textContent = 'Cargando...';
+  avisar(mensaje, 'Cargando…', 'cargando');
   try {
     const params = new URLSearchParams({ pagina, limite: LIMITE });
     const buscar = formFiltro.elements.buscar.value.trim();
@@ -143,7 +168,7 @@ async function cargarProductos() {
 
     const r = await api('/api/productos?' + params.toString());
     if (!r.ok) {
-      mensaje.textContent = r.datos.msg || 'No se pudieron cargar los productos.';
+      avisar(mensaje, r.datos.msg || 'No se pudieron cargar los productos.', 'error');
       return;
     }
     const { datos, total, paginas } = r.datos;
@@ -155,19 +180,19 @@ async function cargarProductos() {
 
     tabla.innerHTML = '';
     for (const producto of datos) tabla.appendChild(crearFila(producto));
-    mensaje.textContent = total ? '' : 'No hay productos que coincidan.';
-    infoPagina.textContent = total ? 'Página ' + pagina + ' de ' + paginas + ' (' + total + ' productos)' : '';
+    avisar(mensaje, total ? '' : 'No hay productos que coincidan.');
+    document.getElementById('contador').textContent = total ? total + (total === 1 ? ' producto' : ' productos') : '';
+    document.getElementById('paginacion').hidden = paginas <= 1;
+    infoPagina.textContent = 'Página ' + pagina + ' de ' + paginas;
     btnAnterior.disabled = pagina <= 1;
     btnSiguiente.disabled = pagina >= paginas;
   } catch (error) {
-    mensaje.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    avisar(mensaje, 'No se pudo conectar con el servidor. Intenta de nuevo.', 'error');
   }
 }
 
 form.addEventListener('submit', async (evento) => {
   evento.preventDefault();
-  mensajeForm.textContent = '';
-
   const f = form.elements;
   const datos = {
     codigo: f.codigo.value.trim(),
@@ -185,14 +210,15 @@ form.addEventListener('submit', async (evento) => {
       ? await api('/api/productos/' + idEditando, 'PUT', datos)
       : await api('/api/productos', 'POST', datos);
     if (!r.ok) {
-      mensajeForm.textContent = r.datos.msg || 'No se pudo guardar.';
+      avisar(mensajeForm, r.datos.msg || 'No se pudo guardar.', 'error');
       return;
     }
+    const editando = idEditando;
     limpiarFormulario();
-    mensajeForm.textContent = 'Producto guardado correctamente.';
-    await cargarProductos();
+    avisar(mensajeForm, (editando ? 'Cambios guardados: ' : 'Producto agregado: ') + r.datos.nombre + '.', 'ok');
+    cargarProductos(); // la lista se actualiza sin retrasar la confirmación
   } catch (error) {
-    mensajeForm.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    avisar(mensajeForm, 'No se pudo conectar con el servidor. Intenta de nuevo.', 'error');
   } finally {
     btnGuardar.disabled = false;
   }
@@ -218,7 +244,7 @@ async function iniciar() {
   try {
     await cargarOpciones();
   } catch (error) {
-    mensaje.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    avisar(mensaje, 'No se pudo conectar con el servidor. Intenta de nuevo.', 'error');
   }
   cargarProductos();
 }
