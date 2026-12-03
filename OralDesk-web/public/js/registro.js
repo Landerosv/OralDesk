@@ -23,7 +23,8 @@ form.addEventListener('submit', async (evento) => {
         nombre: c.nombre.value,
         correo: c.correo.value,
         password: c.password.value,
-        esDentista: c.esDentista.checked
+        esDentista: c.esDentista.checked,
+        zonaHoraria: c.zonaHoraria.value
       })
     });
     const datos = await respuesta.json().catch(() => ({}));

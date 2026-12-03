@@ -18,6 +18,13 @@
       <p><label>Hora de apertura: <input name="horaApertura" type="time" required></label></p>
       <p><label>Hora de cierre: <input name="horaCierre" type="time" required></label></p>
       <p><label>Consultorios: <input name="consultorios" type="number" min="1" max="50" step="1" required></label></p>
+            <p><label>Zona horaria:
+        <select name="zonaHoraria">
+          <option value="America/Mexico_City">Centro (CDMX, Jalisco, Nuevo León, Yucatán...)</option>
+          <option value="America/Cancun">Sureste (Quintana Roo)</option>
+          <option value="America/Mazatlan">Pacífico (Sinaloa, Nayarit, Baja California Sur, Sonora)</option>
+          <option value="America/Tijuana">Noroeste (Baja California)</option>
+        </select></label></p>
       <p><label><input name="activo" type="checkbox" checked> Activa</label></p>
       <p>
         <button type="submit" id="btnGuardar">Crear sucursal</button>

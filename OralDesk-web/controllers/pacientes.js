@@ -1,3 +1,4 @@
+const { bloquearSiHayCitas } = require('../utils/citasPendientes');
 const Paciente = require('../models/paciente');
 const { HttpError } = require('../middlewares/errorHandler');
 const { deMiOrganizacion } = require('../utils/organizacion');
@@ -158,6 +159,9 @@ const OPCIONALES = ['correo', 'direccion'];
       if (Object.keys(datos).length === 0) {
         throw new HttpError(400, 'No se envió ningún campo para actualizar');
       }
+      if (datos.activo === false && paciente.activo) {
+        await bloquearSiHayCitas(req, { pacienteId: paciente._id }, 'No se puede desactivar al paciente');
+      }
       Object.assign(paciente, datos);
       await paciente.save();
       res.status(200).json(paciente);
@@ -175,7 +179,9 @@ const OPCIONALES = ['correo', 'direccion'];
     try {
       const paciente = await Paciente.findOne(deMiOrganizacion(req, { _id: req.params.id }));
       if (!paciente) throw new HttpError(404, 'Paciente no encontrado');
-
+      if (paciente.activo) {
+        await bloquearSiHayCitas(req, { pacienteId: paciente._id }, 'No se puede desactivar al paciente');
+      }
       paciente.activo = false;
       await paciente.save();
       res.status(200).json({ msg: 'Paciente desactivado' });

@@ -11,6 +11,13 @@
 
   <form id="formRegistro">
     <p><label>Nombre de la clínica: <input name="organizacion" maxlength="100" required></label></p>
+        <p><label>Zona horaria de tu clínica:
+      <select name="zonaHoraria">
+        <option value="America/Mexico_City">Centro (CDMX, Jalisco, Nuevo León, Yucatán...)</option>
+        <option value="America/Cancun">Sureste (Quintana Roo)</option>
+        <option value="America/Mazatlan">Pacífico (Sinaloa, Nayarit, Baja California Sur, Sonora)</option>
+        <option value="America/Tijuana">Noroeste (Baja California)</option>
+      </select></label></p>
     <p><label>Tu nombre: <input name="nombre" maxlength="80" required></label></p>
     <p><label>Correo: <input name="correo" type="email" maxlength="254" required></label></p>
     <p><label>Contraseña (8 a 72 caracteres): <input name="password" type="password" minlength="8" maxlength="72" required></label></p>

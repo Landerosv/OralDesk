@@ -14,10 +14,10 @@ const DIAS_MAS_USADOS = 30;
 // Datos relacionados que se devuelven con cada movimiento (populate)
 const RELACIONES = [
   { path: 'productoId', select: 'codigo nombre unidad' },
-  { path: 'sucursalId', select: 'nombre' },
+  { path: 'sucursalId', select: 'nombre zonaHoraria' },
   { path: 'sucursalDestinoId', select: 'nombre' },
   { path: 'usuarioId', select: 'nombre' },
-  { path: 'citaId', select: 'fecha horaInicio motivo' }
+  { path: 'citaId', select: 'inicio fin motivo' }
 ];
 
   // aggregate() no convierte tipos solo: los ids se pasan como ObjectId
@@ -205,7 +205,7 @@ const RELACIONES = [
           const cita = await Cita.findOne(deMiOrganizacion(req, { _id: citaId })).session(session).select('sucursalId estado');
           if (!cita) throw new HttpError(400, 'La cita no existe');
           if (String(cita.sucursalId) !== sucursalId) throw new HttpError(400, 'La cita es de otra sucursal');
-          if (['cancelada', 'no_asistio'].includes(cita.estado)) throw new HttpError(409, 'La cita fue cancelada o el paciente no asistió');
+          if (['cancelada', 'noAsistio'].includes(cita.estado)) throw new HttpError(409, 'La cita fue cancelada o el paciente no asistió');
         }
         const { antes, despues } = await sacar(req, producto, sucursalId, cantidad, session);
         return guardarMovimiento(req, {

@@ -1,9 +1,9 @@
-
+const { bloquearSiHayCitas } = require('../utils/citasPendientes');
 const Sucursal = require('../models/sucursal');
 const { HttpError } = require('../middlewares/errorHandler');
 const { deMiOrganizacion } = require('../utils/organizacion');
 const MAX_SUCURSALES_ACTIVAS = 20; 
-const CAMPOS = ['nombre', 'direccion', 'telefono', 'horaApertura', 'horaCierre', 'consultorios', 'activo'];
+const CAMPOS = ['nombre', 'direccion', 'telefono', 'horaApertura', 'horaCierre', 'consultorios', 'zonaHoraria', 'activo'];
 
   function tomarCampos(body) {
     const datos = {};
@@ -87,6 +87,12 @@ const CAMPOS = ['nombre', 'direccion', 'telefono', 'horaApertura', 'horaCierre',
         throw new HttpError(400, 'No se envió ningún campo para actualizar');
       }
       const estabaActiva = sucursal.activo;
+      if (datos.activo === false && sucursal.activo) {
+        await bloquearSiHayCitas(req, { sucursalId: sucursal._id }, 'No se puede desactivar la sucursal');
+      }
+      if (datos.zonaHoraria !== undefined && datos.zonaHoraria !== sucursal.zonaHoraria) {
+        await bloquearSiHayCitas(req, { sucursalId: sucursal._id }, 'No se puede cambiar la zona horaria de la sucursal');
+      }
       Object.assign(sucursal, datos);
       await sucursal.validate();
       validarHorario(sucursal);
@@ -99,17 +105,20 @@ const CAMPOS = ['nombre', 'direccion', 'telefono', 'horaApertura', 'horaCierre',
   }
 
   // DELETE: DELETE /api/sucursales/:id  (no borra: desactiva)
-  async function desactivar(req, res, next) {
+async function desactivar(req, res, next) {
   try {
     const sucursal = await Sucursal.findOne(deMiOrganizacion(req, { _id: req.params.id }));
     if (!sucursal) throw new HttpError(404, 'Sucursal no encontrada');
 
+    if (sucursal.activo) {
+      await bloquearSiHayCitas(req, { sucursalId: sucursal._id }, 'No se puede desactivar la sucursal');
+    }
     sucursal.activo = false;
     await sucursal.save();
     res.status(200).json({ msg: 'Sucursal desactivada' });
   } catch (error) {
-      next(error);
-    }
+    next(error);
   }
+}
 
   module.exports = { crear, listar, obtener, actualizar, desactivar };
