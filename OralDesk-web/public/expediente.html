@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OralDesk - Expediente clínico</title>
+  <style>
+    /* Odontograma: cada pieza es un botón; el color ayuda, pero el estado también se escribe */
+    .arcada { border-collapse: collapse; margin: 6px 0; }
+    .arcada td { padding: 2px; }
+    .arcada .centro { border-left: 3px solid #555; }
+    .pieza { width: 54px; min-height: 46px; border: 1px solid #555; border-radius: 4px; cursor: pointer; font-size: 12px; background: #fff; }
+    .pieza small { display: block; font-size: 10px; }
+    .pieza.elegida { outline: 3px solid #0057d8; }
+    .e-caries { background: #f4a6a6; }
+    .e-obturado { background: #a6c8f4; }
+    .e-endodoncia { background: #d9b3f0; }
+    .e-corona { background: #f4e2a6; }
+    .e-puente { background: #f4cfa6; }
+    .e-implante { background: #a6f4d9; }
+    .e-ausente { background: #cfcfcf; }
+    .e-fractura { background: #f4c3a6; }
+    .e-extraccion_indicada { background: #f48c8c; }
+    .consulta { border: 1px solid #999; padding: 8px; margin: 8px 0; }
+    .aviso { color: #a00; }
+  </style>
+</head>
+<body>
+  <p><a href="pacientes.html">← Volver a pacientes</a></p>
+  <h1>Expediente clínico</h1>
+  <p id="datosPaciente"></p>
+  <p id="mensaje" class="aviso"></p>
+
+  <!-- ===== Antecedentes (RF006) ===== -->
+  <section>
+    <h2>Historial médico</h2>
+    <form id="formAntecedentes" autocomplete="off">
+      <p><label>Alergias (una por línea):<br><textarea name="alergias" rows="3" cols="45"></textarea></label></p>
+      <p><label>Padecimientos (uno por línea):<br><textarea name="padecimientos" rows="3" cols="45"></textarea></label></p>
+      <p><label>Medicamentos que toma (uno por línea):<br><textarea name="medicamentos" rows="3" cols="45"></textarea></label></p>
+      <p><label>Notas:<br><textarea name="notas" rows="3" cols="45" maxlength="1000"></textarea></label></p>
+
+      <fieldset>
+        <legend>Otros datos de este paciente</legend>
+        <div id="adicionales"></div>
+        <p><button type="button" id="btnAgregarCampo">Agregar campo</button></p>
+      </fieldset>
+
+      <p><button type="submit" id="btnGuardarAntecedentes">Guardar historial médico</button></p>
+      <p id="mensajeAntecedentes"></p>
+    </form>
+  </section>
+
+  <!-- ===== Odontograma (RF006) ===== -->
+  <section>
+    <h2>Odontograma</h2>
+    <p>Numeración FDI. Haz clic en una pieza para registrar su estado; las piezas sin registro se consideran sanas.</p>
+    <div id="odontograma"></div>
+    <form id="formPieza" hidden autocomplete="off">
+      <h3 id="tituloPieza"></h3>
+      <p><label>Estado:
+        <select name="estado"></select>
+      </label></p>
+      <p><label>Notas (opcional): <input name="notas" maxlength="300" size="45"></label></p>
+      <p>
+        <button type="submit" id="btnGuardarPieza">Guardar pieza</button>
+        <button type="button" id="btnCancelarPieza">Cancelar</button>
+      </p>
+    </form>
+    <p id="mensajePieza"></p>
+  </section>
+
+  <!-- ===== Consultas (RF007) ===== -->
+  <section>
+    <h2>Registrar consulta</h2>
+    <form id="formConsulta" autocomplete="off">
+      <p><label>Sucursal:
+        <select name="sucursalId" required></select>
+      </label></p>
+      <p><label>Cita (opcional, de los últimos 30 días):
+        <select name="citaId"><option value="">Sin cita (consulta sin agendar)</option></select>
+      </label></p>
+      <p><label>Motivo: <input name="motivo" maxlength="200" size="45" required></label></p>
+      <p><label>Notas clínicas:<br><textarea name="notas" rows="4" cols="45" maxlength="2000"></textarea></label></p>
+
+      <fieldset>
+        <legend>Tratamientos realizados</legend>
+        <div id="tratamientos"></div>
+        <p><button type="button" id="btnAgregarTratamiento">Agregar tratamiento</button></p>
+      </fieldset>
+
+      <p><button type="submit" id="btnGuardarConsulta">Guardar consulta</button></p>
+      <p>Una vez guardada, la consulta no se puede editar ni borrar; si hay un error se agrega una corrección.</p>
+      <p id="mensajeConsulta"></p>
+    </form>
+
+    <h2>Historial de consultas</h2>
+    <div id="consultas"></div>
+    <p>
+      <button type="button" id="btnAnterior">← Anterior</button>
+      <span id="infoPagina"></span>
+      <button type="button" id="btnSiguiente">Siguiente →</button>
+    </p>
+  </section>
+
+  <section>
+    <h2>Cambios del expediente</h2>
+    <ul id="bitacora"></ul>
+  </section>
+
+  <script src="js/auth.js"></script>
+  <script src="js/expediente.js"></script>
+</body>
+</html>

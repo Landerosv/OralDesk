@@ -125,6 +125,13 @@ function crearFila(p) {
   const tdAcciones = document.createElement('td');
   tdAcciones.appendChild(crearBoton('Editar', () => editar(p)));
   tdAcciones.appendChild(crearBoton(p.activo ? 'Desactivar' : 'Reactivar', () => cambiarEstado(p)));
+  // La información clínica la ven solo el propietario y los dentistas
+  if (sesion.usuario.rol === 'propietario' || sesion.usuario.esDentista === true) {
+    const enlace = document.createElement('a');
+    enlace.href = 'expediente.html?id=' + encodeURIComponent(p._id);
+    enlace.textContent = 'Expediente';
+    tdAcciones.append(' ', enlace);
+  }
   tr.appendChild(tdAcciones);
   return tr;
 }
