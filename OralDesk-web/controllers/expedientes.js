@@ -117,7 +117,7 @@ async function actualizarAntecedentes(req, res, next) {
     exigirActivo(paciente);
 
     // upsert: el expediente se crea con el primer dato que se registre. update (no save) para no pisar cambios simultáneos.
-    await Expediente.findOneAndUpdate(
+    const guardar = () => Expediente.findOneAndUpdate(
       deMiOrganizacion(req, { pacienteId }),
       {
         $set: cambios,
@@ -125,6 +125,13 @@ async function actualizarAntecedentes(req, res, next) {
       },
       { upsert: true, runValidators: true, setDefaultsOnInsert: false }
     );
+    try {
+      await guardar();
+    } catch (error) {
+      // Otra petición creó el expediente justo antes (índice único): ahora ya existe, se reintenta una vez
+      if (error.code !== 11000) throw error;
+      await guardar();
+    }
     res.status(200).json(await armarRespuesta(req, paciente));
   } catch (error) {
     next(error);
@@ -164,22 +171,26 @@ async function actualizarPieza(req, res, next) {
         { $set: { 'piezas.$': pieza }, $push: { historial: cambio } },
         { runValidators: true }
       );
-      const r = await reemplazar();
-
       // 2) Si no, se agrega (y se crea el expediente si hace falta). El filtro $ne evita duplicar la pieza.
-      if (r.matchedCount === 0) {
+      const agregar = () => Expediente.updateOne(
+        { ...filtro, 'piezas.numero': { $ne: numero } },
+        { $push: { piezas: pieza, historial: cambio } },
+        { upsert: true, runValidators: true, setDefaultsOnInsert: false }
+      );
+
+      // Si otra petición crea el expediente al mismo tiempo (otra pieza, o los antecedentes), este upsert choca con el índice único (11000).
+      // Entonces el expediente ya existe y se vuelve a intentar desde el principio: reemplazar la pieza o agregarla.
+      let guardada = false;
+      for (let intento = 0; intento < 3 && !guardada; intento++) {
+        if ((await reemplazar()).matchedCount > 0) { guardada = true; break; }
         try {
-          await Expediente.updateOne(
-            { ...filtro, 'piezas.numero': { $ne: numero } },
-            { $push: { piezas: pieza, historial: cambio } },
-            { upsert: true, runValidators: true, setDefaultsOnInsert: false }
-          );
+          await agregar();
+          guardada = true;
         } catch (error) {
-          // Dos peticiones crearon el expediente a la vez: la que perdió reintenta como reemplazo
           if (error.code !== 11000) throw error;
-          await reemplazar();
         }
       }
+      if (!guardada) throw new HttpError(409, 'Otra persona está editando este expediente. Intenta de nuevo.');
     }
     res.status(200).json(await armarRespuesta(req, paciente));
   } catch (error) {
