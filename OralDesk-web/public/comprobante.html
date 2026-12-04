@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OralDesk - Comprobante</title>
+  <style>
+    body { font-family: sans-serif; max-width: 520px; margin: 20px auto; }
+    dl { display: grid; grid-template-columns: 11em 1fr; gap: 4px 12px; }
+    dt { font-weight: bold; }
+    dd { margin: 0; }
+    .aviso { color: #a00; }
+    @media print { .noimprimir { display: none; } }
+  </style>
+</head>
+<body>
+  <p class="noimprimir"><a id="volver" href="pacientes.html">← Volver a la cuenta</a></p>
+  <h1>Comprobante <span id="folio"></span></h1>
+  <p id="mensaje" class="aviso"></p>
+  <dl id="datos" hidden></dl>
+  <p class="noimprimir"><button type="button" id="btnImprimir" hidden>Imprimir</button></p>
+
+  <script src="js/auth.js"></script>
+  <script src="js/comprobante.js"></script>
+</body>
+</html>

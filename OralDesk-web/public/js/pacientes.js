@@ -132,6 +132,11 @@ function crearFila(p) {
     enlace.textContent = 'Expediente';
     tdAcciones.append(' ', enlace);
   }
+  // Cobros y abonos: los ven el propietario y todo el personal
+  const enlaceCuenta = document.createElement('a');
+  enlaceCuenta.href = 'cobros.html?id=' + encodeURIComponent(p._id);
+  enlaceCuenta.textContent = 'Cuenta';
+  tdAcciones.append(' ', enlaceCuenta);
   tr.appendChild(tdAcciones);
   return tr;
 }

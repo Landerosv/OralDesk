@@ -29,6 +29,7 @@
     app.use('/api/inventario', require('./routes/inventario'));
     app.use('/api/expedientes', require('./routes/expedientes'));
     app.use('/api/consultas', require('./routes/consultas'));
+    app.use('/api/cuentas', require('./routes/cuentas'));
     // Errores (siempre al final)
     app.use('/api', rutaNoEncontrada);
     app.use(manejadorErrores);
