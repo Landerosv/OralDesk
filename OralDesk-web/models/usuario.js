@@ -32,7 +32,11 @@ const usuarioSchema = new mongoose.Schema({
   passwordCambiadoEn: { type: Date },
   activo: { type: Boolean, default: true },
   intentosFallidos: { type: Number, default: 0 },
-  bloqueadoHasta: { type: Date }
+  bloqueadoHasta: { type: Date },
+  // Recuperación de contraseña: solo se guarda el hash del enlace, nunca el enlace mismo
+  restablecerHash: { type: String, select: false },
+  restablecerExpira: { type: Date, select: false },
+  restablecerSolicitadoEn: { type: Date, select: false }
 }, { timestamps: true });
 
 // Nunca devolver datos internos de seguridad en las respuestas
@@ -41,6 +45,9 @@ usuarioSchema.set('toJSON', {
     delete ret.password;
     delete ret.intentosFallidos;
     delete ret.bloqueadoHasta;
+    delete ret.restablecerHash;
+    delete ret.restablecerExpira;
+    delete ret.restablecerSolicitadoEn;
     return ret;
   }
 });

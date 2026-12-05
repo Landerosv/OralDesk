@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OralDesk - Recuperar contraseña</title>
+  <style>.aviso { color: #a00; } .ok { color: #070; }</style>
+</head>
+<body>
+  <p><a href="index.html">← Volver al inicio de sesión</a></p>
+  <h1>Recuperar contraseña</h1>
+  <p>Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva.</p>
+  <form id="formOlvide" novalidate>
+    <p><label>Correo: <input name="correo" type="email" maxlength="254" autocomplete="username" required autofocus></label></p>
+    <p><button type="submit" id="btnEnviar">Enviar enlace</button></p>
+    <p id="mensaje" role="alert"></p>
+  </form>
+  <script src="js/olvide.js"></script>
+</body>
+</html>

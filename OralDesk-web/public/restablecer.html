@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>OralDesk - Nueva contraseña</title>
+  <style>.aviso { color: #a00; } .ok { color: #070; }</style>
+</head>
+<body>
+  <h1>Nueva contraseña</h1>
+  <form id="formRestablecer" novalidate>
+    <p><label>Contraseña nueva (8 a 72 caracteres): <input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required autofocus></label></p>
+    <p><label>Repite la contraseña: <input name="password2" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label></p>
+    <p><button type="submit" id="btnGuardar">Guardar contraseña</button></p>
+  </form>
+  <p id="mensaje" role="alert"></p>
+  <p id="enlaces"><a href="olvide.html">Pedir un enlace nuevo</a> · <a href="index.html">Ir al inicio de sesión</a></p>
+  <script src="js/restablecer.js"></script>
+</body>
+</html>
