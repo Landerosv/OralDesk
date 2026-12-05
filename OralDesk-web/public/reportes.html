@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OralDesk - Reportes</title>
+  <style>
+    .aviso { color: #a00; }
+    table { border-collapse: collapse; margin-top: 8px; }
+    th, td { border: 1px solid #999; padding: 4px 8px; text-align: left; }
+    td.num, th.num { text-align: right; }
+    tfoot th { background: #f0f0f0; }
+    @media print { .noimprimir { display: none; } body { margin: 0; } th, td { font-size: 11px; } }
+  </style>
+</head>
+<body>
+  <p class="noimprimir"><a href="principal.html">← Volver al panel</a></p>
+  <h1>Reportes</h1>
+
+  <form id="formReporte" class="noimprimir" autocomplete="off">
+    <p>
+      <label>Reporte:
+        <select name="tipo">
+          <option value="citas">Citas</option>
+          <option value="ingresos">Ingresos</option>
+          <option value="tratamientos">Tratamientos</option>
+          <option value="inventario">Inventario</option>
+        </select>
+      </label>
+      <label>Sucursal: <select name="sucursalId" id="selSucursal"><option value="">Todas (consolidado)</option></select></label>
+    </p>
+    <p>
+      <label>Desde: <input type="date" name="desde" required></label>
+      <label>Hasta: <input type="date" name="hasta" required></label>
+      <button type="submit" id="btnGenerar">Generar</button>
+    </p>
+  </form>
+  <p id="mensaje" class="aviso" role="alert"></p>
+
+  <section id="resultado" hidden>
+    <h2 id="titulo"></h2>
+    <p id="subtitulo"></p>
+    <p class="noimprimir">
+      <button type="button" id="btnCsv">Descargar CSV</button>
+      <button type="button" id="btnImprimir">Imprimir / Guardar como PDF</button>
+    </p>
+    <table>
+      <thead id="encabezado"></thead>
+      <tbody id="cuerpo"></tbody>
+      <tfoot id="pie"></tfoot>
+    </table>
+    <p id="nota"><small></small></p>
+  </section>
+
+  <script src="js/auth.js"></script>
+  <script src="js/reportes.js"></script>
+</body>
+</html>
