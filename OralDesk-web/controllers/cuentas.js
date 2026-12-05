@@ -7,8 +7,8 @@ const { HttpError } = require('../middlewares/errorHandler');
 const { deMiOrganizacion } = require('../utils/organizacion');
 const { leerId, cargarPaciente, exigirActivo } = require('../utils/clinico');
 const { leerMonto, aPesos, formatoPesos } = require('../utils/dinero');
-
-const REGEX_FECHA = /^\d{4}-\d{2}-\d{2}$/;
+const { leerZona, inicioDelDia, diaEnZona, diaSiguiente } = require('../utils/fechas');
+const { prepararDia, registrarEnDia } = require('../utils/caja');
 
 // Datos relacionados que se devuelven con cada movimiento (populate)
 const RELACIONES = [
@@ -20,35 +20,6 @@ function leerNumero(valor, defecto, min, max) {
   const n = parseInt(valor, 10);
   if (Number.isNaN(n)) return defecto;
   return Math.min(Math.max(n, min), max);
-}
-
-const ZONA_POR_DEFECTO = 'America/Mexico_City';
-
-// Zona horaria opcional (?zona=America/Mazatlan); si no viene o no existe, se usa la del país de la clínica
-function leerZona(valor) {
-  if (valor === undefined) return ZONA_POR_DEFECTO;
-  try {
-    if (typeof valor !== 'string') throw new Error();
-    new Intl.DateTimeFormat('en-US', { timeZone: valor });
-    return valor;
-  } catch (e) {
-    throw new HttpError(400, 'La zona horaria no es válida');
-  }
-}
-
-// Instante en que empieza el día AAAA-MM-DD en esa zona (el día del usuario, no el de UTC)
-function inicioDelDia(valor, nombre, zona) {
-  if (typeof valor !== 'string' || !REGEX_FECHA.test(valor)) throw new HttpError(400, `${nombre} debe tener el formato AAAA-MM-DD`);
-  const utc = new Date(valor + 'T00:00:00Z');
-  if (Number.isNaN(utc.getTime()) || utc.toISOString().slice(0, 10) !== valor) throw new HttpError(400, `${nombre} no es una fecha válida`);
-  const formato = new Intl.DateTimeFormat('en-US', { timeZone: zona, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' });
-  const desfase = (instante) => {
-    const p = Object.fromEntries(formato.formatToParts(instante).map((x) => [x.type, Number(x.value)]));
-    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - instante.getTime();
-  };
-  let instante = new Date(utc.getTime() - desfase(utc));
-  instante = new Date(utc.getTime() - desfase(instante)); // segunda pasada por si cambia el horario en medio
-  return instante;
 }
 
 // Concepto (o motivo, en los ajustes): texto obligatorio con al menos una letra
@@ -77,10 +48,28 @@ async function aplicar(req, pacienteId, datos) {
   const sube = datos.tipo === 'cargo' || (datos.tipo === 'ajuste' && datos.sentido === 'aumenta');
   const delta = sube ? datos.montoCentavos : -datos.montoCentavos;
 
+  // Pagos y ajustes entran al corte de caja del día (en la zona horaria de la sucursal); cargos no mueven dinero
+  const ahora = new Date();
+  const mueveCaja = datos.tipo !== 'cargo';
+  let diaCaja;
+  if (mueveCaja) {
+    const previa = await Sucursal.findOne(deMiOrganizacion(req, { _id: datos.sucursalId })).select('zonaHoraria');
+    if (previa) {
+      diaCaja = diaEnZona(ahora, previa.zonaHoraria);
+      await prepararDia(req.usuario.organizacionId, datos.sucursalId, diaCaja, previa.zonaHoraria);
+    }
+  }
+
   return enTransaccion(async (session) => {
-    const sucursal = await Sucursal.findOne(deMiOrganizacion(req, { _id: datos.sucursalId })).session(session).select('activo nombre');
+    const sucursal = await Sucursal.findOne(deMiOrganizacion(req, { _id: datos.sucursalId })).session(session).select('activo nombre zonaHoraria');
     if (!sucursal) throw new HttpError(404, 'La sucursal no existe');
     if (!sucursal.activo) throw new HttpError(409, 'La sucursal está desactivada');
+    if (mueveCaja) {
+      // La zona pudo cambiar entre las dos lecturas; se recalcula con la de ahora
+      const dia = diaEnZona(ahora, sucursal.zonaHoraria);
+      if (dia !== diaCaja) throw new HttpError(409, 'Cambió la configuración de la sucursal. Intenta de nuevo.');
+      await registrarEnDia(session, req.usuario.organizacionId, datos.sucursalId, dia);
+    }
 
     let cuenta;
     if (sube) {
@@ -111,6 +100,7 @@ async function aplicar(req, pacienteId, datos) {
       organizacionId: req.usuario.organizacionId,
       pacienteId,
       registradoPor: req.usuario.id, // quién lo registró sale del token
+      fecha: ahora, // la misma hora con la que se calculó el día de caja
       saldoDespuesCentavos: cuenta.saldoCentavos
     }], { session });
     return { movimiento, saldoCentavos: cuenta.saldoCentavos };
@@ -238,9 +228,8 @@ async function listarMovimientos(req, res, next) {
       if (q.desde !== undefined) filtro.fecha.$gte = inicioDelDia(q.desde, 'La fecha "desde"', zona);
       if (q.hasta !== undefined) {
         // el día "hasta" se incluye completo: se llega al inicio del día siguiente
-        const siguiente = new Date(new Date(q.hasta + 'T00:00:00Z').getTime() + 86400000).toISOString().slice(0, 10);
         inicioDelDia(q.hasta, 'La fecha "hasta"', zona); // valida formato
-        filtro.fecha.$lt = inicioDelDia(siguiente, 'La fecha "hasta"', zona);
+        filtro.fecha.$lt = inicioDelDia(diaSiguiente(q.hasta), 'La fecha "hasta"', zona);
       }
       if (filtro.fecha.$gte && filtro.fecha.$lt && filtro.fecha.$gte >= filtro.fecha.$lt) throw new HttpError(400, 'La fecha "hasta" no puede ser anterior a "desde"');
     }

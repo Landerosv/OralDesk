@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OralDesk - Corte de caja</title>
+  <style>
+    .aviso { color: #a00; }
+    .ok { color: #070; }
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #999; padding: 4px 8px; text-align: left; }
+    td.num, th.num { text-align: right; }
+    .total { font-size: 1.4em; font-weight: bold; }
+    @media print { .noimprimir { display: none; } }
+  </style>
+</head>
+<body>
+  <p class="noimprimir"><a href="principal.html">← Volver al panel</a></p>
+  <h1>Corte de caja</h1>
+
+  <p class="noimprimir">
+    <label>Sucursal: <select id="selSucursal"></select></label>
+    <label>Día: <input type="date" id="fecha"></label>
+    <button type="button" id="btnVer">Ver</button>
+  </p>
+  <p id="mensaje" class="aviso" role="alert"></p>
+
+  <section id="detalle" hidden>
+    <h2 id="titulo"></h2>
+    <p id="estado"></p>
+    <table>
+      <thead>
+        <tr><th>Método de pago</th><th class="num">Pagos</th><th class="num">Correcciones</th><th class="num">Neto</th></tr>
+      </thead>
+      <tbody id="cuerpo"></tbody>
+      <tfoot>
+        <tr><th>Total del día</th><th class="num" id="totPagos"></th><th class="num" id="totCorrecciones"></th><th class="num total" id="total"></th></tr>
+      </tfoot>
+    </table>
+    <p><small>Las correcciones son ajustes que devuelven un pago (se restan del método con el que se pagó). Un día va de las 00:00 a las 24:00 de la zona horaria de la sucursal.</small></p>
+
+    <form id="formCierre" class="noimprimir" autocomplete="off">
+      <p><label>Notas (opcional): <input name="notas" maxlength="500" size="50"></label></p>
+      <p><button type="submit" id="btnCerrar">Cerrar corte del día</button> <span id="resultado"></span></p>
+      <p><small>Al cerrar, el corte ya no se puede modificar y ese día ya no admite pagos ni ajustes en esta sucursal.</small></p>
+    </form>
+    <p class="noimprimir"><button type="button" id="btnImprimir" hidden>Imprimir</button></p>
+  </section>
+
+  <section class="noimprimir">
+    <h2>Cortes cerrados</h2>
+    <p id="mensajeHistorial" class="aviso"></p>
+    <table>
+      <thead><tr><th>Día</th><th>Folio</th><th>Sucursal</th><th class="num">Total</th><th>Cerrado por</th><th></th></tr></thead>
+      <tbody id="cuerpoHistorial"></tbody>
+    </table>
+    <p>
+      <button type="button" id="btnAnterior">Anterior</button>
+      <span id="paginacion"></span>
+      <button type="button" id="btnSiguiente">Siguiente</button>
+    </p>
+  </section>
+
+  <script src="js/auth.js"></script>
+  <script src="js/corte.js"></script>
+</body>
+</html>

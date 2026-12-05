@@ -17,7 +17,17 @@ function leerMonto(valor, nombre = 'El monto') {
   return centavos;
 }
 
+// Igual que leerMonto, pero admite 0 y negativos (totales de caja, que pueden ser cero)
+function leerImporte(valor, nombre = 'El importe') {
+  if (typeof valor !== 'number' || !Number.isFinite(valor)
+      || Math.abs(valor * 100 - Math.round(valor * 100)) > 1e-6
+      || Math.abs(valor) > MAX_MONTO * 1000) {
+    throw new HttpError(400, `${nombre} debe ser un número con máximo 2 decimales`);
+  }
+  return Math.round(valor * 100);
+}
+
 const aPesos = (centavos) => centavos / 100;
 const formatoPesos = (centavos) => '$' + aPesos(centavos).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-module.exports = { MAX_MONTO, leerMonto, aPesos, formatoPesos };
+module.exports = { MAX_MONTO, leerMonto, leerImporte, aPesos, formatoPesos };
