@@ -8,7 +8,7 @@ const TIEMPO_MAXIMO_MS = 15000;
 
 // --- Avisos flotantes (globos) de validación ---
 const ESPERA_TECLEO_MS = 1100;   // pausa tras teclear antes de mostrar el globo
-const ESPERA_ENFOQUE_MS = 500;  // pausa al llegar a la contraseña vacía
+const ESPERA_ENFOQUE_MS = 300;  // pausa al llegar a la contraseña vacía
 const TEXTO_CORREO = 'Escribe tu correo correctamente';
 const TEXTO_PASSWORD = 'Escribe tu contraseña';
 

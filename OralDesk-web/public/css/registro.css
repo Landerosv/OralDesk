@@ -1,0 +1,253 @@
+/* El mismo fondo y la misma tarjeta sirven para olvide.html y restablecer.html. */
+
+body.registro {
+    height: auto;
+    min-height: 100vh;
+    color: var(--blanco);
+    background:
+        radial-gradient(ellipse 55% 60% at 20% 40%, rgba(169, 200, 232, .30), transparent 70%) fixed no-repeat,
+        radial-gradient(ellipse 45% 55% at 88% 88%, rgba(74, 128, 184, .55), transparent 70%) fixed no-repeat,
+        linear-gradient(160deg, var(--azul-700), var(--azul-800)) fixed no-repeat,
+        var(--azul-800);
+}
+
+.registro-pantalla { 
+    min-height: 100vh; 
+    display: flex; 
+    flex-direction: column; 
+}
+
+/* ---------- Encabezado ---------- */
+.registro-cab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 1.3rem 1rem;
+}
+.registro-cab p { 
+    margin: 0; 
+}
+
+.registro-marca {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: var(--blanco);
+    text-decoration: none;
+}
+.registro-marca:hover { 
+    color: var(--blanco);
+}
+
+.registro-marca i {
+    display: grid;
+    place-items: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .16);
+    border: 1px solid rgba(255, 255, 255, .28);
+}
+.registro-marca svg { 
+    width: 1.2rem; height: 1.3rem; 
+}
+
+.btn-volver {
+    display: inline-block;
+    padding: .6rem 1.2rem;
+    font-size: .93rem;
+    font-weight: 500;
+    color: var(--azul-900);
+    text-decoration: none;
+    background: var(--blanco);
+    border-radius: 999px;
+    transition: background-color .15s;
+}
+
+.btn-volver:hover { 
+    background: var(--azul-100); 
+    color: var(--azul-900);
+}
+
+/* ---------- Contenido ---------- */
+.registro-main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr minmax(380px, 560px);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: start;
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 1rem 1rem 3rem;
+}
+
+.registro-intro { 
+    padding-top: clamp(.5rem, 7vh, 4.5rem);
+}
+
+.registro-intro h1 {
+    max-width: 11ch;
+    margin: 0 0 1.2rem;
+    font-size: clamp(2.5rem, 5.4vw, 4.4rem);
+    font-weight: 300;
+    line-height: 1.04;
+    letter-spacing: -.02em;
+}
+
+.intro-sub { 
+    max-width: 38ch; 
+    margin: 0; 
+    font-size: 1.05rem;
+    line-height: 1.55; 
+    color: var(--azul-100);
+}
+
+.beneficios { 
+    list-style: none; 
+    margin: 2rem 0 0; 
+    padding: 0; 
+    display: grid; 
+    gap: .85rem; 
+}
+
+.beneficios li { 
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    color: var(--blanco);
+}
+
+.beneficios li::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 1.5rem;
+    height: 1.5rem;
+    background: rgba(255, 255, 255, .16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 62% no-repeat;
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 50%;
+}
+
+/* Tarjeta tipo vidrio */
+.registro-tarjeta {
+    padding: clamp(1.4rem, 3vw, 2.2rem);
+    color: var(--gris-900);
+    background: rgba(255, 255, 255, .94);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, .6);
+    border-radius: 28px;
+    box-shadow: 0 30px 60px rgba(10, 30, 60, .28);
+}
+
+/* ---------- Formulario ---------- */
+.registro-form .grupo {
+    margin: 0 0 1rem;
+    font-size: .78rem;
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--azul-700);
+}
+.registro-form .grupo:not(:first-child) {
+    margin-top: 1.7rem;
+}
+
+.registro-form label.campo-reg {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+    margin: 0 0 1rem;
+    font-size: .9rem;
+    font-weight: 500;
+    color: var(--gris-900);
+}
+.registro-form .campo-reg small { 
+    font-size: .8rem;
+    font-weight: 400;
+    color: var(--gris-600);
+}
+
+.fila-doble { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1rem; 
+}
+
+.registro-form .campo-reg input,
+.registro-form .campo-reg select {
+    width: 100%;
+    padding: .8rem 1rem;
+    font: inherit;
+    font-weight: 400;
+    color: var(--gris-900);
+    background: var(--gris-100);
+    border: 1.5px solid var(--gris-300);
+    border-radius: var(--radio);
+    transition: border-color .15s, background-color .15s, box-shadow .15s;
+}
+.registro-form .campo-reg select {
+    appearance: none;
+    padding-right: 2.6rem;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a6676' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1rem;
+}
+
+.registro-form .campo-reg input:hover,
+.registro-form .campo-reg select:hover { 
+    border-color: var(--gris-400); 
+}
+
+.registro-form .campo-reg input:focus,
+.registro-form .campo-reg select:focus {
+    outline: none;
+    background-color: var(--blanco);
+    border-color: var(--azul-600);
+    box-shadow: 0 0 0 4px var(--azul-100);
+}
+
+.registro-form label.check {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: .3rem 0 1.5rem;
+    font-weight: 400;
+    color: var(--gris-600);
+    cursor: pointer;
+}
+
+.registro-form label.check input { 
+    width: 1.1rem; 
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--azul-700);
+    cursor: pointer;
+}
+
+/* El mensaje va dentro de la tarjeta, debajo del botón */
+.registro-form #mensaje {
+    position: static;
+    margin: 1rem 0 0;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+    .registro-main { grid-template-columns: 1fr; gap: 2rem; }
+    .registro-intro { padding-top: 0; }
+    .registro-intro h1 { max-width: none; font-size: clamp(2.2rem, 9vw, 3rem); }
+    .beneficios { display: none; }
+}
+@media (max-width: 520px) {
+    .fila-doble { grid-template-columns: 1fr; }
+    .registro-marca { font-size: 1.1rem; gap: .45rem; }
+    .btn-volver { padding: .5rem .85rem; font-size: .8rem; white-space: nowrap; }
+}

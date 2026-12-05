@@ -4,28 +4,87 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OralDesk - Registrar clínica</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/registro.css">
 </head>
-<body>
-  <p><a href="index.html">← Volver al inicio de sesión</a></p>
-  <h1>Registrar mi clínica</h1>
+<body class="registro">
+  <div class="registro-pantalla">
 
-  <form id="formRegistro">
-    <p><label>Nombre de la clínica: <input name="organizacion" maxlength="100" required></label></p>
-        <p><label>Zona horaria de tu clínica:
-      <select name="zonaHoraria">
-        <option value="America/Mexico_City">Centro (CDMX, Jalisco, Nuevo León, Yucatán...)</option>
-        <option value="America/Cancun">Sureste (Quintana Roo)</option>
-        <option value="America/Mazatlan">Pacífico (Sinaloa, Nayarit, Baja California Sur, Sonora)</option>
-        <option value="America/Tijuana">Noroeste (Baja California)</option>
-      </select></label></p>
-    <p><label>Tu nombre: <input name="nombre" maxlength="80" required></label></p>
-    <p><label>Correo: <input name="correo" type="email" maxlength="254" required></label></p>
-    <p><label>Contraseña (8 a 72 caracteres): <input name="password" type="password" minlength="8" maxlength="72" required></label></p>
-    <p><label>Repite la contraseña: <input name="password2" type="password" minlength="8" maxlength="72" required></label></p>
-    <p><label><input name="esDentista" type="checkbox" checked> Yo también atiendo como dentista</label></p>
-    <p><button type="submit" id="btnRegistrar">Crear clínica</button></p>
-    <p id="mensaje"></p>
-  </form>
+    <header class="registro-cab">
+      <a class="registro-marca" href="index.html">
+        <i><svg viewBox="3.2 2.47 16 17" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5.2c-1.4-1.2-4.6-1.5-5.6 1.4-.8 2.3.6 3.6.9 5.4.3 2 .6 5.6 1.9 5.6 1.1 0 1-2.4 1.4-3.2.3-.6.9-.6 1.2 0 .4.8.3 3.2 1.4 3.2 1.3 0 1.6-3.6 1.9-5.6.3-1.8 1.7-3.1.9-5.4-1-2.9-4.2-2.6-6-1.4Z" fill="#fff"/></svg></i>
+        OralDesk
+      </a>
+      <p><a class="btn-volver" href="index.html">← Volver al inicio de sesión</a></p>
+    </header>
+
+    <main class="registro-main">
+
+      <section class="registro-intro">
+        <h1>Registrar mi clínica</h1>
+        <p class="intro-sub">Crea tu cuenta y empieza a organizar citas, pacientes y cobros desde hoy.</p>
+        <ul class="beneficios">
+          <li>Agenda por dentista y sucursal</li>
+          <li>Control de saldos, cortes de caja e inventario</li>
+          <li>Acceso para todo tu equipo</li>
+        </ul>
+      </section>
+
+      <section class="registro-tarjeta">
+        <form id="formRegistro" class="registro-form">
+          <h2 class="grupo">Tu clínica</h2>
+
+          <label class="campo-reg">
+            <span>Nombre de la clínica</span>
+            <input name="organizacion" maxlength="100" required>
+          </label>
+
+          <label class="campo-reg">
+            <span>Zona horaria de tu clínica</span>
+            <select name="zonaHoraria">
+              <option value="America/Mexico_City">Centro (CDMX, Jalisco, Nuevo León, Yucatán...)</option>
+              <option value="America/Cancun">Sureste (Quintana Roo)</option>
+              <option value="America/Mazatlan">Pacífico (Sinaloa, Nayarit, Baja California Sur, Sonora)</option>
+              <option value="America/Tijuana">Noroeste (Baja California)</option>
+            </select>
+          </label>
+
+          <h2 class="grupo">Tu cuenta</h2>
+
+          <div class="fila-doble">
+            <label class="campo-reg">
+              <span>Tu nombre</span>
+              <input name="nombre" maxlength="80" required>
+            </label>
+            <label class="campo-reg">
+              <span>Correo</span>
+              <input name="correo" type="email" maxlength="254" required>
+            </label>
+          </div>
+
+          <div class="fila-doble">
+            <label class="campo-reg">
+              <span>Contraseña</span>
+              <input name="password" type="password" minlength="8" maxlength="72" required>
+              <small>De 8 a 72 caracteres</small>
+            </label>
+            <label class="campo-reg">
+              <span>Repite la contraseña</span>
+              <input name="password2" type="password" minlength="8" maxlength="72" required>
+            </label>
+          </div>
+
+          <label class="check">
+            <input name="esDentista" type="checkbox" checked> Yo también atiendo como dentista
+          </label>
+
+          <button type="submit" id="btnRegistrar">Crear clínica</button>
+          <p id="mensaje" role="alert"></p>
+        </form>
+      </section>
+
+    </main>
+  </div>
 
   <script src="js/registro.js"></script>
 </body>
