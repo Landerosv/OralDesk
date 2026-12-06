@@ -4,32 +4,127 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OralDesk - Panel</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/panel.css">
 </head>
-<body>
-  <h1>Panel principal</h1>
-  <p id="saludo"></p>
-  <button onclick="cerrarSesion()">Cerrar sesión</button>
+<body class="app">
 
-  <p><a href="pacientes.html">Pacientes</a></p>
-  <p><a href="citas.html">Citas</a></p>
-  <p><a href="saldos.html">Saldos pendientes</a></p>
-  <p><a href="corte.html">Corte de caja</a></p>
-  <p id="enlaceReportes" hidden><a href="reportes.html">Reportes</a></p>
-  <p><a href="inventario.html">Inventario</a></p>
-  <p><a href="productos.html">Catálogo de productos</a></p>
-  <p id="enlaceUsuarios" hidden><a href="usuarios.html">Usuarios</a></p>
-  <p><a href="sucursales.html">Sucursales</a></p>
-  <p><a href="horarios.html">Horarios de dentistas</a></p>
-  <p><a href="cuenta.html">Mi cuenta</a></p>
+  <header class="app-header">
+    <a class="app-marca" href="principal.html">
+      <i><svg viewBox="3.2 2.47 16 17" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 5.2c-1.4-1.2-4.6-1.5-5.6 1.4-.8 2.3.6 3.6.9 5.4.3 2 .6 5.6 1.9 5.6 1.1 0 1-2.4 1.4-3.2.3-.6.9-.6 1.2 0 .4.8.3 3.2 1.4 3.2 1.3 0 1.6-3.6 1.9-5.6.3-1.8 1.7-3.1.9-5.4-1-2.9-4.2-2.6-6-1.4Z" fill="#fff"/></svg></i>
+      OralDesk
+    </a>
+
+    <nav class="app-nav" aria-label="Secciones">
+      <p><a href="pacientes.html">Pacientes</a></p>
+      <p><a href="citas.html">Citas</a></p>
+
+      <div class="desplegable">
+        <button type="button" class="desplegable-btn" aria-expanded="false" aria-haspopup="true" aria-controls="menuFinanzas">Finanzas</button>
+        <div class="desplegable-menu" id="menuFinanzas">
+          <a href="corte.html">Corte de caja</a>
+          <a href="saldos.html">Saldos pendientes</a>
+        </div>
+      </div>
+
+      <div class="desplegable">
+        <button type="button" class="desplegable-btn" aria-expanded="false" aria-haspopup="true" aria-controls="menuProductos">Productos</button>
+        <div class="desplegable-menu" id="menuProductos">
+          <a href="inventario.html">Inventario</a>
+          <a href="productos.html">Catálogo</a>
+        </div>
+      </div>
+
+      <p id="enlaceReportes" hidden><a href="reportes.html">Reportes</a></p>
+      <p id="enlaceUsuarios" hidden><a href="usuarios.html">Usuarios</a></p>
+      <p><a href="sucursales.html">Sucursales</a></p>
+    </nav>
+
+    <div class="desplegable">
+      <button type="button" class="desplegable-btn avatar" aria-expanded="false" aria-haspopup="true" aria-controls="menuUsuario" aria-label="Menú de usuario">
+        <span id="avatarIniciales">?</span>
+      </button>
+      <div class="desplegable-menu derecha" id="menuUsuario">
+        <div class="menu-usuario">
+          <div><b id="menuNombre"></b><small id="menuRol"></small></div>
+          <a class="menu-detalle" href="cuenta.html" aria-label="Ver detalles de cuenta" data-tip="Ver detalles de cuenta">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </a>
+        </div>
+        <button type="button" class="item item-salir" onclick="cerrarSesion()">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenedor">
+
+    <section class="hero">
+      <svg class="hero-diente" viewBox="0 0 240 310" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hdBase" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#e9f2fc"/><stop offset=".4" stop-color="#8db6e6"/><stop offset="1" stop-color="#2b5f9c"/>
+          </linearGradient>
+          <filter id="hdDif"><feGaussianBlur stdDeviation="5"/></filter>
+        </defs>
+        <path fill="url(#hdBase)" d="M120 42C92 20 42 28 30 80c-9 40 15 70 22 120 6 45 18 90 38 90 18 0 18-50 30-65 12 15 12 65 30 65 20 0 32-45 38-90 7-50 31-80 22-120C198 28 148 20 120 42Z"/>
+        <ellipse cx="66" cy="92" rx="14" ry="38" fill="#fff" fill-opacity=".55" filter="url(#hdDif)" transform="rotate(14 66 92)"/>
+      </svg>
+
+      <div class="hero-texto">
+        <h1 id="saludo" class="saludo"></h1>
+        <p class="hero-sub" id="fechaHoy"></p>
+        <div class="hero-acciones">
+          <a class="btn btn-claro" href="citas.html">Ver agenda</a>
+          <a class="btn btn-borde" href="pacientes.html">Pacientes</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <a class="tarjeta-panel stat" href="citas.html" id="statCitas"><small>Citas de hoy</small><strong>—</strong><span>en la agenda</span></a>
+      <a class="tarjeta-panel stat" href="pacientes.html" id="statPacientes"><small>Pacientes activos</small><strong>—</strong><span>registrados</span></a>
+      <a class="tarjeta-panel stat" href="saldos.html" id="statSaldos"><small>Saldos pendientes</small><strong>—</strong><span>por cobrar</span></a>
+      <a class="tarjeta-panel stat" href="inventario.html" id="statStock"><small>Stock bajo</small><strong>—</strong><span>productos por reponer</span></a>
+    </section>
+
+    <div class="paneles">
+      <section class="tarjeta-panel">
+        <div class="panel-cab"><h2>Próximas citas</h2><a href="citas.html">Ver todas</a></div>
+        <ul class="lista" id="listaCitas"><li class="vacio">Cargando…</li></ul>
+      </section>
+
+      <div class="columna">
+        <section class="tarjeta-panel">
+          <div class="panel-cab"><h2>Saldos pendientes</h2><a href="saldos.html">Ver todos</a></div>
+          <ul class="lista" id="listaSaldos"><li class="vacio">Cargando…</li></ul>
+        </section>
+        <section class="tarjeta-panel">
+          <div class="panel-cab"><h2>Inventario bajo</h2><a href="inventario.html">Ver inventario</a></div>
+          <ul class="lista" id="listaStock"><li class="vacio">Cargando…</li></ul>
+        </section>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="app-pie">
+    <div class="pie-marca">
+      <b>OralDesk</b>
+      <p>Gestor de Agenda para consultorios dentales</p>
+      <small>© 2026 OralDesk. Todos los derechos reservados.</small>
+    </div>
+    <div class="pie-equipo">
+      <h2>Desarrollado por</h2>
+      <ul>
+        <li><b>Luis Landeros</b><a href="https://mail.google.com/mail/?view=cm&fs=1&to=luanlanderosvi@ittepic.edu.mx">luanlanderosvi@ittepic.edu.mx</a></li>
+        <li><b>Jeanely Ibarra</b><a href="https://mail.google.com/mail/?view=cm&fs=1&to=jefeibarrahe@ittepic.edu.mx">jefeibarrahe@ittepic.edu.mx</a></li>
+        <li><b>Edwar Ibarra</b><a href="https://mail.google.com/mail/?view=cm&fs=1&to=edroibarrala@ittepic.edu.mx">edroibarrala@ittepic.edu.mx</a></li>
+      </ul>
+    </div>
+  </footer>
 
   <script src="js/auth.js"></script>
-  <script>
-    const sesion = validarAcceso();
-    if (sesion) {
-      document.getElementById('saludo').textContent = 'Hola, ' + sesion.usuario.nombre;
-      document.getElementById('enlaceUsuarios').hidden = sesion.usuario.rol !== 'propietario';
-      document.getElementById('enlaceReportes').hidden = sesion.usuario.rol !== 'propietario';
-    }
-  </script>
+  <script src="js/ui.js"></script>
+  <script src="js/principal.js"></script>
 </body>
 </html>
