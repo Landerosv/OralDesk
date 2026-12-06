@@ -1,27 +1,43 @@
 const form = document.getElementById('formRegistro');
-const mensaje = document.getElementById('mensaje');
+form.noValidate = true;
 const boton = document.getElementById('btnRegistrar');
+const c = form.elements;
+
+const correoValido = (campo) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(campo.value.trim());
+const noVacio = (campo) => campo.value.trim().length > 0;
+const passwordLargo = (campo) => campo.value.length >= 8;
+const passwordsIguales = () => c.password.value === c.password2.value;
+
+const reglas = [
+  { campo: c.organizacion, valido: noVacio,          texto: 'Escribe el nombre de tu clínica' },
+  { campo: c.nombre,       valido: noVacio,          texto: 'Escribe tu nombre' },
+  { campo: c.correo,       valido: correoValido,     texto: 'Escribe tu correo correctamente' },
+  { campo: c.password,     valido: passwordLargo,    texto: 'La contraseña debe tener al menos 8 caracteres' },
+  { campo: c.password2,    valido: passwordsIguales, texto: 'Las contraseñas no coinciden' }
+];
+
+reglas.forEach((r) => Globos.vincular(r.campo, { valido: r.valido, texto: r.texto }));
+
+c.password.addEventListener('input', () => {
+  if (c.password2.value) Globos.ocultar(c.password2);
+});
 
 form.addEventListener('submit', async (evento) => {
   evento.preventDefault();
-  mensaje.textContent = '';
-  const c = form.elements;
+  Aviso.ocultar();
 
-  if (c.password.value !== c.password2.value) {
-    mensaje.textContent = 'Las contraseñas no coinciden.';
-    c.password2.focus();
-    return;
-  }
+  if (!Globos.validar(reglas)) return;
 
   boton.disabled = true;
+  Aviso.cargando('Creando tu clínica...');
   try {
     const respuesta = await fetch('/api/auth/registro', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        organizacion: c.organizacion.value,
-        nombre: c.nombre.value,
-        correo: c.correo.value,
+        organizacion: c.organizacion.value.trim(),
+        nombre: c.nombre.value.trim(),
+        correo: c.correo.value.trim(),
         password: c.password.value,
         esDentista: c.esDentista.checked,
         zonaHoraria: c.zonaHoraria.value
@@ -30,15 +46,15 @@ form.addEventListener('submit', async (evento) => {
     const datos = await respuesta.json().catch(() => ({}));
 
     if (!respuesta.ok) {
-      mensaje.textContent = datos.msg || 'No se pudo registrar.';
+      Aviso.mostrar(datos.msg || 'No se pudo registrar.');
       return; // el formulario conserva lo escrito para que corrija
     }
 
     form.reset();
-    mensaje.textContent = datos.msg + ' Redirigiendo al inicio de sesión...';
+    Aviso.mostrar((datos.msg || 'Clínica registrada.') + ' Redirigiendo al inicio de sesión...');
     setTimeout(() => { window.location.href = 'index.html'; }, 2000);
   } catch (error) {
-    mensaje.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    Aviso.mostrar('No se pudo conectar con el servidor. Intenta de nuevo.');
   } finally {
     boton.disabled = false;
   }

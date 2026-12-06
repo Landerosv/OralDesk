@@ -286,29 +286,43 @@ form button[type="submit"]:disabled {
     margin: 1.4rem 0 0; text-align: center; color: var(--gris-600);
 }
 
-/* Mensajes (#mensaje). Se oculta mientras esté vacío. */
-#mensaje {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    margin: 2rem 0 0;
-    padding: .8rem 1rem;
-    border-radius: var(--radio);
+/* Aviso flotante (mensajes generales) */
+.aviso {
+    position: fixed;
+    left: 50%;
+    bottom: max(1.5rem, env(safe-area-inset-bottom));
+    z-index: 1000;
+    width: max-content;
+    max-width: min(90vw, 420px);
+    padding: .85rem 1.3rem;
     font-size: .92rem;
     line-height: 1.45;
-    text-align: left;
-    color: var(--error-texto);
-    background: var(--error-fondo);
+    text-align: center;
+    color: var(--azul-900);
+    background: var(--blanco);
+    border: 1px solid rgba(22, 49, 79, .08);
+    border-radius: var(--radio);
+    box-shadow: 0 12px 32px rgba(22, 49, 79, .22);
+
+    /* estado oculto: abajo y transparente */
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 24px);
+    pointer-events: none;
+    transition:
+        opacity .25s ease,
+        transform .3s cubic-bezier(.23, 1, .32, 1),
+        visibility 0s linear .3s;   /* se oculta del todo al terminar la salida */
 }
 
-#mensaje:empty { 
-    display: none; 
-}
-
-#mensaje.ok, #mensaje.exito, #mensaje.success {
-    color: var(--ok-texto);
-    background: var(--ok-fondo);
+.aviso.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+    transition:
+        opacity .25s ease,
+        transform .35s cubic-bezier(.23, 1, .32, 1),
+        visibility 0s;
 }
 
 /* Globos de validación flotantes */
@@ -365,4 +379,10 @@ form button[type="submit"]:disabled {
 @media (prefers-reduced-motion: reduce) {
     .diente { animation: none; }
     * { transition: none !important; }
+}
+
+/* Si la persona pidió menos movimiento: solo se desvanece, sin subir */
+@media (prefers-reduced-motion: reduce) {
+    .aviso,
+    .aviso.visible { transform: translate(-50%, 0); }
 }
