@@ -14,10 +14,12 @@
   <p><a href="citas.html">Citas</a></p>
   <p><a href="saldos.html">Saldos pendientes</a></p>
   <p><a href="corte.html">Corte de caja</a></p>
+  <p id="enlaceReportes" hidden><a href="reportes.html">Reportes</a></p>
   <p><a href="inventario.html">Inventario</a></p>
   <p><a href="productos.html">Catálogo de productos</a></p>
   <p id="enlaceUsuarios" hidden><a href="usuarios.html">Usuarios</a></p>
   <p><a href="sucursales.html">Sucursales</a></p>
+  <p><a href="horarios.html">Horarios de dentistas</a></p>
   <p><a href="cuenta.html">Mi cuenta</a></p>
 
   <script src="js/auth.js"></script>
@@ -26,6 +28,7 @@
     if (sesion) {
       document.getElementById('saludo').textContent = 'Hola, ' + sesion.usuario.nombre;
       document.getElementById('enlaceUsuarios').hidden = sesion.usuario.rol !== 'propietario';
+      document.getElementById('enlaceReportes').hidden = sesion.usuario.rol !== 'propietario';
     }
   </script>
 </body>

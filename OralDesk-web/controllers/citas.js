@@ -3,6 +3,8 @@ const Cita = require('../models/cita');
 const Paciente = require('../models/paciente');
 const Sucursal = require('../models/sucursal');
 const Usuario = require('../models/usuario');
+const Horario = require('../models/horario');
+const { cabeEnFranjas, aMinutos, resumen: resumenFranjas } = require('../utils/horarios');
 const { HttpError } = require('../middlewares/errorHandler');
 const { deMiOrganizacion } = require('../utils/organizacion');
 const mongoose = require('mongoose');
@@ -154,6 +156,25 @@ function calcularHorario(sucursal, fecha, hora, duracionMin, { permitirPasado = 
   return { inicio, fin };
 }
 
+// Horario de atención del dentista en esa sucursal (RF004). Si no tiene ninguno asignado, se usa el de la sucursal.
+async function franjasDelDentista(req, dentistaId, sucursalId) {
+  const h = await Horario.findOne(deMiOrganizacion(req, { dentistaId, sucursalId })).select('franjas').lean();
+  return h && h.franjas && h.franjas.length ? h.franjas : null;
+}
+
+// Comprueba que la cita (fecha y hora locales de la sucursal) caiga dentro de una franja del dentista
+async function exigirHorarioDentista(req, dentista, sucursal, fecha, hora, duracionMin) {
+  const franjas = await franjasDelDentista(req, dentista._id, sucursal._id);
+  if (!franjas) return;
+  const dia = DateTime.fromISO(fecha, { zone: sucursal.zonaHoraria || ZONA_POR_DEFECTO }).weekday;
+  const ini = aMinutos(hora);
+  if (!cabeEnFranjas(franjas, dia, ini, ini + duracionMin)) {
+    const delDia = franjas.filter((f) => f.dia === dia);
+    const donde = delDia.length ? `ese día atiende ${resumenFranjas(delDia)}` : 'ese día no atiende';
+    throw new HttpError(409, `El dentista no atiende en ese horario en esta sucursal (${donde})`);
+  }
+}
+
 // Si no se indica sucursal, el rango de fechas se interpreta en la zona de la clínica
 async function zonaDeLaClinica(req) {
   const zonas = await Sucursal.distinct('zonaHoraria', deMiOrganizacion(req, { activo: true }));
@@ -229,6 +250,7 @@ async function crear(req, res, next) {
     exigirActivos({ sucursal, paciente, dentista });
 
     const { inicio, fin } = calcularHorario(sucursal, fecha, hora, duracionMin);
+    await exigirHorarioDentista(req, dentista, sucursal, fecha, hora, duracionMin);
 
     const cita = new Cita({
       organizacionId: req.usuario.organizacionId,
@@ -328,11 +350,16 @@ async function disponibilidad(req, res, next) {
       }
     }
 
+    const franjas = await franjasDelDentista(req, dentistaId, sucursalId);
     const horarios = [];
     const ahora = Date.now();
     for (let t = apertura; t.plus({ minutes: duracionMin }) <= cierre; t = t.plus({ minutes: 15 })) {
       const ini = t.toMillis();
       if (ini < ahora) continue; // no se ofrecen horarios que ya pasaron
+      if (franjas) { // con horario asignado, solo se ofrece lo que cabe dentro de una franja del dentista
+        const m = t.hour * 60 + t.minute;
+        if (!cabeEnFranjas(franjas, dia.weekday, m, m + duracionMin)) continue;
+      }
       let libre = true;
       for (let b = ini / BLOQUE_MS; b < (ini + duracionMin * 60000) / BLOQUE_MS; b++) {
         if (ocupados.has(b) || (enSucursal.get(b) || 0) >= sucursal.consultorios) { libre = false; break; }
@@ -394,6 +421,7 @@ async function actualizar(req, res, next) {
       const cambiaInicio = b.fecha !== undefined || b.hora !== undefined || cambiaSucursal;
 
       const { inicio, fin } = calcularHorario(sucursal, fecha, hora, duracionMin, { permitirPasado: !cambiaInicio });
+      await exigirHorarioDentista(req, dentista, sucursal, fecha, hora, duracionMin);
       sucursalDestino = sucursal;
       Object.assign(cambios, { inicio, fin, dentistaId, sucursalId });
     }
