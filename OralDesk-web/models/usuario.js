@@ -31,6 +31,8 @@ const usuarioSchema = new mongoose.Schema({
   },
   passwordCambiadoEn: { type: Date },
   activo: { type: Boolean, default: true },
+  // Contador interno: se incrementa al guardar horarios para que dos cambios simultáneos del mismo dentista se atiendan uno por uno
+  horariosVersion: { type: Number, default: 0, select: false },
   intentosFallidos: { type: Number, default: 0 },
   bloqueadoHasta: { type: Date },
   // Recuperación de contraseña: solo se guarda el hash del enlace, nunca el enlace mismo
@@ -43,6 +45,7 @@ const usuarioSchema = new mongoose.Schema({
 usuarioSchema.set('toJSON', {
   transform: (doc, ret) => {
     delete ret.password;
+    delete ret.horariosVersion;
     delete ret.intentosFallidos;
     delete ret.bloqueadoHasta;
     delete ret.restablecerHash;

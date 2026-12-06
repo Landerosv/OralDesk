@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OralDesk - Horarios de dentistas</title>
+  <style>
+    .aviso { color: #a00; }
+    .ok { color: #070; }
+    table { border-collapse: collapse; margin-top: 8px; }
+    th, td { border: 1px solid #999; padding: 4px 8px; text-align: left; vertical-align: top; }
+    .franja { margin: 2px 0; }
+  </style>
+</head>
+<body>
+  <p><a href="principal.html">← Volver al panel</a></p>
+  <h1>Horarios de dentistas</h1>
+  <p id="mensaje" class="aviso" role="alert"></p>
+  <p id="exito" class="ok" role="status"></p>
+
+  <section id="editor">
+    <h2>Asignar horario</h2>
+    <p>
+      <label>Dentista: <select id="selDentista"></select></label>
+      <label>Sucursal: <select id="selSucursal"></select></label>
+    </p>
+    <p id="ayuda"><small></small></p>
+    <table id="semana">
+      <thead><tr><th>Día</th><th>Horas de atención</th></tr></thead>
+      <tbody id="dias"></tbody>
+    </table>
+    <p><button type="button" id="btnGuardar">Guardar horario</button></p>
+  </section>
+
+  <h2>Horarios asignados</h2>
+  <p><small>Un dentista sin horario asignado en una sucursal se agenda con el horario de esa sucursal.</small></p>
+  <table>
+    <thead><tr><th>Dentista</th><th>Sucursal</th><th>Atiende</th><th></th></tr></thead>
+    <tbody id="lista"></tbody>
+  </table>
+
+  <script src="js/auth.js"></script>
+  <script src="js/horarios.js"></script>
+</body>
+</html>
