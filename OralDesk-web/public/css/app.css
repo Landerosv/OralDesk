@@ -1,0 +1,1017 @@
+/* =========================================================
+   OralDesk - app.css
+   Lo que comparten TODAS las pantallas internas
+   Orden de carga: estilos.css → app.css → <pantalla>.css
+   Si algo lo usa solo una pantalla, va en el css de esa pantalla.
+   ========================================================= */
+
+:root {
+    /* Insignias de tono "alerta" (amarillo) */
+    --alerta-fondo: #fdf3dc;
+    --alerta-texto: #7a5200;
+    /* Rellenos, líneas y sombras suaves */
+    --relleno-suave: rgba(22, 49, 79, .06);
+    --relleno-presionado: rgba(22, 49, 79, .12);
+    --linea: rgba(22, 49, 79, .08);
+    --sombra-dialogo: 0 2px 8px rgba(22, 49, 79, .08), 0 24px 64px rgba(22, 49, 79, .24);
+    --ease-out: cubic-bezier(.23, 1, .32, 1);
+}
+
+/* El encabezado fijo no tapa lo que se desplaza a la vista */
+html {
+    scroll-padding-top: 5rem;
+}
+
+/* ---------- Página ---------- */
+body.app {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #e9f0f9 0%, #f5f7fb 60%) fixed no-repeat, #f5f7fb;
+}
+
+.contenedor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr); 
+    gap: 1.25rem;
+    align-content: start;
+    flex: 1;
+    width: 100%;
+    max-width: 1240px;
+    margin: 1.25rem auto 2.5rem;
+    padding: 0 1rem;
+}
+
+.titulo-pagina {
+    padding: .25rem 0;
+}
+
+.titulo-pagina h1 {
+    margin: 0;
+    font-size: clamp(1.7rem, 1.2rem + 1.4vw, 2.2rem);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -.01em;
+    color: var(--azul-900);
+}
+
+.titulo-pagina p {
+    margin: .5rem 0 0;
+    color: var(--gris-600);
+}
+
+/* Texto solo para lectores de pantalla */
+.solo-lectores {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---------- Encabezado ---------- */
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    width: 100%;
+    padding: .7rem max(1rem, calc((100% - 1240px) / 2));
+    background: rgba(255, 255, 255, .92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--gris-300);
+    box-shadow: 0 4px 16px rgba(22, 49, 79, .06);
+}
+
+.app-marca {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--azul-900);
+    text-decoration: none;
+}
+
+.app-marca i {
+    display: grid;
+    place-items: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    border-radius: 50%;
+    background: linear-gradient(160deg, var(--azul-600), var(--azul-900));
+}
+
+.app-marca svg {
+    width: 1.2rem;
+    height: 1.3rem;
+}
+
+.app-nav {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    gap: .15rem;
+}
+
+.app-nav p,
+.desplegable {
+    margin: 0;
+    flex: 0 0 auto;
+    position: relative;
+}
+
+.app-nav a {
+    display: block;
+    padding: .5rem .8rem;
+    font-size: .93rem;
+    color: var(--gris-600);
+    text-decoration: none;
+    border-radius: 999px;
+    transition: background-color .15s, color .15s;
+}
+
+.app-nav a:hover {
+    background: var(--azul-100);
+    color: var(--azul-900);
+}
+
+@media (max-width: 1100px) {
+    .app-header {
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .app-nav {
+        order: 3;
+        flex-basis: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+    .app-marca {
+        flex: 1;
+    }
+}
+
+/* ---------- Menús desplegables y usuario ---------- */
+.desplegable-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .5rem .8rem;
+    font: inherit;
+    font-size: .93rem;
+    color: var(--gris-600);
+    background: none;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+}
+
+.desplegable-btn:hover,
+.desplegable-btn[aria-expanded="true"] {
+    background: var(--azul-100);
+    color: var(--azul-900);
+}
+
+/* Sección actual del menú */
+.desplegable-btn.activo {
+    background: var(--azul-100);
+    color: var(--azul-900);
+}
+
+.app-nav .desplegable-menu a[aria-current="page"] {
+    background: var(--azul-100);
+    color: var(--azul-900);
+    font-weight: 500;
+}
+
+.desplegable-btn:not(.avatar)::after {
+    content: "";
+    width: .4rem;
+    height: .4rem;
+    margin-top: -.15rem;
+    border-right: 1.6px solid currentColor;
+    border-bottom: 1.6px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform .15s;
+}
+
+.desplegable-btn[aria-expanded="true"]:not(.avatar)::after {
+    transform: rotate(-135deg);
+    margin-top: .15rem;
+}
+
+.desplegable-menu {
+    position: absolute;
+    top: calc(100% + .5rem);
+    left: 0;
+    z-index: 30;
+    min-width: 210px;
+    padding: .4rem;
+    background: var(--blanco);
+    border: 1px solid #e3e9f1;
+    border-radius: 14px;
+    box-shadow: 0 14px 32px rgba(22, 49, 79, .16);
+    transform-origin: top left;
+    /* cerrado: invisible y sin recibir clics */
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px) scale(.97);
+    pointer-events: none;
+    transition: opacity .22s ease, transform .26s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .26s;
+}
+
+.desplegable.abierto > .desplegable-menu {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition: opacity .22s ease, transform .26s cubic-bezier(.2, .8, .2, 1), visibility 0s;
+}
+
+.desplegable-menu.derecha {
+    left: auto;
+    right: 0;
+    min-width: 240px;
+    transform-origin: top right;
+}
+
+.app-nav .desplegable-menu a,
+.desplegable-menu a,
+.desplegable-menu .item {
+    display: block;
+    width: 100%;
+    padding: .6rem .8rem;
+    font: inherit;
+    font-size: .93rem;
+    text-align: left;
+    color: var(--gris-900);
+    text-decoration: none;
+    background: none;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.app-nav .desplegable-menu a:hover,
+.desplegable-menu a:hover,
+.desplegable-menu .item:hover {
+    background: var(--azul-100);
+    color: var(--azul-900);
+}
+
+.avatar {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    font-size: .92rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    color: var(--blanco);
+    background: linear-gradient(160deg, var(--azul-600), var(--azul-900));
+    box-shadow: 0 0 0 2px var(--blanco), 0 0 0 3px var(--gris-300);
+    transition: box-shadow .35s ease;
+}
+
+/* El círculo conserva su color; solo se ilumina con el clic */
+.desplegable-btn.avatar:hover {
+    background: linear-gradient(160deg, var(--azul-600), var(--azul-900));
+    color: var(--blanco);
+}
+
+.desplegable-btn.avatar:active,
+.desplegable-btn.avatar[aria-expanded="true"] {
+    background: linear-gradient(160deg, var(--azul-600), var(--azul-900));
+    color: var(--blanco);
+    box-shadow: 0 0 0 2px var(--blanco), 0 0 0 5px rgba(169, 200, 232, .55), 0 0 18px rgba(74, 128, 184, .4);
+}
+
+/* Nombre, rol y flecha de detalles */
+.menu-usuario {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .8rem;
+    padding: .5rem .4rem .8rem .8rem;
+}
+
+.menu-usuario b {
+    display: block;
+    font-weight: 500;
+    color: var(--azul-900);
+}
+
+.menu-usuario small {
+    color: var(--gris-600);
+    text-transform: capitalize;
+}
+
+.desplegable-menu a.menu-detalle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    color: var(--gris-600);
+    border-radius: 50%;
+    transition: background-color .2s, color .2s, transform .2s;
+}
+
+.desplegable-menu a.menu-detalle:hover,
+.desplegable-menu a.menu-detalle:focus-visible {
+    background: var(--azul-100);
+    color: var(--azul-900);
+    transform: translateX(2px);
+}
+
+.menu-detalle svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* Texto que aparece al pasar el mouse */
+.menu-detalle::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 2;
+    padding: .4rem .7rem;
+    font-size: .8rem;
+    white-space: nowrap;
+    color: var(--azul-900);
+    background: var(--blanco);
+    border: 1px solid #e3e9f1;
+    border-radius: 8px;
+    box-shadow: 0 6px 16px rgba(22, 49, 79, .16);
+    opacity: 0;
+    transform: translateY(-3px);
+    pointer-events: none;
+    transition: opacity .2s ease .12s, transform .2s ease .12s;
+}
+
+.menu-detalle:hover::after,
+.menu-detalle:focus-visible::after {
+    opacity: 1;
+    transform: none;
+}
+
+/* Cerrar sesión: botón azul oscuro con texto centrado */
+.desplegable-menu .item.item-salir {
+    margin-top: .1rem;
+    padding: .75rem 1rem;
+    text-align: center;
+    font-weight: 500;
+    color: var(--blanco);
+    background: var(--azul-900);
+    border-radius: 12px;
+    transition: background-color .2s;
+}
+
+.desplegable-menu .item.item-salir:hover {
+    background: var(--azul-800);
+    color: var(--blanco);
+}
+
+/* ---------- Pie de página ---------- */
+.app-pie {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2rem;
+    align-items: start;
+    padding: 2rem max(1rem, calc((100% - 1240px) / 2));
+    color: var(--azul-100);
+    background: var(--azul-900);
+}
+
+.pie-marca b {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--blanco);
+}
+
+.pie-marca p {
+    margin: .4rem 0 1rem;
+    max-width: 36ch;
+    line-height: 1.5;
+}
+
+.pie-marca small {
+    color: var(--azul-300);
+}
+
+.pie-equipo h2 {
+    margin: 0 0 .9rem;
+    font-size: .82rem;
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--azul-300);
+}
+
+.pie-equipo ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 2.2rem;
+}
+
+.pie-equipo li b {
+    display: block;
+    margin-bottom: .15rem;
+    font-weight: 500;
+    color: var(--blanco);
+}
+
+.pie-equipo a {
+    font-size: .88rem;
+    color: var(--azul-300);
+    text-decoration: none;
+}
+
+.pie-equipo a:hover {
+    color: var(--blanco);
+    text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+    .app-pie {
+        grid-template-columns: 1fr;
+    }
+
+    .pie-equipo ul {
+        flex-direction: column;
+        gap: .9rem;
+    }
+}
+
+/* ---------- Tarjetas ---------- */
+.tarjeta-panel {
+    padding: 1.3rem;
+    background: var(--blanco);
+    border: 1px solid #e3e9f1;
+    border-radius: 20px;
+    box-shadow: 0 4px 16px rgba(22, 49, 79, .05);
+}
+
+.panel-cab {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.panel-cab h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--azul-900);
+}
+
+/* ---------- Tarjetas de cifra grande ----------
+   principal usa .stat · inventario usa .indicador */
+.stat small,
+.indicador small {
+    display: block;
+    font-size: .85rem;
+    color: var(--gris-600);
+}
+
+.stat strong,
+.indicador strong {
+    display: block;
+    margin: .35rem 0 .2rem;
+    font-size: 2.1rem;
+    font-weight: 300;
+    color: var(--azul-900);
+}
+
+a.stat,
+button.indicador {
+    transition: transform .15s, box-shadow .15s;
+}
+
+a.stat:hover,
+button.indicador:not(:disabled):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(22, 49, 79, .1);
+}
+
+/* ---------- Textos de apoyo y estados vacíos ---------- */
+.ayuda {
+    margin: 0;
+    font-size: .8125rem;
+    line-height: 1.4;
+    color: var(--gris-600);
+}
+
+/* Segunda línea bajo un nombre (por ejemplo, el código del producto) */
+.sub {
+    display: block;
+    margin-top: .1rem;
+    font-size: .8125rem;
+    line-height: 1.4;
+    color: var(--gris-600);
+}
+
+.contador {
+    font-size: .8125rem;
+    color: var(--gris-600);
+    font-variant-numeric: tabular-nums;
+}
+
+.contador .skeleton-texto {
+    width: 6em;
+}
+
+.vacio {
+    margin: 0;
+    padding: 1rem;
+    text-align: center;
+    color: var(--gris-400);
+}
+
+/* ---------- Insignias (las crea crearInsignia en ui.js) ---------- */
+:where(.insignia) {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: .35rem;
+    padding: .25rem .65rem;
+    font-size: .78rem;
+    border-radius: 999px;
+    background: var(--azul-100);
+    color: var(--azul-800);
+    white-space: nowrap;
+}
+
+:where(.insignia svg) {
+    width: .9rem;
+    height: .9rem;
+    flex: 0 0 auto;
+}
+
+:where(.insignia.ok) {
+    background: var(--ok-fondo);
+    color: var(--ok-texto);
+}
+
+:where(.insignia.error) {
+    background: var(--error-fondo);
+    color: var(--error-texto);
+}
+
+:where(.insignia.neutra) {
+    background: var(--gris-100);
+    color: var(--gris-600);
+}
+
+.insignia.alerta {
+    background: var(--alerta-fondo);
+    color: var(--alerta-texto);
+}
+
+/* ---------- Formularios ---------- */
+/* Anulan lo que estilos.css pone a "form label" (pensado para el login) */
+.app form label {
+    margin: 0;
+    font-size: .8125rem;
+    font-weight: 500;
+    color: var(--gris-900);
+}
+
+.app .campo {
+    display: grid;
+    align-content: start;
+    gap: .35rem;
+}
+
+.app .entrada {
+    width: 100%;
+    min-height: 2.6rem;
+    padding: .6rem .9rem;
+    font: inherit;
+    font-size: .93rem;
+    color: var(--gris-900);
+    background-color: var(--gris-100);
+    border: 1.5px solid var(--gris-300);
+    border-radius: var(--radio);
+    transition: border-color .15s, background-color .15s, box-shadow .15s;
+}
+
+.app .entrada:hover:not(:focus) {
+    border-color: var(--gris-400);
+}
+
+.app .entrada:focus {
+    outline: none;
+    background-color: var(--blanco);
+    border-color: var(--azul-600);
+    box-shadow: 0 0 0 4px var(--azul-100);
+}
+
+.app input[type="search"].entrada {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.app textarea.entrada {
+    min-height: 4.5rem;
+    resize: vertical;
+}
+
+.app select.entrada {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%235a6676' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right .85rem center;
+    background-size: 11px;
+    cursor: pointer;
+}
+
+/* ---------- Barra de filtros sobre las tablas ---------- */
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .5rem;
+    margin-bottom: .75rem;
+}
+
+.app .filtros .buscar {
+    flex: 1 1 12rem;
+    width: auto;
+    min-width: 10rem;
+}
+
+.app .filtros select.entrada {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 8rem;
+    max-width: 100%;
+}
+
+/* ---------- Botones ---------- */
+.app .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    width: auto;
+    min-height: 2.5rem;
+    padding: .5rem 1.2rem;
+    font: inherit;
+    font-size: .93rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color .15s, color .15s, transform .1s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.app .boton:not(:disabled):active {
+    transform: scale(.97);
+}
+
+.app .boton.primario {
+    min-width: 8rem;
+    color: var(--blanco);
+    background: var(--azul-900);
+}
+
+.app .boton.primario:not(:disabled):active {
+    background: var(--azul-800);
+}
+
+.app .boton.secundario {
+    color: var(--azul-900);
+    background: var(--relleno-suave);
+}
+
+.app .boton.secundario:not(:disabled):active {
+    background: var(--relleno-presionado);
+}
+
+/* Acciones dentro de las tablas: texto azul, sin peso hasta que se usan */
+.app .boton.discreto {
+    min-height: 2rem;
+    padding: .3rem .6rem;
+    font-size: .8125rem;
+    color: var(--azul-700);
+    background: transparent;
+}
+
+.app .boton.discreto:not(:disabled):active {
+    background: var(--azul-100);
+}
+
+.app .boton.mini {
+    min-height: 1.75rem;
+    padding: .15rem .5rem;
+}
+
+/* Botón dentro de una línea de texto (por ejemplo, "GUA-M · Historial") */
+.app .boton.enlace {
+    min-height: 0;
+    margin: -.15rem 0;
+    padding: .1rem .3rem;
+    font-size: inherit;
+    vertical-align: baseline;
+}
+
+.app .boton:disabled {
+    color: var(--gris-600);
+    background: var(--gris-300);
+    cursor: not-allowed;
+}
+
+.app .boton.discreto:disabled {
+    color: var(--gris-400);
+    background: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .app .boton.primario:not(:disabled):hover {
+        background: var(--azul-800);
+    }
+
+    .app .boton.secundario:not(:disabled):hover {
+        background: rgba(22, 49, 79, .1);
+    }
+
+    .app .boton.discreto:not(:disabled):hover {
+        background: var(--azul-100);
+    }
+}
+
+/* ---------- Tablas ---------- */
+/* La tabla llega al borde de la tarjeta para desplazarse; el texto queda alineado */
+.tabla-scroll {
+    position: relative;
+    overflow-x: auto;
+    margin: 0 -1.3rem;
+    padding: 0 .8rem;
+}
+
+.tabla-scroll table {
+    width: 100%;
+    min-width: 46rem;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: .875rem;
+    line-height: 1.35;
+}
+
+.tabla-scroll th {
+    padding: .55rem .75rem;
+    font-size: .75rem;
+    font-weight: 500;
+    letter-spacing: .02em;
+    text-align: left;
+    white-space: nowrap;
+    color: var(--gris-600);
+    border-bottom: 1px solid var(--gris-300);
+}
+
+.tabla-scroll td {
+    padding: .65rem .75rem;
+    vertical-align: middle;
+    overflow-wrap: anywhere; 
+    border-bottom: 1px solid var(--linea);
+}
+
+.tabla-scroll th:first-child,
+.tabla-scroll td:first-child {
+    padding-left: .5rem;
+}
+
+.tabla-scroll th:last-child,
+.tabla-scroll td:last-child {
+    padding-right: .5rem;
+}
+
+.tabla-scroll tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.tabla-scroll th.num,
+.tabla-scroll td.num {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.tabla-scroll td.sin-corte {
+    white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .tabla-scroll tbody tr:hover td {
+        background: rgba(230, 239, 249, .5);
+    }
+
+    .tabla-scroll tbody tr:hover td:first-child {
+        border-radius: 8px 0 0 8px;
+    }
+
+    .tabla-scroll tbody tr:hover td:last-child {
+        border-radius: 0 8px 8px 0;
+    }
+}
+
+/* Acciones al final de cada fila */
+.acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .1rem .15rem;
+}
+
+/* ---------- Paginación ---------- */
+.paginacion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-top: 1rem;
+    font-size: .8125rem;
+    color: var(--gris-600);
+}
+
+.app .paginacion .boton {
+    min-height: 2.25rem;
+    padding: .35rem .9rem;
+    font-size: .875rem;
+}
+
+/* ---------- Diálogos ---------- */
+dialog.dialogo {
+    width: min(26rem, calc(100vw - 2rem));
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    color: inherit;
+    background: var(--blanco);
+    box-shadow: var(--sombra-dialogo);
+    opacity: 0;
+    transform: scale(.96);
+    transition:
+        opacity 150ms var(--ease-out),
+        transform 150ms var(--ease-out),
+        overlay 150ms allow-discrete,
+        display 150ms allow-discrete;
+}
+
+dialog.dialogo[open] {
+    opacity: 1;
+    transform: none;
+    transition-duration: 200ms;
+}
+
+@starting-style {
+    dialog.dialogo[open] {
+        opacity: 0;
+        transform: scale(.96);
+    }
+}
+
+dialog.dialogo::backdrop {
+    background: rgba(22, 49, 79, 0);
+    transition:
+        background-color 200ms var(--ease-out),
+        overlay 200ms allow-discrete,
+        display 200ms allow-discrete;
+}
+
+dialog.dialogo[open]::backdrop {
+    background: rgba(22, 49, 79, .35);
+}
+
+@starting-style {
+    dialog.dialogo[open]::backdrop {
+        background: rgba(22, 49, 79, 0);
+    }
+}
+
+.dialogo-contenido {
+    padding: 1.5rem;
+}
+
+.dialogo h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--azul-900);
+}
+
+.dialogo-contenido > .ayuda {
+    margin: .3rem 0 1.25rem;
+}
+
+.dialogo .campo {
+    margin-bottom: 1rem;
+}
+
+.acciones-dialogo {
+    display: flex;
+    justify-content: flex-end;
+    gap: .5rem;
+    margin-top: .5rem;
+}
+
+/* ---------- Esqueletos de carga (los crea Esqueleto en ui.js) ---------- */
+.skeleton {
+    background: linear-gradient(90deg, #e4e9f0 25%, #f1f4f8 50%, #e4e9f0 75%);
+    background-size: 200% 100%;
+    border-radius: 6px;
+    animation: skeleton-brillo 1.4s linear infinite;
+}
+
+@keyframes skeleton-brillo {
+    from { background-position: 200% 0; }
+    to   { background-position: -200% 0; }
+}
+
+/* Barra de texto */
+.skeleton-barra {
+    display: block;
+    height: .9rem;
+    max-width: 100%;
+}
+
+.skeleton-barra + .skeleton-barra {
+    margin-top: .4rem;
+}
+
+.skeleton-pastilla {
+    border-radius: 999px;
+}
+
+/* Dentro de un texto (una cifra): se adapta al tamaño de letra */
+.skeleton-texto {
+    display: inline-block;
+    width: 2.2em;
+    height: .8em;
+    vertical-align: middle;
+}
+
+/* Botones de ícono */
+.skeleton-redondo {
+    display: block;
+    flex: 0 0 auto;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+}
+
+.esqueleto-circulos {
+    display: flex;
+    justify-content: flex-end;
+    gap: .35rem;
+}
+
+/* Filas fantasma de una tabla */
+.esqueleto-fila {
+    pointer-events: none;
+}
+
+.esqueleto-fila td {
+    height: 3.75rem;   /* parecido a una fila real, para que no salte al cargar */
+}
+
+.tabla-scroll td.num .skeleton-barra {
+    margin-left: auto;
+}
+
+/* ---------- Movimiento reducido ----------
+   Las transiciones ya se apagan en estilos.css; aquí solo se quita el "encogerse" al presionar */
+@media (prefers-reduced-motion: reduce) {
+    .app .boton:not(:disabled):active {
+        transform: none;
+    }
+
+    .skeleton {
+        animation: none;
+    }
+}

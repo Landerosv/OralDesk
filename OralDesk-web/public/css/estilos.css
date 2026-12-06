@@ -36,6 +36,11 @@
     box-sizing: border-box;
 }
 
+/* Un elemento con el atributo hidden nunca se muestra, aunque su clase le ponga display */
+[hidden] {
+    display: none !important;
+}
+
 html, body { 
     height: 100%; 
 }
@@ -289,8 +294,9 @@ form button[type="submit"]:disabled {
 /* Aviso flotante (mensajes generales) */
 .aviso {
     position: fixed;
-    left: 50%;
-    bottom: max(1.5rem, env(safe-area-inset-bottom));
+    inset: auto auto max(1.5rem, env(safe-area-inset-bottom, 0px)) 50%;
+    margin: 0;
+    overflow: visible;
     z-index: 1000;
     width: max-content;
     max-width: min(90vw, 420px);

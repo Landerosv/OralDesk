@@ -4,17 +4,63 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OralDesk - Recuperar contraseña</title>
-  <style>.aviso { color: #a00; } .ok { color: #070; }</style>
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/registro.css">
 </head>
-<body>
-  <p><a href="index.html">← Volver al inicio de sesión</a></p>
-  <h1>Recuperar contraseña</h1>
-  <p>Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva.</p>
-  <form id="formOlvide" novalidate>
-    <p><label>Correo: <input name="correo" type="email" maxlength="254" autocomplete="username" required autofocus></label></p>
-    <p><button type="submit" id="btnEnviar">Enviar enlace</button></p>
-    <p id="mensaje" role="alert"></p>
-  </form>
+<body class="registro una-pantalla">
+  <div class="registro-pantalla">
+
+    <header class="registro-cab">
+      <a class="registro-marca" href="index.html">
+        <i><svg viewBox="3.2 2.47 16 17" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5.2c-1.4-1.2-4.6-1.5-5.6 1.4-.8 2.3.6 3.6.9 5.4.3 2 .6 5.6 1.9 5.6 1.1 0 1-2.4 1.4-3.2.3-.6.9-.6 1.2 0 .4.8.3 3.2 1.4 3.2 1.3 0 1.6-3.6 1.9-5.6.3-1.8 1.7-3.1.9-5.4-1-2.9-4.2-2.6-6-1.4Z" fill="#fff"/></svg></i>
+        OralDesk
+      </a>
+      <p><a class="btn-volver" href="index.html">← Volver al inicio de sesión</a></p>
+    </header>
+
+    <main class="registro-main">
+
+      <section class="registro-intro">
+        <h1>Recupera tu acceso</h1>
+        <p class="intro-sub">No pasa nada, le pasa a todos. Te enviamos un enlace para que crees una contraseña nueva en un minuto.</p>
+        <ol class="pasos">
+          <li>Escribe el correo de tu cuenta</li>
+          <li>Abre el enlace que te enviamos</li>
+          <li>Crea tu contraseña nueva</li>
+        </ol>
+      </section>
+
+      <section class="registro-tarjeta">
+
+        <form id="formOlvide" class="registro-form" novalidate>
+          <h2 class="grupo">Recuperar contraseña</h2>
+
+          <label class="campo-reg">
+            <span>Correo electrónico</span>
+            <input name="correo" type="email" maxlength="254" autocomplete="username" autofocus>
+            <small>El mismo con el que registraste tu clínica</small>
+          </label>
+
+          <button type="submit" id="btnEnviar">Enviar enlace</button>
+        </form>
+
+        <!-- Se muestra al enviar el correo -->
+        <div class="confirmacion" id="confirmacion" hidden>
+          <span class="sobre" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 8 8 5.5L20 8"/></svg>
+          </span>
+          <h2 tabindex="-1">Revisa tu correo</h2>
+          <p>Si <strong id="correoEnviado"></strong> está registrado, te enviamos un enlace para crear una contraseña nueva. Si no llega en unos minutos, revisa la carpeta de spam.</p>
+          <a class="btn-azul" href="index.html">Volver al inicio de sesión</a>
+          <button type="button" class="enlace-btn" id="btnOtro">Usar otro correo</button>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <script src="js/ui.js"></script>
   <script src="js/olvide.js"></script>
 </body>
 </html>

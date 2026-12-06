@@ -1,0 +1,300 @@
+/* =========================================================
+   OralDesk - principal.css  (solo principal.html)
+   Orden de carga: estilos.css → app.css → principal.css
+   ========================================================= */
+
+/* ---------- Portada (hero) ---------- */
+.hero {
+    position: relative;
+    overflow: hidden;
+    min-height: 270px;
+    display: flex;
+    align-items: flex-end;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    color: var(--blanco);
+    border-radius: 28px;
+    background:
+        radial-gradient(ellipse 50% 70% at 78% 55%, rgba(169, 200, 232, .35), transparent 70%),
+        linear-gradient(160deg, var(--azul-700) 0%, var(--azul-800) 100%);
+}
+
+.hero::before {
+    content: "ORALDESK";
+    position: absolute;
+    top: -8%;
+    right: -2%;
+    font-size: clamp(6rem, 17vw, 15rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -.02em;
+    color: rgba(255, 255, 255, .08);
+    pointer-events: none;
+}
+
+.hero-texto {
+    position: relative;
+    z-index: 2;
+}
+
+.saludo {
+    margin: 0;
+    font-size: clamp(2rem, 4.6vw, 3.4rem);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -.01em;
+}
+
+.hero-sub {
+    white-space: pre-line;
+    margin: .8rem 0 1.5rem;
+    max-width: 40ch;
+    line-height: 1.5;
+    color: var(--azul-100);
+}
+
+.hero-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .7rem;
+}
+
+.hero-diente {
+    position: absolute;
+    z-index: 1;
+    right: 9%;
+    top: 50%;
+    width: clamp(110px, 12vw, 170px);
+    transform: translateY(-50%);
+    filter: drop-shadow(0 22px 22px rgba(10, 30, 60, .35));
+}
+
+/* Botones en forma de enlace del hero */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    padding: .75rem 1.3rem;
+    font-size: .95rem;
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: 999px;
+    transition: background-color .15s;
+}
+
+.btn-claro {
+    background: var(--blanco);
+    color: var(--azul-900);
+}
+
+.btn-claro:hover {
+    background: var(--azul-100);
+    color: var(--azul-900);
+}
+
+.btn-borde {
+    color: var(--blanco);
+    border: 1.5px solid rgba(255, 255, 255, .55);
+}
+
+.btn-borde:hover {
+    background: rgba(255, 255, 255, .14);
+    color: var(--blanco);
+}
+
+/* ---------- Tarjetas de cifras ---------- */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+a.stat {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.stat > span {
+    font-size: .82rem;
+    color: var(--gris-400);
+}
+
+.stat > span .skeleton-texto {
+    width: 7em;
+}
+
+/* ---------- Paneles de abajo ---------- */
+.paneles {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.columna {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+}
+
+.panel-cab a {
+    font-size: .88rem;
+}
+
+/* ---------- Listas (citas, saldos, stock) ---------- */
+.lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr); 
+    gap: .7rem;
+}
+
+.fila {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    padding: .7rem;
+    background: var(--gris-100);
+    border-radius: 14px;
+}
+
+/* Filas que son enlaces (saldos) */
+a.fila {
+    text-decoration: none;
+    color: inherit;
+    transition: background-color .15s;
+}
+
+a.fila:hover {
+    background: var(--azul-100);
+}
+
+.fila-hora {
+    min-width: 4.2rem;
+    padding: .45rem .5rem;
+    text-align: center;
+    background: var(--azul-100);
+    border-radius: 12px;
+    line-height: 1.15;
+}
+
+.fila-hora b {
+    display: block;
+    font-weight: 600;
+    color: var(--azul-800);
+}
+
+.fila-hora small {
+    font-size: .72rem;
+    color: var(--gris-600);
+}
+
+.fila-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.fila-info b {
+    display: block;
+    font-weight: 500;
+    color: var(--gris-900);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fila-info small {
+    color: var(--gris-600);
+    overflow-wrap: anywhere;   /* un motivo largo sigue en la línea de abajo */
+}
+
+.fila-valor {
+    flex: 0 0 auto;       
+    white-space: nowrap;
+    text-align: right;
+    font-weight: 500;
+    color: var(--azul-900);
+}
+
+.fila-valor small {
+    display: block;
+    font-weight: 400;
+    color: var(--gris-600);
+}
+
+.barra {
+    height: 6px;
+    margin-top: .45rem;
+    background: var(--gris-300);
+    border-radius: 99px;
+    overflow: hidden;
+}
+
+.barra i {
+    display: block;
+    height: 100%;
+    background: var(--azul-600);
+    border-radius: 99px;
+}
+
+.paneles > *,
+.columna > * {
+    min-width: 0;
+}
+
+.lista-lineas {
+    gap: 0;
+}
+
+.lista-lineas .fila {
+    padding: .8rem 0;
+    background: transparent;
+    border-radius: 0;
+}
+
+.lista-lineas li:not(:last-child) .fila {
+    border-bottom: 1px solid var(--linea);
+}
+
+.lista-multilinea .fila-info b {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+}
+
+/* Esqueletos de las listas */
+.fila-esqueleto {
+    min-height: 3.9rem;
+}
+
+.fila-hora .skeleton-barra {
+    margin-inline: auto;
+}
+
+/* ---------- Pantallas chicas ---------- */
+@media (max-width: 900px) {
+    .stats { 
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .paneles { 
+        grid-template-columns: minmax(0, 1fr); 
+    }
+
+    .hero-diente {
+        display: none;
+    }
+
+    
+}
+
+@media (max-width: 520px) {
+    .fila {
+        flex-wrap: wrap;
+    }
+
+    .stat strong {
+        font-size: 1.7rem;
+    }
+}

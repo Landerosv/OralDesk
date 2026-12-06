@@ -5,17 +5,79 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <title>OralDesk - Nueva contraseña</title>
-  <style>.aviso { color: #a00; } .ok { color: #070; }</style>
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/registro.css">
 </head>
-<body>
-  <h1>Nueva contraseña</h1>
-  <form id="formRestablecer" novalidate>
-    <p><label>Contraseña nueva (8 a 72 caracteres): <input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required autofocus></label></p>
-    <p><label>Repite la contraseña: <input name="password2" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label></p>
-    <p><button type="submit" id="btnGuardar">Guardar contraseña</button></p>
-  </form>
-  <p id="mensaje" role="alert"></p>
-  <p id="enlaces"><a href="olvide.html">Pedir un enlace nuevo</a> · <a href="index.html">Ir al inicio de sesión</a></p>
+<body class="registro una-pantalla">
+  <div class="registro-pantalla">
+
+    <header class="registro-cab">
+      <a class="registro-marca" href="index.html">
+        <i><svg viewBox="3.2 2.47 16 17" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5.2c-1.4-1.2-4.6-1.5-5.6 1.4-.8 2.3.6 3.6.9 5.4.3 2 .6 5.6 1.9 5.6 1.1 0 1-2.4 1.4-3.2.3-.6.9-.6 1.2 0 .4.8.3 3.2 1.4 3.2 1.3 0 1.6-3.6 1.9-5.6.3-1.8 1.7-3.1.9-5.4-1-2.9-4.2-2.6-6-1.4Z" fill="#fff"/></svg></i>
+        OralDesk
+      </a>
+      <p><a class="btn-volver" href="index.html">← Volver al inicio de sesión</a></p>
+    </header>
+
+    <main class="registro-main">
+
+      <section class="registro-intro">
+        <h1>Nueva contraseña</h1>
+        <p class="intro-sub">Elige una contraseña segura para proteger la información de tu clínica y de tus pacientes.</p>
+        <ul class="beneficios">
+          <li>Entre 8 y 72 caracteres</li>
+          <li>Combina letras, números y símbolos</li>
+          <li>No la repitas en otros sitios</li>
+        </ul>
+      </section>
+
+      <section class="registro-tarjeta">
+
+        <form id="formRestablecer" class="registro-form" novalidate>
+          <h2 class="grupo">Elige tu contraseña</h2>
+
+          <label class="campo-reg">
+            <span>Contraseña nueva</span>
+            <input name="password" type="password" maxlength="72" autocomplete="new-password" autofocus>
+            <small>De 8 a 72 caracteres</small>
+          </label>
+
+          <label class="campo-reg">
+            <span>Repite la contraseña</span>
+            <input name="password2" type="password" maxlength="72" autocomplete="new-password">
+          </label>
+
+          <button type="submit" id="btnGuardar">Guardar contraseña</button>
+          <p class="pie-form"><a href="olvide.html">¿El enlace venció? Pide uno nuevo</a></p>
+        </form>
+
+        <!-- Vista: contraseña cambiada -->
+        <div class="confirmacion" id="exito" hidden>
+          <span class="sobre" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 12.5 4.5 4.5 8.5-9.5"/></svg>
+          </span>
+          <h2 tabindex="-1">Contraseña actualizada</h2>
+          <p id="textoExito">Ya puedes iniciar sesión con tu contraseña nueva.</p>
+          <a class="btn-azul" href="index.html">Iniciar sesión</a>
+        </div>
+
+        <!-- Vista: el enlace no sirve -->
+        <div class="confirmacion" id="invalido" hidden>
+          <span class="sobre alerta" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 21.5 20h-19Z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>
+          </span>
+          <h2 tabindex="-1">El enlace no es válido</h2>
+          <p>Puede que haya vencido o que ya se haya usado. Pide uno nuevo y te lo enviamos al correo.</p>
+          <a class="btn-azul" href="olvide.html">Pedir un enlace nuevo</a>
+          <a class="enlace-btn" href="index.html">Ir al inicio de sesión</a>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <script src="js/ui.js"></script>
   <script src="js/restablecer.js"></script>
 </body>
 </html>

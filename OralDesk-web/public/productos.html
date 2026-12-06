@@ -3,122 +3,201 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f2f4f7">
-  <title>OralDesk · Catálogo de productos</title>
-  <link rel="stylesheet" href="css/panel.css">
+  <title>OralDesk - Catálogo</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/productos.css">
 </head>
-<body>
-  <header class="barra">
-    <a class="marca" href="principal.html" aria-label="OralDesk, ir al panel">
-      <svg viewBox="4 3 16 17" fill="none" aria-hidden="true">
-        <path d="M12 5.2c-1.4-1.2-4.6-1.5-5.6 1.4-.8 2.3.6 3.6.9 5.4.3 2 .6 5.6 1.9 5.6 1.1 0 1-2.4 1.4-3.2.3-.6.9-.6 1.2 0 .4.8.3 3.2 1.4 3.2 1.3 0 1.6-3.6 1.9-5.6.3-1.8 1.7-3.1.9-5.4-1-2.9-4.2-2.6-6-1.4Z" fill="currentColor"/>
-      </svg>
-      <span>OralDesk</span>
+<body class="app">
+
+  <header class="app-header">
+    <a class="app-marca" href="principal.html">
+      <i><svg viewBox="3.2 2.47 16 17" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 5.2c-1.4-1.2-4.6-1.5-5.6 1.4-.8 2.3.6 3.6.9 5.4.3 2 .6 5.6 1.9 5.6 1.1 0 1-2.4 1.4-3.2.3-.6.9-.6 1.2 0 .4.8.3 3.2 1.4 3.2 1.3 0 1.6-3.6 1.9-5.6.3-1.8 1.7-3.1.9-5.4-1-2.9-4.2-2.6-6-1.4Z" fill="#fff"/></svg></i>
+      OralDesk
     </a>
-    <nav class="pestanas" aria-label="Módulo de inventario">
-      <a href="inventario.html">Inventario</a>
-      <a href="productos.html" aria-current="page">Catálogo</a>
+
+    <nav class="app-nav" aria-label="Secciones">
+      <p><a href="pacientes.html">Pacientes</a></p>
+      <p><a href="citas.html">Citas</a></p>
+
+      <div class="desplegable">
+        <button type="button" class="desplegable-btn" aria-expanded="false" aria-haspopup="true" aria-controls="menuFinanzas">Finanzas</button>
+        <div class="desplegable-menu" id="menuFinanzas">
+          <a href="corte.html">Corte de caja</a>
+          <a href="saldos.html">Saldos pendientes</a>
+        </div>
+      </div>
+
+      <div class="desplegable">
+        <button type="button" class="desplegable-btn activo" aria-expanded="false" aria-haspopup="true" aria-controls="menuProductos">Productos</button>
+        <div class="desplegable-menu" id="menuProductos">
+          <a href="inventario.html">Inventario</a>
+          <a href="productos.html" aria-current="page">Catálogo</a>
+        </div>
+      </div>
+
+      <p id="enlaceReportes" hidden><a href="reportes.html">Reportes</a></p>
+      <p id="enlaceUsuarios" hidden><a href="usuarios.html">Usuarios</a></p>
+      <p><a href="sucursales.html">Sucursales</a></p>
     </nav>
-    <a class="salir" href="principal.html">← Panel</a>
+
+    <div class="desplegable">
+      <button type="button" class="desplegable-btn avatar" aria-expanded="false" aria-haspopup="true" aria-controls="menuUsuario" aria-label="Menú de usuario">
+        <span id="avatarIniciales">?</span>
+      </button>
+      <div class="desplegable-menu derecha" id="menuUsuario">
+        <div class="menu-usuario">
+          <div><b id="menuNombre"></b><small id="menuRol"></small></div>
+          <a class="menu-detalle" href="cuenta.html" aria-label="Ver detalles de cuenta" data-tip="Ver detalles de cuenta">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </a>
+        </div>
+        <button type="button" class="item item-salir" onclick="cerrarSesion()">Cerrar sesión</button>
+      </div>
+    </div>
   </header>
 
-  <main class="contenido">
+    <main class="contenedor">
+
     <div class="titulo-pagina">
       <h1>Catálogo de productos</h1>
       <p>Lo que maneja la clínica. Lo que hay en cada sucursal se ve en Inventario.</p>
     </div>
 
-    <div class="espacio-trabajo">
-      <!-- ===== Formulario (solo propietario; a la derecha en pantallas anchas) ===== -->
-      <aside class="tarjeta inspector" id="seccionForm" aria-labelledby="tituloForm" hidden>
-        <h2 id="tituloForm">Nuevo producto</h2>
-        <form id="formProducto" autocomplete="off">
-          <div class="dos-columnas">
-            <label class="campo">
-              <span class="etiqueta-campo">Código</span>
-              <input name="codigo" maxlength="20" pattern="[A-Za-z0-9\-]{2,20}" title="De 2 a 20 letras, números o guiones" placeholder="GUA-001" required>
-            </label>
-            <label class="campo">
-              <span class="etiqueta-campo">Unidad</span>
-              <select name="unidad" required></select>
-            </label>
-          </div>
-          <label class="campo">
-            <span class="etiqueta-campo">Nombre</span>
-            <input name="nombre" maxlength="100" required>
-          </label>
-          <label class="campo">
-            <span class="etiqueta-campo">Categoría</span>
-            <select name="categoria" required></select>
-          </label>
-          <div class="dos-columnas">
-            <label class="campo">
-              <span class="etiqueta-campo">Costo unitario</span>
-              <input name="costo" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" value="0" required>
-            </label>
-            <label class="campo">
-              <span class="etiqueta-campo">Mínimo por sucursal</span>
-              <input name="stockMinimo" type="number" inputmode="numeric" min="0" max="100000" step="1" value="0" required>
-            </label>
-          </div>
-          <p class="ayuda ayuda-campo">Con el mínimo en 0 no se avisa cuando se acaba.</p>
-          <label class="campo">
-            <span class="etiqueta-campo">Descripción (opcional)</span>
-            <textarea name="descripcion" maxlength="300" rows="2"></textarea>
-          </label>
+    <!-- ===== Lista ===== -->
+    <section class="tarjeta-panel" aria-labelledby="tituloLista">
+      <div class="panel-cab con-accion">
+        <h2 id="tituloLista">Productos</h2>
+        <div class="panel-cab-der">
+          <span class="contador" id="contador">
+            <span class="skeleton skeleton-texto"></span>
+          </span>
+          <button type="button" id="btnNuevo" class="boton primario" hidden>Agregar</button>
+        </div>
+      </div>
 
-          <div class="pie-formulario">
-            <button type="submit" id="btnGuardar" class="boton primario ancho">Agregar producto</button>
-            <button type="button" id="btnCancelar" class="boton secundario ancho" hidden>Cancelar edición</button>
-            <p class="mensaje" id="mensajeForm" role="status"></p>
-          </div>
-        </form>
-      </aside>
+      <form class="filtros" id="formFiltro" role="search">
+        <div class="buscador">
+          <input class="entrada buscar" name="buscar" type="search" placeholder="Buscar por código o nombre" maxlength="50" aria-label="Buscar producto">
+          <button type="submit" class="icono-btn" aria-label="Buscar" data-tip="Buscar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </button>
+        </div>
+        <select class="entrada" name="categoria" aria-label="Categoría">
+          <option value="">Todas las categorías</option>
+        </select>
+        <select class="entrada" name="activo" aria-label="Estado">
+          <option value="true">Activos</option>
+          <option value="false">Inactivos</option>
+          <option value="">Todos</option>
+        </select>
+      </form>
 
-      <div class="principal">
-        <!-- ===== Lista ===== -->
-        <section class="tarjeta" aria-labelledby="tituloLista">
-          <div class="tarjeta-encabezado">
-            <h2 id="tituloLista">Productos</h2>
-            <span class="contador" id="contador"></span>
-          </div>
-          <form class="filtros" id="formFiltro" role="search">
-            <input class="buscar" name="buscar" type="search" placeholder="Buscar por código o nombre" maxlength="50" aria-label="Buscar producto">
-            <select name="categoria" aria-label="Categoría"></select>
-            <select name="activo" aria-label="Estado">
-              <option value="true">Activos</option>
-              <option value="false">Inactivos</option>
-              <option value="">Todos</option>
-            </select>
-            <button type="submit" class="boton secundario">Buscar</button>
-          </form>
-          <p class="mensaje" id="mensaje" role="status"></p>
-          <div class="tabla-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Producto</th>
-                  <th>Categoría</th>
-                  <th>Unidad</th>
-                  <th class="num">Costo</th>
-                  <th class="num">Mínimo</th>
-                  <th class="num">Existencia total</th>
-                  <th>Estado</th>
-                  <th id="thAcciones"><span class="solo-lectores">Acciones</span></th>
-                </tr>
-              </thead>
-              <tbody id="tabla"></tbody>
-            </table>
-          </div>
-          <div class="paginacion" id="paginacion" hidden>
-            <button type="button" id="btnAnterior" class="boton secundario">← Anterior</button>
-            <span id="infoPagina"></span>
-            <button type="button" id="btnSiguiente" class="boton secundario">Siguiente →</button>
-          </div>
-        </section>
+      <div class="tabla-scroll tabla-productos">
+        <table>
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Descripción</th>
+              <th>Categoría</th>
+              <th>Unidad</th>
+              <th class="num">Costo</th>
+              <th class="num">Mínimo</th>
+              <th class="num">Existencia total</th>
+              <th>Estado</th>
+              <th id="thAcciones"><span class="solo-lectores">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody id="tabla"></tbody>
+        </table>
+      </div>
+
+      <div class="paginacion" id="paginacion" hidden>
+        <button type="button" id="btnAnterior" class="boton secundario">← Anterior</button>
+        <span id="infoPagina"></span>
+        <button type="button" id="btnSiguiente" class="boton secundario">Siguiente →</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-pie">
+    <div class="pie-marca">
+      <b>OralDesk</b>
+      <p>Gestor de Agenda para consultorios dentales</p>
+      <small>© 2026 OralDesk. Todos los derechos reservados.</small>
+    </div>
+    <div class="pie-equipo">
+      <h2>Desarrollado por</h2>
+      <ul>
+        <li><b>Luis Landeros</b><a href="https://mail.google.com/mail/?view=cm&fs=1&to=luanlanderosvi@ittepic.edu.mx">luanlanderosvi@ittepic.edu.mx</a></li>
+        <li><b>Jeanely Ibarra</b><a href="https://mail.google.com/mail/?view=cm&fs=1&to=jefeibarrahe@ittepic.edu.mx">jefeibarrahe@ittepic.edu.mx</a></li>
+        <li><b>Edwar Ibarra</b><a href="https://mail.google.com/mail/?view=cm&fs=1&to=edroibarrala@ittepic.edu.mx">edroibarrala@ittepic.edu.mx</a></li>
+      </ul>
+    </div>
+  </footer>
+
+    <!-- ===== Agregar / editar producto ===== -->
+  <dialog class="dialogo dialogo-form" id="dialogoProducto" aria-labelledby="tituloForm">
+    <form id="formProducto" class="dialogo-contenido" autocomplete="off" novalidate>
+      <h2 id="tituloForm">Nuevo producto</h2>
+
+      <div class="rejilla-form">
+        <div class="campo">
+          <label for="inCodigo">Código</label>
+          <input class="entrada" id="inCodigo" name="codigo" type="text" maxlength="20" placeholder="GUA-001">
+        </div>
+
+        <div class="campo">
+          <label for="inNombre">Nombre</label>
+          <input class="entrada" id="inNombre" name="nombre" type="text" maxlength="40">
+        </div>
+
+        <div class="campo completo">
+          <label for="selCategoria">Categoría</label>
+          <select class="entrada" id="selCategoria" name="categoria"></select>
+        </div>
+
+        <div class="campo">
+          <label for="selUnidad">Unidad</label>
+          <select class="entrada" id="selUnidad" name="unidad"></select>
+        </div>
+
+        <div class="campo">
+          <label for="inCosto">Costo unitario</label>
+          <input class="entrada" id="inCosto" name="costo" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" value="0">
+        </div>
+
+        <div class="campo completo">
+          <label for="inMinimo">Mínimo por sucursal</label>
+          <input class="entrada" id="inMinimo" name="stockMinimo" type="number" inputmode="numeric" min="0" max="100000" step="1" value="0">
+          <p class="ayuda">Con el mínimo en 0 no se avisa cuando se acaba.</p>
+        </div>
+
+        <div class="campo completo">
+          <label for="inDescripcion">Descripción (opcional)</label>
+          <textarea class="entrada" id="inDescripcion" name="descripcion" maxlength="300" rows="2"></textarea>
+        </div>
+      </div>
+
+      <div class="acciones-dialogo">
+        <button type="button" id="btnCancelar" class="boton secundario">Cancelar inserción</button>
+        <button type="submit" id="btnGuardar" class="boton primario">Agregar producto</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== Confirmar desactivación ===== -->
+  <dialog class="dialogo" id="dialogoConfirmar" aria-labelledby="tituloConfirmar">
+    <div class="dialogo-contenido">
+      <h2 id="tituloConfirmar">¿Desactivar producto?</h2>
+      <p class="ayuda" id="textoConfirmar"></p>
+      <div class="acciones-dialogo">
+        <button type="button" id="btnCancelarConfirmar" class="boton secundario">Cancelar</button>
+        <button type="button" id="btnAceptarConfirmar" class="boton primario">Desactivar</button>
       </div>
     </div>
-  </main>
+  </dialog>
 
   <script src="js/auth.js"></script>
   <script src="js/ui.js"></script>

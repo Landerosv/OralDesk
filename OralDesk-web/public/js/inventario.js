@@ -8,49 +8,43 @@ const DESCRIPCION_TIPO = {
   traspaso: 'Pasa producto de una sucursal a otra.',
   ajuste: 'Deja la existencia igual a lo que contaste físicamente.'
 };
+
 const MOTIVOS = {
   entrada: { compra: 'Compra', donacion: 'Donación', devolucion: 'Devolución', inventario_inicial: 'Inventario inicial' },
   salida: { uso_consulta: 'Uso en consulta', caducado: 'Caducado', danado: 'Dañado', perdida: 'Pérdida', otro: 'Otro' },
   traspaso: { traspaso: 'Traspaso' },
   ajuste: { conteo_fisico: 'Conteo físico' }
 };
-const CATEGORIAS = {
-  material: 'Material', instrumental: 'Instrumental', medicamento: 'Medicamento', desechable: 'Desechable',
-  limpieza: 'Limpieza', oficina: 'Oficina', otro: 'Otro'
-};
+
 const BOTON_TIPO = {
   entrada: 'Registrar entrada', salida: 'Registrar salida',
   traspaso: 'Registrar traspaso', ajuste: 'Guardar ajuste'
 };
+
 const REGISTRADO = {
   entrada: 'Entrada registrada', salida: 'Salida registrada',
   traspaso: 'Traspaso registrado', ajuste: 'Ajuste registrado'
 };
+
 const RUTA_TIPO = { entrada: 'entradas', salida: 'salidas', traspaso: 'traspasos', ajuste: 'ajustes' };
-const LIMITE = 20;
-const dinero = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
 const dineroRedondo = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
 const dineroCompacto = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', notation: 'compact', maximumFractionDigits: 1 });
-const $ = (id) => document.getElementById(id);
 
 // Formulario de movimiento
 const form = $('formMovimiento');
-const mensajeForm = $('mensajeForm');
+const campos = form.elements;
 const buscarProducto = $('buscarProducto');
 const existenciaActual = $('existenciaActual');
 const btnRegistrar = $('btnRegistrar');
 // Mínimo y ubicación
 const dialogoConfig = $('dialogoConfig');
 const formConfig = $('formConfig');
-const mensajeConfig = $('mensajeConfig');
 // Existencias
 const formFiltroEx = $('formFiltroExistencias');
 const tablaExistencias = $('tablaExistencias');
-const mensajeExistencias = $('mensajeExistencias');
 // Movimientos
 const formFiltroMov = $('formFiltroMovimientos');
 const tablaMovimientos = $('tablaMovimientos');
-const mensajeMovimientos = $('mensajeMovimientos');
 
 let paginaEx = 1;
 let paginaMov = 1;
@@ -60,7 +54,7 @@ let productosEncontrados = []; // resultados de la búsqueda (para saber la unid
 let turnoExistencia = 0;       // evita mostrar la existencia de una selección anterior
 
 // El ajuste solo lo puede hacer el propietario
-if (!esPropietario) form.querySelector('input[name="tipo"][value="ajuste"]').closest('label').remove();
+if (!esPropietario) campos.tipo.forEach((radio) => { if (radio.value === 'ajuste') radio.closest('label').remove(); });
 
 const hoy = () => new Date().toLocaleDateString('en-CA'); // AAAA-MM-DD
 
@@ -85,79 +79,84 @@ function dineroTarjeta(valor) {
   return valor >= 1000000 ? dineroCompacto.format(valor) : dineroRedondo.format(valor);
 }
 
-// new Option() pone el texto como texto, nunca como HTML
-function llenarSelect(select, opciones, primera) {
-  const anterior = select.value;
-  select.innerHTML = '';
-  if (primera) select.appendChild(new Option(primera, ''));
-  for (const o of opciones) select.appendChild(new Option(o.texto, o.valor));
-  if ([...select.options].some((o) => o.value === anterior)) select.value = anterior;
+// ---------- Validación con globos (ui.js) ----------
+
+const hayValor = (c) => c.value !== '';
+const esTraspaso = () => campos.tipo.value === 'traspaso';
+const esAjuste = () => campos.tipo.value === 'ajuste';
+
+const textoSucursal = () => (esTraspaso() ? 'Elige la sucursal de origen.' : 'Elige una sucursal.');
+const destinoValido = (c) => c.value !== '' && c.value !== campos.sucursalId.value;
+const textoDestino = (c) => (c.value === '' ? 'Elige la sucursal de destino.' : 'La sucursal de destino debe ser distinta a la de origen.');
+
+function cantidadValida(c) {
+  const n = Number(c.value);
+  return c.value !== '' && Number.isInteger(n) && n >= Number(c.min) && n <= 100000;
 }
 
-function crearBoton(texto, alHacerClic, clase = 'boton discreto') {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = clase;
-  b.textContent = texto;
-  b.addEventListener('click', alHacerClic);
-  return b;
+function textoCantidad(c) {
+  if (c.value === '') return esAjuste() ? 'Escribe la existencia que contaste.' : 'Escribe la cantidad.';
+  return 'Escribe un número entero de ' + c.min + ' a 100,000.';
 }
 
-// contenido puede ser texto o un elemento (insignia, dos líneas, botones)
-function crearCelda(tr, contenido, clase) {
-  const td = document.createElement('td');
-  if (clase) td.className = clase;
-  if (contenido instanceof Node) td.appendChild(contenido);
-  else td.textContent = contenido; // texto, nunca HTML
-  tr.appendChild(td);
-  return td;
+const costoValido = (c) => c.value === '' || (Number(c.value) >= 0 && Number(c.value) <= 1000000);
+const notaValida = (c) => !esAjuste() || c.value.trim() !== '';
+
+// Las reglas se revisan en el orden en que aparecen los campos
+function reglasMovimiento() {
+  const reglas = [
+    { campo: campos.productoId, valido: hayValor, texto: 'Elige un producto.' },
+    { campo: campos.sucursalId, valido: hayValor, texto: textoSucursal }
+  ];
+  if (esTraspaso()) reglas.push({ campo: campos.sucursalDestinoId, valido: destinoValido, texto: textoDestino });
+  reglas.push({ campo: campos.cantidad, valido: cantidadValida, texto: textoCantidad });
+  if (campos.tipo.value === 'entrada') reglas.push({ campo: campos.costoUnitario, valido: costoValido, texto: 'El costo debe ser un número de 0 en adelante.' });
+  if (esAjuste()) reglas.push({ campo: campos.nota, valido: notaValida, texto: 'Explica la diferencia en la nota.' });
+  return reglas;
 }
 
-// Texto principal con una línea secundaria debajo (por ejemplo, nombre y código)
-function dosLineas(principal, secundaria) {
-  const fragmento = document.createDocumentFragment();
-  const linea = document.createElement('span');
-  linea.textContent = principal;
-  fragmento.appendChild(linea);
-  if (secundaria) {
-    const sub = document.createElement('span');
-    sub.className = 'sub';
-    sub.textContent = secundaria;
-    fragmento.appendChild(sub);
+function ocultarGlobos() {
+  for (const campo of [campos.productoId, campos.sucursalId, campos.sucursalDestinoId, campos.cantidad, campos.costoUnitario, campos.nota]) {
+    Globos.ocultar(campo);
   }
-  return fragmento;
 }
 
-// Si todo cabe en una página, la paginación se oculta
-function pintarPaginacion(prefijo, pagina, paginas, total, nombre) {
-  $('contador' + prefijo).textContent = total ? total + ' ' + nombre : '';
-  $('paginacion' + prefijo).hidden = paginas <= 1;
-  $('infoPagina' + prefijo).textContent = 'Página ' + pagina + ' de ' + paginas;
-  $('btnAnterior' + prefijo).disabled = pagina <= 1;
-  $('btnSiguiente' + prefijo).disabled = pagina >= paginas;
-}
+Globos.vincular(campos.productoId, { valido: hayValor, texto: 'Elige un producto.' });
+Globos.vincular(campos.sucursalId, { valido: hayValor, texto: textoSucursal });
+Globos.vincular(campos.sucursalDestinoId, { valido: destinoValido, texto: textoDestino });
+Globos.vincular(campos.cantidad, { valido: cantidadValida, texto: textoCantidad });
+Globos.vincular(campos.costoUnitario, { valido: costoValido, texto: 'El costo debe ser un número de 0 en adelante.' });
+Globos.vincular(campos.nota, { valido: notaValida, texto: 'Explica la diferencia en la nota.' });
 
 // ---------- Catálogos para los selects ----------
 
 async function cargarSucursales() {
-  const r = await api('/api/sucursales?activo=true');
-  if (!r.ok) {
-    avisar(mensajeForm, r.datos.msg || 'No se pudieron cargar las sucursales.', 'error');
-    return;
+  try {
+    const r = await api('/api/sucursales?activo=true');
+    if (!r.ok) {
+      Aviso.mostrar(r.datos.msg || 'No se pudieron cargar las sucursales.');
+      return;
+    }
+    const opciones = r.datos.map((s) => ({ valor: s._id, texto: s.nombre }));
+    llenarSelect(campos.sucursalId, opciones, '— Elige una sucursal —');
+    llenarSelect(campos.sucursalDestinoId, opciones, '— Elige la sucursal de destino —');
+    llenarSelect(formFiltroEx.elements.sucursalId, opciones, 'Todas las sucursales');
+    llenarSelect(formFiltroMov.elements.sucursalId, opciones, 'Todas las sucursales');
+    if (opciones.length === 1) campos.sucursalId.value = opciones[0].valor;
+  } catch (error) {
+    Aviso.mostrar(ERROR_RED);
   }
-  const opciones = r.datos.map((s) => ({ valor: s._id, texto: s.nombre }));
-  llenarSelect(form.elements.sucursalId, opciones, '— Elige una sucursal —');
-  llenarSelect(form.elements.sucursalDestinoId, opciones, '— Elige la sucursal de destino —');
-  llenarSelect(formFiltroEx.elements.sucursalId, opciones, 'Todas las sucursales');
-  llenarSelect(formFiltroMov.elements.sucursalId, opciones, 'Todas las sucursales');
-  if (opciones.length === 1) form.elements.sucursalId.value = opciones[0].valor;
 }
 
 async function cargarCategorias() {
-  const r = await api('/api/productos/opciones');
-  if (!r.ok) return;
-  llenarSelect(formFiltroEx.elements.categoria,
-    r.datos.categorias.map((c) => ({ valor: c, texto: CATEGORIAS[c] || c })), 'Todas las categorías');
+  try {
+    const r = await api('/api/productos/opciones');
+    if (!r.ok) return;
+    llenarSelect(formFiltroEx.elements.categoria,
+      r.datos.categorias.map((c) => ({ valor: c, texto: CATEGORIAS[c] || c })), 'Todas las categorías');
+  } catch (error) {
+    // el filtro de categoría es opcional
+  }
 }
 
 // Busca productos activos para el select (máximo 50)
@@ -168,18 +167,18 @@ async function buscarProductos(seleccionado) {
   try {
     const r = await api('/api/productos?' + params.toString());
     if (!r.ok) {
-      avisar(mensajeForm, r.datos.msg || 'No se pudieron buscar los productos.', 'error');
+      Aviso.mostrar(r.datos.msg || 'No se pudieron buscar los productos.');
       return;
     }
     productosEncontrados = r.datos.datos;
     if (seleccionado && !productosEncontrados.some((p) => p._id === seleccionado._id)) productosEncontrados.unshift(seleccionado);
     const opciones = productosEncontrados.map((p) => ({ valor: p._id, texto: p.codigo + ' — ' + p.nombre + ' (' + p.unidad + ')' }));
-    llenarSelect(form.elements.productoId, opciones, opciones.length ? '— Elige un producto —' : '— Sin resultados —');
-    if (seleccionado) form.elements.productoId.value = seleccionado._id;
-    else if (opciones.length === 1) form.elements.productoId.value = opciones[0].valor;
+    llenarSelect(campos.productoId, opciones, opciones.length ? '— Elige un producto —' : '— Sin resultados —');
+    if (seleccionado) campos.productoId.value = seleccionado._id;
+    else if (opciones.length === 1) campos.productoId.value = opciones[0].valor;
     mostrarExistenciaActual();
   } catch (error) {
-    avisar(mensajeForm, 'No se pudo conectar con el servidor. Intenta de nuevo.', 'error');
+    Aviso.mostrar(ERROR_RED);
   }
 }
 
@@ -187,40 +186,37 @@ async function buscarProductos(seleccionado) {
 
 // Muestra u oculta campos según el tipo de movimiento
 function ajustarFormulario() {
-  const f = form.elements;
-  const tipo = f.tipo.value;
+  const tipo = campos.tipo.value;
 
   $('descripcionTipo').textContent = DESCRIPCION_TIPO[tipo];
   $('etiquetaSucursal').textContent = tipo === 'traspaso' ? 'Sucursal de origen' : 'Sucursal';
   $('campoDestino').hidden = tipo !== 'traspaso';
-  f.sucursalDestinoId.required = tipo === 'traspaso';
 
   $('etiquetaCantidad').textContent = tipo === 'ajuste' ? 'Existencia real (lo que contaste)' : 'Cantidad';
-  f.cantidad.min = tipo === 'ajuste' ? 0 : 1;
+  campos.cantidad.min = tipo === 'ajuste' ? 0 : 1;
 
   const motivos = Object.entries(MOTIVOS[tipo]).map(([valor, texto]) => ({ valor, texto }));
-  llenarSelect(f.motivo, motivos);
+  llenarSelect(campos.motivo, motivos);
   $('campoMotivo').hidden = motivos.length === 1; // traspaso y ajuste solo tienen un motivo
 
   $('campoCosto').hidden = tipo !== 'entrada';
   $('etiquetaNota').textContent = tipo === 'ajuste' ? 'Nota (obligatoria: explica la diferencia)' : 'Nota (opcional)';
-  f.nota.required = tipo === 'ajuste';
 
   btnRegistrar.textContent = BOTON_TIPO[tipo];
+  ocultarGlobos();
   revisarCampoCita();
 }
 
 // La cita solo aplica a salidas por uso en consulta
 async function revisarCampoCita() {
-  const f = form.elements;
-  const aplica = f.tipo.value === 'salida' && f.motivo.value === 'uso_consulta' && f.sucursalId.value;
+  const aplica = campos.tipo.value === 'salida' && campos.motivo.value === 'uso_consulta' && campos.sucursalId.value;
   $('campoCita').hidden = !aplica;
   if (!aplica) {
-    llenarSelect(f.citaId, [], '— Sin cita —');
+    llenarSelect(campos.citaId, [], '— Sin cita —');
     return;
   }
   try {
-    const params = new URLSearchParams({ desde: hoy(), hasta: hoy(), sucursalId: f.sucursalId.value, limite: 100 });
+    const params = new URLSearchParams({ desde: hoy(), hasta: hoy(), sucursalId: campos.sucursalId.value, limite: 100 });
     const r = await api('/api/citas?' + params.toString());
     if (!r.ok) return;
     const citas = r.datos.datos
@@ -229,7 +225,7 @@ async function revisarCampoCita() {
         valor: c._id,
         texto: horaLocal(c.inicio, c.sucursalId && c.sucursalId.zonaHoraria) + ' — ' + (c.pacienteId ? c.pacienteId.apellidos + ', ' + c.pacienteId.nombre : '—') + ' (' + c.motivo + ')'
       }));
-    llenarSelect(f.citaId, citas, citas.length ? '— Sin cita —' : '— No hay citas hoy en esta sucursal —');
+    llenarSelect(campos.citaId, citas, citas.length ? '— Sin cita —' : '— No hay citas hoy en esta sucursal —');
   } catch (error) {
     // si no se pueden cargar las citas, la salida se registra sin cita
   }
@@ -237,17 +233,16 @@ async function revisarCampoCita() {
 
 // Muestra cuánto hay del producto en la sucursal elegida
 async function mostrarExistenciaActual() {
-  const f = form.elements;
   const turno = ++turnoExistencia;
-  if (!f.productoId.value || !f.sucursalId.value) {
+  if (!campos.productoId.value || !campos.sucursalId.value) {
     existenciaActual.textContent = 'Elige un producto y una sucursal para ver cuánto hay.';
     return;
   }
   try {
-    const params = new URLSearchParams({ productoId: f.productoId.value, sucursalId: f.sucursalId.value });
+    const params = new URLSearchParams({ productoId: campos.productoId.value, sucursalId: campos.sucursalId.value });
     const r = await api('/api/inventario/existencias?' + params.toString());
     if (!r.ok || turno !== turnoExistencia) return; // llegó tarde: ya se eligió otra cosa
-    const producto = productosEncontrados.find((p) => p._id === f.productoId.value);
+    const producto = productosEncontrados.find((p) => p._id === campos.productoId.value);
     const unidad = producto ? producto.unidad : '';
     const e = r.datos.datos[0];
     if (!e) {
@@ -256,7 +251,7 @@ async function mostrarExistenciaActual() {
     }
     existenciaActual.textContent = 'Hay ' + conUnidad(e.cantidad, unidad) + ' en esta sucursal';
     if (e.cantidad === 0) existenciaActual.appendChild(crearInsignia('Agotado', 'error'));
-    else if (e.bajoMinimo) existenciaActual.appendChild(crearInsignia('Bajo mínimo (' + e.minimoEfectivo + ')', 'aviso'));
+    else if (e.bajoMinimo) existenciaActual.appendChild(crearInsignia('Bajo mínimo (' + e.minimoEfectivo + ')', 'alerta', 'aviso'));
   } catch (error) {
     // el dato es solo informativo
   }
@@ -264,49 +259,43 @@ async function mostrarExistenciaActual() {
 
 // Llena el formulario desde una fila de existencias
 function prepararMovimiento(e, tipo) {
-  const f = form.elements;
-  f.tipo.value = tipo;
+  campos.tipo.value = tipo;
   ajustarFormulario();
   buscarProducto.value = '';
-  f.sucursalId.value = e.sucursal._id;
+  campos.sucursalId.value = e.sucursal._id;
   buscarProductos({ _id: e.producto._id, codigo: e.producto.codigo, nombre: e.producto.nombre, unidad: e.producto.unidad });
   revisarCampoCita();
-  avisar(mensajeForm, '');
-  // Con el formulario fijo a la derecha no hay que mover la página; en pantallas chicas sí
   asegurarVisible(form);
-  f.cantidad.focus();
+  Globos.enfocar(campos.cantidad);
 }
 
 form.addEventListener('submit', async (evento) => {
   evento.preventDefault();
-  const f = form.elements;
-  const tipo = f.tipo.value;
-  const cantidad = Number(f.cantidad.value);
+  if (!Globos.validar(reglasMovimiento())) return;
 
-  const datos = { productoId: f.productoId.value, nota: f.nota.value.trim() };
+  const tipo = campos.tipo.value;
+  const cantidad = Number(campos.cantidad.value);
+
+  const datos = { productoId: campos.productoId.value, nota: campos.nota.value.trim() };
   if (tipo === 'traspaso') {
-    datos.sucursalOrigenId = f.sucursalId.value;
-    datos.sucursalDestinoId = f.sucursalDestinoId.value;
-    if (datos.sucursalOrigenId === datos.sucursalDestinoId) {
-      avisar(mensajeForm, 'La sucursal de destino debe ser distinta a la de origen.', 'error');
-      return;
-    }
+    datos.sucursalOrigenId = campos.sucursalId.value;
+    datos.sucursalDestinoId = campos.sucursalDestinoId.value;
   } else {
-    datos.sucursalId = f.sucursalId.value;
+    datos.sucursalId = campos.sucursalId.value;
   }
   if (tipo === 'ajuste') datos.cantidadReal = cantidad;
   else datos.cantidad = cantidad;
-  if (tipo === 'entrada' || tipo === 'salida') datos.motivo = f.motivo.value;
-  if (tipo === 'entrada' && f.costoUnitario.value !== '') datos.costoUnitario = Number(f.costoUnitario.value);
-  if (tipo === 'salida' && f.citaId.value) datos.citaId = f.citaId.value;
+  if (tipo === 'entrada' || tipo === 'salida') datos.motivo = campos.motivo.value;
+  if (tipo === 'entrada' && campos.costoUnitario.value !== '') datos.costoUnitario = Number(campos.costoUnitario.value);
+  if (tipo === 'salida' && campos.citaId.value) datos.citaId = campos.citaId.value;
 
-  // La línea del mensaje anterior se queda: el botón deshabilitado ya indica que se está guardando
-  btnRegistrar.disabled = true;
+  btnRegistrar.disabled = true; // evita doble clic y movimientos duplicados
+  Aviso.cargando('Registrando…');
   let registrado = false;
   try {
     const r = await api('/api/inventario/' + RUTA_TIPO[tipo], 'POST', datos);
     if (!r.ok) {
-      avisar(mensajeForm, r.datos.msg || 'No se pudo registrar el movimiento.', 'error');
+      Aviso.mostrar(r.datos.msg || 'No se pudo registrar el movimiento.');
       return;
     }
     const m = r.datos;
@@ -315,21 +304,21 @@ form.addEventListener('submit', async (evento) => {
       + m.existenciaAntes + ' → ' + conUnidad(m.existenciaDespues, unidad);
     if (tipo === 'traspaso') texto += ' en origen; en destino: ' + m.destinoAntes + ' → ' + m.destinoDespues;
     // Se limpian cantidad, costo y nota; tipo, producto y sucursal se quedan para registrar otro igual rápido
-    f.cantidad.value = '';
-    f.costoUnitario.value = '';
-    f.nota.value = '';
-    f.citaId.value = '';
-    // La confirmación sale en cuanto responde el servidor; las tablas se actualizan después
-    avisar(mensajeForm, texto + '.', 'ok');
+    campos.cantidad.value = '';
+    campos.costoUnitario.value = '';
+    campos.nota.value = '';
+    campos.citaId.value = '';
+    Aviso.mostrar(texto + '.');
     registrado = true;
   } catch (error) {
-    avisar(mensajeForm, 'No se pudo conectar con el servidor. Intenta de nuevo.', 'error');
+    Aviso.mostrar(ERROR_RED);
   } finally {
     btnRegistrar.disabled = false;
   }
   if (registrado) {
-    cargarExistencias();
-    cargarMovimientos();
+    // Se actualizan sin el aviso de "Cargando…" para no tapar la confirmación
+    cargarExistencias(true);
+    cargarMovimientos(true);
     cargarResumen();
     mostrarExistenciaActual();
   }
@@ -337,9 +326,9 @@ form.addEventListener('submit', async (evento) => {
 
 // ---------- Resumen ----------
 
-function pintarIndicador(nombre, total, tono, textoAlerta, textoOk) {
+function pintarIndicador(nombre, total, tono, icono, textoAlerta, textoOk) {
   $('total' + nombre).textContent = total;
-  $('estado' + nombre).replaceChildren(total > 0 ? crearInsignia(textoAlerta, tono) : crearInsignia(textoOk, 'ok'));
+  $('estado' + nombre).replaceChildren(total > 0 ? crearInsignia(textoAlerta, tono, icono) : crearInsignia(textoOk, 'ok'));
   $('indicador' + nombre).disabled = total === 0; // en cero no hay nada que ver
 }
 
@@ -351,8 +340,8 @@ async function cargarResumen() {
 
     $('valorTotal').textContent = dineroTarjeta(totales.valor);
     $('valorAyuda').textContent = porSucursal.length === 1 ? 'En 1 sucursal' : 'En ' + porSucursal.length + ' sucursales';
-    pintarIndicador('Bajo', totales.bajoMinimo, 'aviso', 'Revisar', 'Todo en orden');
-    pintarIndicador('Agotados', totales.agotados, 'error', 'Reponer', 'Ninguno');
+    pintarIndicador('Bajo', totales.bajoMinimo, 'alerta', 'aviso', 'Revisar', 'Todo en orden');
+    pintarIndicador('Agotados', totales.agotados, 'error', 'error', 'Reponer', 'Ninguno');
 
     const tabla = $('tablaResumen');
     tabla.innerHTML = '';
@@ -366,11 +355,7 @@ async function cargarResumen() {
       crearCelda(tr, s.agotados, 'num');
       tabla.appendChild(tr);
     }
-    if (!porSucursal.length) {
-      const tr = document.createElement('tr');
-      crearCelda(tr, 'Todavía no hay existencias. Registra una entrada para empezar.').colSpan = 6;
-      tabla.appendChild(tr);
-    }
+    if (!porSucursal.length) filaVacia(tabla, 6, 'Todavía no hay existencias. Registra una entrada para empezar.');
 
     $('tituloMasUsados').textContent = 'Más usados · últimos ' + diasMasUsados + ' días';
     const lista = $('masUsados');
@@ -408,7 +393,7 @@ function filtrarExistencias(estado) {
 
 function insigniaExistencia(e) {
   if (e.cantidad === 0) return crearInsignia('Agotado', 'error');
-  if (e.bajoMinimo) return crearInsignia('Bajo mínimo', 'aviso');
+  if (e.bajoMinimo) return crearInsignia('Bajo mínimo', 'alerta', 'aviso');
   return crearInsignia('Suficiente', 'neutra', 'ok');
 }
 
@@ -418,9 +403,9 @@ function abrirConfig(e) {
   $('configAyuda').textContent = 'Si lo dejas vacío se usa el mínimo general del producto (' + e.producto.stockMinimo + ').';
   formConfig.elements.minimo.value = e.minimo === undefined || e.minimo === null ? '' : e.minimo;
   formConfig.elements.ubicacion.value = e.ubicacion || '';
-  avisar(mensajeConfig, '');
+  Globos.ocultar(formConfig.elements.minimo);
   dialogoConfig.showModal();
-  formConfig.elements.minimo.focus();
+  Globos.enfocar(formConfig.elements.minimo);
 }
 
 function verHistorial(e) {
@@ -468,8 +453,9 @@ function crearFilaExistencia(e) {
   return tr;
 }
 
-async function cargarExistencias() {
-  avisar(mensajeExistencias, 'Cargando…', 'cargando');
+async function cargarExistencias(silencioso = false) {
+  if (!silencioso) iniciarCarga();
+  let huboError = false;
   try {
     const params = new URLSearchParams({ pagina: paginaEx, limite: LIMITE });
     const f = formFiltroEx.elements;
@@ -478,29 +464,40 @@ async function cargarExistencias() {
 
     const r = await api('/api/inventario/existencias?' + params.toString());
     if (!r.ok) {
-      avisar(mensajeExistencias, r.datos.msg || 'No se pudieron cargar las existencias.', 'error');
+      huboError = true;
+      Aviso.mostrar(r.datos.msg || 'No se pudieron cargar las existencias.');
       return;
     }
     const { datos, total, paginas } = r.datos;
     if (!datos.length && paginaEx > 1 && paginas > 0) {
       paginaEx = paginas;
-      return cargarExistencias();
+      return cargarExistencias(silencioso);
     }
     tablaExistencias.innerHTML = '';
     for (const e of datos) tablaExistencias.appendChild(crearFilaExistencia(e));
-    avisar(mensajeExistencias, total ? '' : 'No hay existencias que coincidan.');
+    if (!total) filaVacia(tablaExistencias, 6, 'No hay existencias que coincidan.');
     pintarPaginacion('Ex', paginaEx, paginas, total, total === 1 ? 'registro' : 'registros');
   } catch (error) {
-    avisar(mensajeExistencias, 'No se pudo conectar con el servidor. Intenta de nuevo.', 'error');
+    huboError = true;
+    Aviso.mostrar(ERROR_RED);
+  } finally {
+    if (!silencioso) terminarCarga(huboError);
   }
 }
 
 // ---------- Diálogo de mínimo y ubicación ----------
+// Los errores salen en un globo junto al campo, que es lo que el usuario está corrigiendo
+const minimoValido = (c) => c.value === '' || (Number.isInteger(Number(c.value)) && Number(c.value) >= 0 && Number(c.value) <= 100000);
+const TEXTO_MINIMO = 'Escribe un número entero de 0 a 100,000, o déjalo vacío.';
+
+Globos.vincular(formConfig.elements.minimo, { valido: minimoValido, texto: TEXTO_MINIMO });
 
 formConfig.addEventListener('submit', async (evento) => {
   evento.preventDefault();
   if (!existenciaConfig) return;
   const f = formConfig.elements;
+  if (!Globos.validar([{ campo: f.minimo, valido: minimoValido, texto: TEXTO_MINIMO }])) return;
+
   const datos = {
     minimo: f.minimo.value === '' ? null : Number(f.minimo.value), // vacío = usar el del producto
     ubicacion: f.ubicacion.value.trim()
@@ -508,14 +505,15 @@ formConfig.addEventListener('submit', async (evento) => {
   try {
     const r = await api('/api/inventario/existencias/' + existenciaConfig._id, 'PUT', datos);
     if (!r.ok) {
-      avisar(mensajeConfig, r.datos.msg || 'No se pudo guardar.', 'error');
+      Globos.mostrar(f.minimo, r.datos.msg || 'No se pudo guardar.');
       return;
     }
     dialogoConfig.close();
-    await Promise.all([cargarExistencias(), cargarResumen()]);
-    avisar(mensajeExistencias, 'Mínimo y ubicación guardados.', 'ok');
+    Aviso.mostrar('Mínimo y ubicación guardados.');
+    cargarExistencias(true);
+    cargarResumen();
   } catch (error) {
-    avisar(mensajeConfig, 'No se pudo conectar con el servidor. Intenta de nuevo.', 'error');
+    Globos.mostrar(f.minimo, ERROR_RED);
   }
 });
 
@@ -576,8 +574,9 @@ function crearFilaMovimiento(m) {
   return tr;
 }
 
-async function cargarMovimientos() {
-  avisar(mensajeMovimientos, 'Cargando…', 'cargando');
+async function cargarMovimientos(silencioso = false) {
+  if (!silencioso) iniciarCarga();
+  let huboError = false;
   try {
     const params = new URLSearchParams({ pagina: paginaMov, limite: LIMITE });
     const f = formFiltroMov.elements;
@@ -586,35 +585,36 @@ async function cargarMovimientos() {
 
     const r = await api('/api/inventario/movimientos?' + params.toString());
     if (!r.ok) {
-      avisar(mensajeMovimientos, r.datos.msg || 'No se pudo cargar el historial.', 'error');
+      huboError = true;
+      Aviso.mostrar(r.datos.msg || 'No se pudo cargar el historial.');
       return;
     }
     const { datos, total, paginas } = r.datos;
     if (!datos.length && paginaMov > 1 && paginas > 0) {
       paginaMov = paginas;
-      return cargarMovimientos();
+      return cargarMovimientos(silencioso);
     }
     tablaMovimientos.innerHTML = '';
     for (const m of datos) tablaMovimientos.appendChild(crearFilaMovimiento(m));
-    avisar(mensajeMovimientos, total ? '' : 'No hay movimientos que coincidan.');
+    if (!total) filaVacia(tablaMovimientos, 7, 'No hay movimientos que coincidan.');
     pintarPaginacion('Mov', paginaMov, paginas, total, total === 1 ? 'movimiento' : 'movimientos');
   } catch (error) {
-    avisar(mensajeMovimientos, 'No se pudo conectar con el servidor. Intenta de nuevo.', 'error');
+    huboError = true;
+    Aviso.mostrar(ERROR_RED);
+  } finally {
+    if (!silencioso) terminarCarga(huboError);
   }
 }
 
 // ---------- Eventos ----------
 
-$('selectorTipo').addEventListener('change', () => {
-  avisar(mensajeForm, '');
-  ajustarFormulario();
-});
-form.elements.motivo.addEventListener('change', revisarCampoCita);
-form.elements.sucursalId.addEventListener('change', () => {
+$('selectorTipo').addEventListener('change', ajustarFormulario);
+campos.motivo.addEventListener('change', revisarCampoCita);
+campos.sucursalId.addEventListener('change', () => {
   mostrarExistenciaActual();
   revisarCampoCita();
 });
-form.elements.productoId.addEventListener('change', mostrarExistenciaActual);
+campos.productoId.addEventListener('change', mostrarExistenciaActual);
 
 // Enter en la búsqueda de producto busca, no envía el movimiento
 buscarProducto.addEventListener('keydown', (e) => {
@@ -641,6 +641,13 @@ $('btnSiguienteEx').addEventListener('click', () => { paginaEx++; cargarExistenc
 
 formFiltroMov.addEventListener('submit', (evento) => {
   evento.preventDefault();
+  const f = formFiltroMov.elements;
+  const fechasValidas = Globos.validar([{
+    campo: f.hasta,
+    valido: (c) => !f.desde.value || !c.value || c.value >= f.desde.value,
+    texto: 'La fecha final debe ser igual o posterior a la inicial.'
+  }]);
+  if (!fechasValidas) return;
   paginaMov = 1;
   cargarMovimientos();
 });
@@ -658,11 +665,7 @@ $('btnSiguienteMov').addEventListener('click', () => { paginaMov++; cargarMovimi
 
 async function iniciar() {
   ajustarFormulario();
-  try {
-    await Promise.all([cargarSucursales(), cargarCategorias()]);
-  } catch (error) {
-    avisar(mensajeForm, 'No se pudo conectar con el servidor. Intenta de nuevo.', 'error');
-  }
+  await Promise.all([cargarSucursales(), cargarCategorias()]);
   revisarCampoCita();
   buscarProductos();
   cargarResumen();
@@ -670,4 +673,7 @@ async function iniciar() {
   cargarMovimientos();
 }
 
-if (sesion) iniciar();
+if (sesion) {
+  iniciarEncabezado(sesion);
+  iniciar();
+}

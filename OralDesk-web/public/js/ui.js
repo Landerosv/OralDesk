@@ -24,6 +24,7 @@ const Aviso = (() => {
     caja.className = 'aviso';
     caja.setAttribute('role', 'status');
     caja.setAttribute('aria-live', 'polite'); // los lectores de pantalla lo anuncian
+    caja.setAttribute('popover', 'manual');
     document.body.appendChild(caja);
     return caja;
   }
@@ -53,6 +54,9 @@ const Aviso = (() => {
 
     timerEntrada = setTimeout(() => {
       caja.textContent = texto;
+      if (caja.showPopover) {
+        try { if (caja.matches(':popover-open')) caja.hidePopover(); caja.showPopover(); } catch (e) { /* sin soporte */ }
+      }
       void caja.offsetWidth; // fuerza al navegador a "ver" el estado oculto para que anime
       caja.classList.add('visible');
       visible = true;
@@ -230,4 +234,247 @@ const Globos = (() => {
   }
 
   return { mostrar, ocultar, programar, enfocar, vincular, validar, ESPERA_TECLEO_MS, ESPERA_ENFOQUE_MS };
+})();
+
+// ==========================================================
+// Esqueletos de carga ("skeleton")
+// Se pintan mientras llegan los datos; el contenido real los reemplaza solo.
+// Estilos: sección "Esqueletos de carga" de app.css
+//
+//   Esqueleto.tabla(tbody, 6, columnas)       filas fantasma en una tabla
+//   Esqueleto.lista(ul, 4, (i) => elemento)   elementos fantasma en una lista
+//   Esqueleto.barra('60%', '1rem')            una barra suelta
+//   Esqueleto.texto(elemento, '2.5em')        barra dentro de una cifra o un texto
+// ==========================================================
+const Esqueleto = (() => {
+  // Cada fila usa un ancho distinto para que no parezca una cuadrícula perfecta
+  const VARIACION = [1, .85, .95, .75, .9, .8];
+
+  // Una barra gris animada. ancho y alto son texto CSS ('55%', '1rem'); extra = clases opcionales
+  function barra(ancho, alto, extra = '') {
+    const b = document.createElement('span');
+    b.className = ('skeleton skeleton-barra ' + extra).trim();
+    if (ancho) b.style.width = ancho;
+    if (alto) b.style.height = alto;
+    return b;
+  }
+
+  // Tabla fantasma. Una entrada por columna:
+  //   { ancho: 9 }                  barra de 9 rem
+  //   { ancho: 9, lineas: 2 }       dos líneas (por ejemplo, nombre y código)
+  //   { ancho: 3.5, clase: 'num' }  la celda lleva esa clase (alineación a la derecha)
+  //   { circulos: 2 }               dos botones redondos (acciones)
+  function tabla(tbody, filas, columnas) {
+    tbody.replaceChildren();
+    for (let i = 0; i < filas; i++) {
+      const factor = VARIACION[i % VARIACION.length];
+      const tr = document.createElement('tr');
+      tr.className = 'esqueleto-fila';
+      tr.setAttribute('aria-hidden', 'true'); // los lectores de pantalla las ignoran
+
+      for (const col of columnas) {
+        const td = document.createElement('td');
+        if (col.clase) td.className = col.clase;
+
+        if (col.circulos) {
+          const grupo = document.createElement('div');
+          grupo.className = 'esqueleto-circulos';
+          for (let c = 0; c < col.circulos; c++) {
+            const circulo = document.createElement('span');
+            circulo.className = 'skeleton skeleton-redondo';
+            grupo.appendChild(circulo);
+          }
+          td.appendChild(grupo);
+        } else {
+          for (let l = 0; l < (col.lineas || 1); l++) {
+            const ancho = col.ancho * factor * (l ? .6 : 1); // la segunda línea es más corta
+            td.appendChild(barra(ancho.toFixed(2) + 'rem', l ? '.75rem' : ''));
+          }
+        }
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+  }
+
+  // Lista fantasma: crearItem(i) devuelve el elemento que va dentro de cada <li>
+  function lista(ul, cantidad, crearItem) {
+    ul.replaceChildren();
+    for (let i = 0; i < cantidad; i++) {
+      const li = document.createElement('li');
+      li.setAttribute('aria-hidden', 'true');
+      li.appendChild(crearItem(i));
+      ul.appendChild(li);
+    }
+  }
+
+    // Barra dentro de un texto: sirve para una cifra o un contador que todavía no llega.
+  // El ancho lo define el CSS del contexto; al poner el texto real con textContent, la barra desaparece sola.
+  function texto(elemento, ancho) {
+    const b = document.createElement('span');
+    b.className = 'skeleton skeleton-texto';
+    if (ancho) b.style.width = ancho;
+    elemento.replaceChildren(b);
+  }
+
+  return { barra, tabla, lista, texto };
+})();
+
+// ==========================================================
+// Encabezado compartido de las pantallas internas
+// Cada pantalla lo llama con su sesión:  if (sesion) iniciarEncabezado(sesion);
+// ==========================================================
+
+function iniciarEncabezado(sesion) {
+  const usuario = sesion.usuario;
+  const nombre = usuario.nombre || '';
+  const iniciales = nombre.trim().split(/\s+/).slice(0, 2).map((p) => p.charAt(0).toUpperCase()).join('');
+
+  document.getElementById('avatarIniciales').textContent = iniciales || '?';
+  document.getElementById('menuNombre').textContent = nombre;
+  document.getElementById('menuRol').textContent = usuario.rol || '';
+
+  // Reportes y Usuarios solo para el propietario
+  const esPropietario = usuario.rol === 'propietario';
+  document.getElementById('enlaceReportes').hidden = !esPropietario;
+  document.getElementById('enlaceUsuarios').hidden = !esPropietario;
+
+  // Menús desplegables: uno abierto a la vez
+  const menus = [...document.querySelectorAll('.app-header .desplegable')];
+
+  function cerrar(menu) {
+    menu.classList.remove('abierto');
+    menu.querySelector('.desplegable-btn').setAttribute('aria-expanded', 'false');
+  }
+
+  for (const menu of menus) {
+    const boton = menu.querySelector('.desplegable-btn');
+    boton.addEventListener('click', () => {
+      const estabaAbierto = menu.classList.contains('abierto');
+      menus.forEach(cerrar);
+      if (!estabaAbierto) {
+        menu.classList.add('abierto');
+        boton.setAttribute('aria-expanded', 'true');
+      }
+    });
+  }
+
+  // Clic fuera o Escape cierran los menús
+  document.addEventListener('click', (e) => {
+    for (const menu of menus) if (!menu.contains(e.target)) cerrar(menu);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const abierto = menus.find((m) => m.classList.contains('abierto'));
+    if (!abierto) return;
+    cerrar(abierto);
+    abierto.querySelector('.desplegable-btn').focus();
+  });
+}
+
+// ==========================================================
+// Utilidades de tablas y formularios (Inventario y Catálogo)
+// ==========================================================
+
+// Se envuelve en una función y se publica en window: así otras pantallas pueden
+// declarar sus propios const $, dinero, LIMITE… sin chocar con estos nombres.
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  const ERROR_RED = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+  const LIMITE = 20; // filas por página
+
+  const CATEGORIAS = {
+    material: 'Material', instrumental: 'Instrumental', medicamento: 'Medicamento', desechable: 'Desechable',
+    limpieza: 'Limpieza', oficina: 'Oficina', otro: 'Otro'
+  };
+
+  const dinero = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
+
+  // ---------- Aviso de "Cargando…" ----------
+  // Varias cargas pueden correr a la vez: el aviso se quita cuando termina la última,
+  // salvo que alguna haya fallado (el mensaje de error se queda).
+  let cargasEnCurso = 0;
+  let cargaConError = false;
+
+  function iniciarCarga() {
+    if (cargasEnCurso === 0) cargaConError = false;
+    cargasEnCurso++;
+    Aviso.cargando('Cargando…');
+  }
+
+  function terminarCarga(conError = false) {
+    if (conError) cargaConError = true;
+    cargasEnCurso--;
+    if (cargasEnCurso === 0 && !cargaConError) Aviso.ocultar();
+  }
+
+  // ---------- Selects y tablas ----------
+
+  // new Option() pone el texto como texto, nunca como HTML
+  function llenarSelect(select, opciones, primera) {
+    const anterior = select.value;
+    select.innerHTML = '';
+    if (primera) select.appendChild(new Option(primera, ''));
+    for (const o of opciones) select.appendChild(new Option(o.texto, o.valor));
+    if ([...select.options].some((o) => o.value === anterior)) select.value = anterior;
+  }
+
+  function crearBoton(texto, alHacerClic, clase = 'boton discreto') {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = clase;
+    b.textContent = texto;
+    b.addEventListener('click', alHacerClic);
+    return b;
+  }
+
+  // contenido puede ser texto o un elemento (insignia, dos líneas, botones)
+  function crearCelda(tr, contenido, clase) {
+    const td = document.createElement('td');
+    if (clase) td.className = clase;
+    if (contenido instanceof Node) td.appendChild(contenido);
+    else td.textContent = contenido; // texto, nunca HTML
+    tr.appendChild(td);
+    return td;
+  }
+
+  // Texto principal con una línea secundaria debajo (por ejemplo, nombre y código)
+  function dosLineas(principal, secundaria) {
+    const fragmento = document.createDocumentFragment();
+    const linea = document.createElement('span');
+    linea.textContent = principal;
+    fragmento.appendChild(linea);
+    if (secundaria) {
+      const sub = document.createElement('span');
+      sub.className = 'sub';
+      sub.textContent = secundaria;
+      fragmento.appendChild(sub);
+    }
+    return fragmento;
+  }
+
+  // Fila que ocupa todo el ancho cuando no hay resultados
+  function filaVacia(tbody, columnas, texto) {
+    const tr = document.createElement('tr');
+    crearCelda(tr, texto, 'vacio').colSpan = columnas;
+    tbody.appendChild(tr);
+  }
+
+  // Los ids llevan el prefijo de la tabla: contadorEx, paginacionEx, infoPaginaEx, btnAnteriorEx, btnSiguienteEx
+  // Si todo cabe en una página, la paginación se oculta
+  function pintarPaginacion(prefijo, pagina, paginas, total, nombre) {
+    $('contador' + prefijo).textContent = total ? total + ' ' + nombre : '';
+    $('paginacion' + prefijo).hidden = paginas <= 1;
+    $('infoPagina' + prefijo).textContent = 'Página ' + pagina + ' de ' + paginas;
+    $('btnAnterior' + prefijo).disabled = pagina <= 1;
+    $('btnSiguiente' + prefijo).disabled = pagina >= paginas;
+  }
+
+  Object.assign(window, {
+    $, ERROR_RED, LIMITE, CATEGORIAS, dinero,
+    iniciarCarga, terminarCarga, llenarSelect, crearBoton, crearCelda,
+    dosLineas, filaVacia, pintarPaginacion
+  });
 })();

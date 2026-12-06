@@ -1,0 +1,215 @@
+/* =========================================================
+   OralDesk - productos.css  (solo productos.html, el Catálogo)
+   Orden de carga: estilos.css → app.css → productos.css
+   ========================================================= */
+
+/* ---------- Encabezado de la lista con el botón ---------- */
+.panel-cab.con-accion {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .6rem 1rem;
+}
+
+.panel-cab-der {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+}
+
+/* ---------- Botones de ícono (con texto al pasar el mouse) ---------- */
+.app .icono-btn {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    color: var(--gris-600);
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color .15s, color .15s, transform .1s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.app .icono-btn svg {
+    width: 1.15rem;
+    height: 1.15rem;
+}
+
+.app .icono-btn:not(:disabled):active {
+    color: var(--azul-900);
+    background: var(--azul-100);
+    transform: scale(.94);
+}
+
+.app .icono-btn:focus-visible {
+    outline: 3px solid var(--azul-300);
+    outline-offset: 1px;
+}
+
+/* Texto que aparece arriba del botón */
+.app .icono-btn::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    right: 0;
+    z-index: 5;
+    padding: .35rem .65rem;
+    font-size: .8rem;
+    font-weight: 400;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--azul-900);
+    background: var(--blanco);
+    border: 1px solid #e3e9f1;
+    border-radius: 8px;
+    box-shadow: 0 6px 16px rgba(22, 49, 79, .16);
+    opacity: 0;
+    transform: translateY(3px);
+    pointer-events: none;
+    transition: opacity .15s ease, transform .15s ease;
+}
+
+.app .icono-btn:focus-visible::after {
+    opacity: 1;
+    transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .app .icono-btn:hover {
+        color: var(--azul-900);
+        background: var(--azul-100);
+    }
+
+    .app .icono-btn:hover::after {
+        opacity: 1;
+        transform: none;
+        transition-delay: .15s;   /* pequeña pausa para que no salte al cruzar la tabla */
+    }
+}
+
+/* ---------- Buscador con la lupa dentro del recuadro ---------- */
+.app .buscador {
+    position: relative;
+    flex: 1 1 12rem;
+    min-width: 10rem;
+}
+
+.app .filtros .buscador .buscar {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    padding-right: 2.9rem;   /* deja espacio para la lupa */
+}
+
+/* Quita la "x" que Chrome y Safari dibujan dentro de los campos de búsqueda */
+.buscador input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+}
+
+.app .buscador .icono-btn {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: .3rem;
+    width: 2rem;
+    height: 2rem;
+    margin: auto 0;
+    color: var(--azul-700);
+}
+
+/* El texto "Buscar" sale debajo de la lupa */
+.app .buscador .icono-btn::after {
+    top: calc(100% + 6px);
+    bottom: auto;
+    transform: translateY(-3px);
+}
+
+.app .buscador .icono-btn:focus-visible::after {
+    transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .app .buscador .icono-btn:hover::after {
+        transform: none;
+    }
+}
+
+/* ---------- Tabla de productos ---------- */
+.tabla-scroll.tabla-productos table {
+    min-width: 58rem;
+}
+
+/* Descripción recortada a 2 líneas */
+.desc-celda {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    min-width: 9rem;
+    max-width: 18rem;
+    font-size: .8125rem;
+    line-height: 1.4;
+    color: var(--gris-600);
+}
+
+.tabla-productos .acciones {
+    flex-wrap: nowrap;
+    gap: .1rem;
+}
+
+/* ---------- Diálogo de agregar / editar ---------- */
+dialog.dialogo.dialogo-form {
+    width: min(34rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+}
+
+.rejilla-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1.1rem;
+}
+
+.rejilla-form .completo {
+    grid-column: 1 / -1;
+}
+
+.dialogo-form .campo {
+    margin-bottom: 0;
+}
+
+.dialogo-form .acciones-dialogo {
+    margin-top: 1.5rem;
+}
+
+/* La primera columna no se aprieta de más cuando un nombre es largo */
+.tabla-productos th:first-child,
+.tabla-productos td:first-child {
+    min-width: 11rem;
+}
+
+/* ---------- Pantallas chicas ---------- */
+@media (max-width: 480px) {
+    .rejilla-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dialogo-form .acciones-dialogo .boton {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+/* ---------- Movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .app .icono-btn:not(:disabled):active {
+        transform: none;
+    }
+}

@@ -1,0 +1,358 @@
+/* =========================================================
+   OralDesk - inventario.css  (solo inventario.html)
+   Orden de carga: estilos.css → app.css → inventario.css
+   ========================================================= */
+
+/* ---------- Indicadores del resumen ---------- */
+.indicadores {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+.indicador {
+    display: block;
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+}
+
+.indicador strong {
+    margin-bottom: .3rem;
+}
+
+.indicador-pie {
+    min-height: 1.5rem;
+    font-size: .82rem;
+    color: var(--gris-600);
+}
+
+button.indicador {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button.indicador:not(:disabled):active {
+    transform: scale(.985);
+}
+
+button.indicador:disabled {
+    cursor: default;
+}
+
+/* ---------- Detalle desplegable (por sucursal y más usados) ---------- */
+.detalle {
+    padding: .9rem 1.3rem;
+}
+
+.detalle[open] {
+    padding-bottom: 1.3rem;
+}
+
+.detalle > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .2rem 0;
+    font-size: .93rem;
+    font-weight: 500;
+    color: var(--azul-700);
+    list-style: none;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.detalle > summary::-webkit-details-marker {
+    display: none;
+}
+
+.detalle > summary::before {
+    content: "";
+    width: .45rem;
+    height: .45rem;
+    border-right: 1.6px solid currentColor;
+    border-bottom: 1.6px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform .2s var(--ease-out);
+}
+
+.detalle[open] > summary::before {
+    transform: rotate(45deg);
+}
+
+.detalle-cuerpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+.subtitulo-lista {
+    margin: 0 0 .75rem;
+    font-size: .875rem;
+    font-weight: 600;
+    color: var(--gris-900);
+}
+
+.lista-simple {
+    display: grid;
+    gap: .6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lista-simple li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: .875rem;
+}
+
+.lista-simple .cantidad {
+    color: var(--gris-600);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* ---------- Formulario de movimientos ---------- */
+.rejilla {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.rejilla .completo {
+    grid-column: 1 / -1;
+}
+
+.rejilla .doble {
+    grid-column: span 2;
+}
+
+/* Búsqueda de producto: campo + botón en una línea */
+.fila-busqueda {
+    display: flex;
+    gap: .5rem;
+}
+
+.fila-busqueda .entrada {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Lo que hay del producto: la línea queda reservada para que nada se mueva */
+.nota-campo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .5rem;
+    min-height: 1.5rem;
+    margin: 0;
+    font-size: .8125rem;
+    color: var(--gris-600);
+}
+
+.form-pie {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .6rem;
+    margin-top: 1.25rem;
+}
+
+/* Control segmentado (tipo de movimiento) */
+.segmentos {
+    min-width: 0;
+    max-width: 34rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    border: 0;
+}
+
+.segmentos-opciones {
+    --segmentos: 4;
+    --indice: 0;
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--relleno-suave);
+}
+
+.segmentos-opciones label {
+    position: relative;
+    z-index: 1;
+    cursor: pointer;
+}
+
+.segmentos-opciones input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.segmentos-opciones span {
+    display: block;
+    padding: .5rem .25rem;
+    border-radius: 999px;
+    font-size: .9rem;
+    font-weight: 500;
+    text-align: center;
+    color: var(--gris-600);
+    transition: color .15s;
+}
+
+.segmentos-opciones input:checked + span {
+    color: var(--azul-900);
+    background: var(--blanco);
+    box-shadow: 0 1px 3px rgba(22, 49, 79, .14);
+}
+
+.segmentos-opciones input:focus-visible + span {
+    outline: 3px solid var(--azul-300);
+    outline-offset: 1px;
+}
+
+.segmentos .ayuda {
+    margin-top: .6rem;
+}
+
+/* Con :has() una sola pieza blanca se desliza a la opción elegida */
+@supports selector(:has(*)) {
+    .segmentos-opciones input:checked + span {
+        background: none;
+        box-shadow: none;
+    }
+
+    .segmentos-opciones::before {
+        content: "";
+        position: absolute;
+        top: 3px;
+        bottom: 3px;
+        left: 3px;
+        width: calc((100% - 6px) / var(--segmentos));
+        border-radius: 999px;
+        background: var(--blanco);
+        box-shadow: 0 1px 3px rgba(22, 49, 79, .14);
+        transform: translateX(calc(var(--indice) * 100%));
+        transition: transform .2s var(--ease-out);
+    }
+
+    .segmentos-opciones:not(:has(> label:nth-child(4))) {
+        --segmentos: 3;
+    }
+
+    .segmentos-opciones:has(> label:nth-child(2) input:checked) {
+        --indice: 1;
+    }
+
+    .segmentos-opciones:has(> label:nth-child(3) input:checked) {
+        --indice: 2;
+    }
+
+    .segmentos-opciones:has(> label:nth-child(4) input:checked) {
+        --indice: 3;
+    }
+}
+
+/* ---------- Filtros del historial (fechas) ---------- */
+.app .filtros .campo {
+    gap: .25rem;
+}
+
+.app .filtros input[type="date"].entrada {
+    width: auto;
+}
+
+.app .filtros .globo {
+    width: max-content;
+    max-width: 18rem;
+}
+
+/* Filtro activo con botón para quitarlo */
+.chip-filtro {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    max-width: 100%;
+    margin: 0 0 .75rem;
+    padding: .2rem .25rem .2rem .75rem;
+    border-radius: 999px;
+    font-size: .8125rem;
+    font-weight: 500;
+    color: var(--azul-800);
+    background: var(--azul-100);
+}
+
+.chip-filtro button {
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    font-size: 1.05rem;
+    line-height: 1;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .chip-filtro button:hover {
+        background: rgba(36, 80, 125, .12);
+    }
+}
+
+/* ---------- Pantallas chicas ---------- */
+@media (min-width: 900px) {
+    .detalle-cuerpo {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 900px) {
+    .indicadores {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .indicadores .indicador:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .rejilla {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .rejilla {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .rejilla .doble {
+        grid-column: auto;
+    }
+
+    .indicador strong {
+        font-size: 1.7rem;
+    }
+
+    .form-pie .boton {
+        flex: 1;
+    }
+}
+
+/* ---------- Movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+    button.indicador:not(:disabled):active,
+    button.indicador:not(:disabled):hover {
+        transform: none;
+    }
+}

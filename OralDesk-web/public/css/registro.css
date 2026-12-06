@@ -1,4 +1,7 @@
-/* El mismo fondo y la misma tarjeta sirven para olvide.html y restablecer.html. */
+/* =====================================================================
+   OralDesk - Estilos para registro.html olvide.html y restablecer.html.
+   Orden de carga: estilos.css → registro.css
+   ===================================================================== */
 
 body.registro {
     height: auto;
@@ -239,12 +242,154 @@ body.registro {
     margin: 1rem 0 0;
 }
 
+/* Pantallas cortas (olvide.html, restablecer.html) */
+/* dvh = alto real visible (en celular, 100vh incluye la barra del navegador y provoca scroll) */
+body.una-pantalla,
+body.una-pantalla .registro-pantalla {
+    min-height: 100vh;       /* respaldo para navegadores viejos */
+    min-height: 100dvh;
+}
+
+.una-pantalla .registro-main {
+    align-items: center;     /* centra el contenido en vertical */
+    padding-bottom: 2rem;
+}
+.una-pantalla .registro-intro { padding-top: 0; }
+
+/* Lista numerada de pasos (misma idea visual que .beneficios) */
+.pasos {
+    list-style: none;
+    counter-reset: paso;
+    margin: 2rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: .85rem;
+}
+.pasos li {
+    counter-increment: paso;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    color: var(--blanco);
+}
+.pasos li::before {
+    content: counter(paso);
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: .8rem;
+    font-weight: 500;
+    background: rgba(255, 255, 255, .16);
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 50%;
+}
+
+.confirmacion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .9rem;
+    padding: .5rem 0;
+    text-align: center;
+    animation: aparecer .35s cubic-bezier(.23, 1, .32, 1);
+}
+
+.confirmacion .sobre {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: .3rem;
+    color: var(--azul-700);
+    background: var(--azul-100);
+    border-radius: 50%;
+}
+.confirmacion .sobre svg { width: 1.9rem; height: 1.9rem; }
+
+.confirmacion h2 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 500;
+    color: var(--gris-900);
+    outline: none;
+}
+.confirmacion p {
+    margin: 0;
+    font-size: .95rem;
+    line-height: 1.5;
+    color: var(--gris-600);
+}
+.confirmacion strong {
+    font-weight: 500;
+    color: var(--gris-900);
+    overflow-wrap: anywhere;   /* correos largos no se salen de la tarjeta */
+}
+
+.btn-azul {
+    display: inline-block;
+    margin-top: .6rem;
+    padding: .8rem 1.5rem;
+    font-weight: 500;
+    color: var(--blanco);
+    text-decoration: none;
+    background: var(--azul-700);
+    border-radius: var(--radio);
+    transition: background-color .15s;
+}
+.btn-azul:hover { background: var(--azul-800); color: var(--blanco); }
+
+.confirmacion .enlace-btn {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    font-size: .9rem;
+    color: var(--azul-700);
+    background: none;
+    border: 0;
+    box-shadow: none;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Ícono de advertencia (enlace no válido) */
+.confirmacion .sobre.alerta {
+    color: var(--error-texto);
+    background: var(--error-fondo);
+}
+
+/* Enlace pequeño debajo del botón del formulario */
+.registro-form .pie-form {
+    margin: 1.2rem 0 0;
+    font-size: .9rem;
+    text-align: center;
+    color: var(--gris-600);
+}
+.registro-form .pie-form a { color: var(--azul-700); }
+
 /* ---------- Responsive ---------- */
+@keyframes aparecer {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .confirmacion { animation: none; }
+}
+
+@media (max-height: 640px) {
+    .una-pantalla .pasos { display: none; }
+    .una-pantalla .registro-intro h1 { font-size: clamp(2rem, 4.5vw, 3rem); }
+    .una-pantalla .beneficios { display: none; }
+}
+
 @media (max-width: 900px) {
     .registro-main { grid-template-columns: 1fr; gap: 2rem; }
     .registro-intro { padding-top: 0; }
     .registro-intro h1 { max-width: none; font-size: clamp(2.2rem, 9vw, 3rem); }
     .beneficios { display: none; }
+    .pasos { display: none; }
 }
 @media (max-width: 520px) {
     .fila-doble { grid-template-columns: 1fr; }

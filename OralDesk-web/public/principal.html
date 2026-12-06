@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OralDesk - Panel</title>
   <link rel="stylesheet" href="css/estilos.css">
-  <link rel="stylesheet" href="css/panel.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/principal.css">
 </head>
 <body class="app">
 
@@ -81,26 +82,58 @@
     </section>
 
     <section class="stats">
-      <a class="tarjeta-panel stat" href="citas.html" id="statCitas"><small>Citas de hoy</small><strong>—</strong><span>en la agenda</span></a>
-      <a class="tarjeta-panel stat" href="pacientes.html" id="statPacientes"><small>Pacientes activos</small><strong>—</strong><span>registrados</span></a>
-      <a class="tarjeta-panel stat" href="saldos.html" id="statSaldos"><small>Saldos pendientes</small><strong>—</strong><span>por cobrar</span></a>
-      <a class="tarjeta-panel stat" href="inventario.html" id="statStock"><small>Stock bajo</small><strong>—</strong><span>productos por reponer</span></a>
+      <a class="tarjeta-panel stat" href="citas.html" id="statCitas">
+        <small>Citas de hoy</small>
+        <strong>
+          <span class="skeleton skeleton-texto"></span>
+        </strong>
+        <span>
+          <span class="skeleton skeleton-texto"></span>
+        </span>
+      </a>
+      <a class="tarjeta-panel stat" href="pacientes.html" id="statPacientes">
+        <small>Pacientes activos</small>
+        <strong>
+          <span class="skeleton skeleton-texto"></span>
+        </strong>
+        <span>
+          <span class="skeleton skeleton-texto"></span>
+        </span>
+      </a>
+      <a class="tarjeta-panel stat" href="saldos.html" id="statSaldos">
+        <small>Saldos pendientes</small>
+        <strong>
+          <span class="skeleton skeleton-texto"></span>
+        </strong>
+        <span>
+          <span class="skeleton skeleton-texto"></span>
+        </span>
+      </a>
+      <a class="tarjeta-panel stat" href="inventario.html" id="statStock">
+        <small>Stock bajo</small>
+        <strong>
+          <span class="skeleton skeleton-texto"></span>
+        </strong>
+        <span>
+          <span class="skeleton skeleton-texto"></span>
+        </span>
+      </a> 
     </section>
 
     <div class="paneles">
       <section class="tarjeta-panel">
         <div class="panel-cab"><h2>Próximas citas</h2><a href="citas.html">Ver todas</a></div>
-        <ul class="lista" id="listaCitas"><li class="vacio">Cargando…</li></ul>
+        <ul class="lista lista-lineas" id="listaCitas"></ul>
       </section>
 
       <div class="columna">
         <section class="tarjeta-panel">
           <div class="panel-cab"><h2>Saldos pendientes</h2><a href="saldos.html">Ver todos</a></div>
-          <ul class="lista" id="listaSaldos"><li class="vacio">Cargando…</li></ul>
+          <ul class="lista" id="listaSaldos"></ul>
         </section>
         <section class="tarjeta-panel">
           <div class="panel-cab"><h2>Inventario bajo</h2><a href="inventario.html">Ver inventario</a></div>
-          <ul class="lista" id="listaStock"><li class="vacio">Cargando…</li></ul>
+          <ul class="lista lista-multilinea" id="listaStock"></ul>
         </section>
       </div>
     </div>
