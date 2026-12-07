@@ -63,7 +63,7 @@ form.addEventListener('submit', async (evento) => {
     const datos = await respuesta.json().catch(() => ({}));
 
     if (!respuesta.ok) {
-      Aviso.mostrar(datos.msg || 'No se pudo cambiar la contraseña.');
+      Aviso.mostrar(datos.msg || 'No se pudo cambiar la contraseña');
       return; // el formulario conserva lo escrito para que corrija
     }
 
@@ -73,8 +73,8 @@ form.addEventListener('submit', async (evento) => {
     mostrarVista(vistaExito);
   } catch (error) {
     Aviso.mostrar(error.name === 'AbortError'
-      ? 'El servidor tardó demasiado en responder. Intenta de nuevo.'
-      : 'No se pudo conectar con el servidor. Intenta de nuevo.');
+      ? 'El servidor tardó demasiado en responder · Intenta de nuevo'
+      : 'No se pudo conectar con el servidor · Intenta de nuevo');
   } finally {
     clearTimeout(temporizador);
     if (!guardado) {

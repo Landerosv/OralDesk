@@ -23,12 +23,12 @@ async function enviar(boton, mensajeEl, peticion, alExito) {
   try {
     const r = await peticion();
     if (!r.ok) {
-      mensajeEl.textContent = r.datos.msg || 'No se pudo guardar.';
+      mensajeEl.textContent = r.datos.msg || 'No se pudo guardar';
       return; // el formulario conserva lo escrito
     }
     await alExito(r.datos);
   } catch (error) {
-    mensajeEl.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    mensajeEl.textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
   } finally {
     boton.disabled = false;
   }
@@ -40,7 +40,7 @@ async function cargarCuenta() {
   try {
     const r = await api('/api/cuenta');
     if (!r.ok) {
-      mensajeGeneral.textContent = r.datos.msg || 'No se pudieron cargar tus datos.';
+      mensajeGeneral.textContent = r.datos.msg || 'No se pudieron cargar tus datos';
       return;
     }
     const { usuario, organizacion } = r.datos;
@@ -54,7 +54,7 @@ async function cargarCuenta() {
     formClinica.elements.nombre.value = organizacion.nombre;
     mensajeGeneral.textContent = '';
   } catch (error) {
-    mensajeGeneral.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    mensajeGeneral.textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
   }
 }
 
@@ -73,7 +73,7 @@ formPerfil.addEventListener('submit', (evento) => {
       formPerfil.elements.nombre.value = respuesta.nombre;
       formPerfil.elements.esDentista.checked = respuesta.esDentista;
       document.getElementById('datoDentista').textContent = respuesta.esDentista ? 'Sí' : 'No';
-      document.getElementById('mensajePerfil').textContent = 'Perfil actualizado.';
+      document.getElementById('mensajePerfil').textContent = 'Perfil actualizado';
     }
   );
 });
@@ -85,7 +85,7 @@ formPassword.addEventListener('submit', (evento) => {
   const mensajeEl = document.getElementById('mensajePassword');
 
   if (c.nueva.value !== c.nueva2.value) {
-    mensajeEl.textContent = 'Las contraseñas nuevas no coinciden.';
+    mensajeEl.textContent = 'Las contraseñas nuevas no coinciden';
     c.nueva2.focus();
     return;
   }
@@ -125,7 +125,7 @@ formClinica.addEventListener('submit', (evento) => {
     (datos) => {
       formClinica.elements.nombre.value = datos.nombre;
       document.getElementById('datoClinica').textContent = datos.nombre;
-      document.getElementById('mensajeClinica').textContent = 'Nombre de la clínica actualizado.';
+      document.getElementById('mensajeClinica').textContent = 'Nombre de la clínica actualizado';
     }
   );
 });

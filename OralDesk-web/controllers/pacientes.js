@@ -75,9 +75,9 @@ const OPCIONALES = ['correo', 'direccion'];
     })).collation(COLACION).select('activo');
 
     if (existente && !existente.activo) {
-      return new HttpError(409, 'Ya existe un paciente con esos datos, pero está desactivado. Reactívalo en lugar de registrarlo de nuevo.');
+      return new HttpError(409, 'Ya existe un paciente con esos datos · Reactívalo en lugar de registrarlo de nuevo');
     }
-    return new HttpError(409, 'Ya existe un paciente con ese nombre, apellidos y fecha de nacimiento.');
+    return new HttpError(409, 'Ya existe un paciente con ese nombre, apellidos y fecha de nacimiento');
   }
 
   // CREATE: POST /api/pacientes

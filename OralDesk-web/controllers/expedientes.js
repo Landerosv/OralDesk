@@ -190,7 +190,7 @@ async function actualizarPieza(req, res, next) {
           if (error.code !== 11000) throw error;
         }
       }
-      if (!guardada) throw new HttpError(409, 'Otra persona está editando este expediente. Intenta de nuevo.');
+      if (!guardada) throw new HttpError(409, 'Otra persona está editando este expediente · Intenta de nuevo');
     }
     res.status(200).json(await armarRespuesta(req, paciente));
   } catch (error) {

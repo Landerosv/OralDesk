@@ -104,7 +104,7 @@ async function crear(req, res, next) {
     try {
       await consulta.save();
     } catch (error) {
-      if (error.code === 11000) throw new HttpError(409, 'Esa cita ya tiene una consulta registrada. Agrega una corrección a la existente.');
+      if (error.code === 11000) throw new HttpError(409, 'Esa cita ya tiene una consulta registrada · Agrega una corrección a la existente');
       throw error;
     }
     res.status(201).json(await Consulta.findById(consulta._id).populate(RELACIONES).select('-__v'));

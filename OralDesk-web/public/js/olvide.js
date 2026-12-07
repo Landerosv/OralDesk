@@ -77,7 +77,7 @@ form.addEventListener('submit', async (evento) => {
     const datos = await respuesta.json().catch(() => ({}));
 
     if (!respuesta.ok) {
-      Aviso.mostrar(datos.msg || 'No se pudo enviar la solicitud.');
+      Aviso.mostrar(datos.msg || 'No se pudo enviar la solicitud');
       return;
     }
 
@@ -85,8 +85,8 @@ form.addEventListener('submit', async (evento) => {
     mostrarConfirmacion(correo);
   } catch (error) {
     Aviso.mostrar(error.name === 'AbortError'
-      ? 'El servidor tardó demasiado en responder. Intenta de nuevo.'
-      : 'No se pudo conectar con el servidor. Intenta de nuevo.');
+      ? 'El servidor tardó demasiado en responder · Intenta de nuevo'
+      : 'No se pudo conectar con el servidor · Intenta de nuevo');
   } finally {
     clearTimeout(temporizador);
     if (enviado) {

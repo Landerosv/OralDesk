@@ -46,15 +46,15 @@ form.addEventListener('submit', async (evento) => {
     const datos = await respuesta.json().catch(() => ({}));
 
     if (!respuesta.ok) {
-      Aviso.mostrar(datos.msg || 'No se pudo registrar.');
+      Aviso.mostrar(datos.msg || 'No se pudo registrar');
       return; // el formulario conserva lo escrito para que corrija
     }
 
     form.reset();
-    Aviso.mostrar((datos.msg || 'Clínica registrada.') + ' Redirigiendo al inicio de sesión...');
+    Aviso.mostrar(datos.msg || 'Clínica registrada');
     setTimeout(() => { window.location.href = 'index.html'; }, 2000);
   } catch (error) {
-    Aviso.mostrar('No se pudo conectar con el servidor. Intenta de nuevo.');
+    Aviso.mostrar('No se pudo conectar con el servidor · Intenta de nuevo');
   } finally {
     boton.disabled = false;
   }

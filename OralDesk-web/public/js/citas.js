@@ -76,7 +76,7 @@ function asegurarOpcion(select, valor, texto) {
 async function cargarCatalogos() {
   const r = await api('/api/citas/catalogos');
   if (!r.ok) {
-    mensaje.textContent = r.datos.msg || 'No se pudieron cargar los dentistas y las sucursales.';
+    mensaje.textContent = r.datos.msg || 'No se pudieron cargar los dentistas y las sucursales';
     return;
   }
   sucursales = r.datos.sucursales;
@@ -89,9 +89,9 @@ async function cargarCatalogos() {
   llenarSelect(formFiltro.elements.sucursalId, opcionesSucursal, 'Todas las sucursales');
 
   if (!dentistas.length) {
-    mensajeForm.textContent = 'No hay dentistas activos. El propietario debe marcar al menos un usuario como dentista.';
+    mensajeForm.textContent = 'No hay dentistas activos · El propietario debe marcar al menos un usuario como dentista';
   } else if (!sucursales.length) {
-    mensajeForm.textContent = 'No hay sucursales activas. El propietario debe registrar al menos una.';
+    mensajeForm.textContent = 'No hay sucursales activas · El propietario debe registrar al menos una';
   }
 }
 
@@ -103,7 +103,7 @@ async function buscarPacientes() {
   try {
     const r = await api('/api/pacientes?' + params.toString());
     if (!r.ok) {
-      mensajeForm.textContent = r.datos.msg || 'No se pudieron buscar los pacientes.';
+      mensajeForm.textContent = r.datos.msg || 'No se pudieron buscar los pacientes';
       return;
     }
     const opciones = r.datos.datos.map((p) => ({ valor: p._id, texto: textoPaciente(p) }));
@@ -113,7 +113,7 @@ async function buscarPacientes() {
       alCambiarDatos(); // el paciente cuenta para los horarios libres
     }
   } catch (error) {
-    mensajeForm.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    mensajeForm.textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
   }
 }
 
@@ -151,13 +151,13 @@ async function cargarHorarios(horaActual) {
     const r = await api('/api/citas/disponibilidad?' + params.toString());
     if (numero !== ultimaPeticionHorarios) return; // llegó una respuesta vieja: se ignora
     const horarios = r.ok ? r.datos.horarios : [];
-    if (!r.ok) mensajeForm.textContent = r.datos.msg || 'No se pudieron consultar los horarios.';
+    if (!r.ok) mensajeForm.textContent = r.datos.msg || 'No se pudieron consultar los horarios';
 
     llenarSelect(f.hora, horarios.map((h) => ({ valor: h, texto: h })), horarios.length ? '— Elige una hora —' : '— Sin horarios libres —');
     if (horaActual) asegurarOpcion(f.hora, horaActual, horaActual + ' (actual)');
     else if (anterior && horarios.includes(anterior)) f.hora.value = anterior;
   } catch (error) {
-    if (numero === ultimaPeticionHorarios) mensajeForm.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    if (numero === ultimaPeticionHorarios) mensajeForm.textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
   }
 }
 
@@ -259,7 +259,7 @@ form.addEventListener('submit', async (evento) => {
     if (idEditando) {
       const cambios = construirCambios();
       if (Object.keys(cambios).length === 0) {
-        mensajeForm.textContent = 'No hay cambios que guardar.';
+        mensajeForm.textContent = 'No hay cambios que guardar';
         return;
       }
       r = await api('/api/citas/' + idEditando, 'PUT', cambios);
@@ -276,17 +276,17 @@ form.addEventListener('submit', async (evento) => {
     }
 
     if (!r.ok) {
-      mensajeForm.textContent = r.datos.msg || 'No se pudo guardar.';
+      mensajeForm.textContent = r.datos.msg || 'No se pudo guardar';
       if (r.status === 409) cargarHorarios(); // alguien ocupó ese horario: se actualiza la lista de libres
       return; // el formulario conserva lo escrito para que corrija
     }
 
     const editaba = !!idEditando;
     limpiarFormulario();
-    mensajeForm.textContent = editaba ? 'Cita actualizada.' : 'Cita agendada correctamente.';
+    mensajeForm.textContent = editaba ? 'Cita actualizada' : 'Cita agendada correctamente';
     await cargarCitas();
   } catch (error) {
-    mensajeForm.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    mensajeForm.textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
   } finally {
     btnGuardar.disabled = false;
   }
@@ -310,7 +310,7 @@ async function cambiarEstado(c, estado) {
       ' a las ' + horaLocal(c.inicio, zonaDe(c)) + '?');
     if (motivo === null) return; // canceló el aviso
     if (!motivo.trim()) {
-      mensaje.textContent = 'Indica el motivo de la cancelación.';
+      mensaje.textContent = 'Indica el motivo de la cancelación';
       return;
     }
     cuerpo.motivo = motivo.trim();
@@ -318,14 +318,14 @@ async function cambiarEstado(c, estado) {
   try {
     const r = await api('/api/citas/' + c._id + '/estado', 'PUT', cuerpo);
     if (!r.ok) {
-      mensaje.textContent = r.datos.msg || 'No se pudo cambiar el estado.';
+      mensaje.textContent = r.datos.msg || 'No se pudo cambiar el estado';
       return;
     }
     if (idEditando === c._id) limpiarFormulario();
     await cargarCitas();
-    mensaje.textContent = 'Cita marcada como ' + ESTADOS[estado].toLowerCase() + '.';
+    mensaje.textContent = 'Cita marcada como ' + ESTADOS[estado].toLowerCase();
   } catch (error) {
-    mensaje.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    mensaje.textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
   }
 }
 
@@ -400,14 +400,14 @@ async function cargarCitas() {
     mostrarResumen(rResumen);
     tabla.innerHTML = '';
     if (!r.ok) {
-      mensaje.textContent = r.datos.msg || 'No se pudieron cargar las citas.';
+      mensaje.textContent = r.datos.msg || 'No se pudieron cargar las citas';
       return;
     }
     for (const cita of r.datos.datos) tabla.appendChild(crearFila(cita));
-    mensaje.textContent = r.datos.datos.length ? '' : 'No hay citas en ese periodo.';
-    if (r.datos.limiteAlcanzado) mensaje.textContent = 'Se muestran las primeras 1000 citas: acota más el periodo o los filtros.';
+    mensaje.textContent = r.datos.datos.length ? '' : 'No hay citas en ese periodo';
+    if (r.datos.limiteAlcanzado) mensaje.textContent = 'Se muestran las primeras 1000 citas: acota más el periodo o los filtros';
   } catch (error) {
-    if (numero === ultimaPeticionCitas) mensaje.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    if (numero === ultimaPeticionCitas) mensaje.textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
   }
 }
 
@@ -450,7 +450,7 @@ async function iniciar() {
   try {
     await cargarCatalogos();
   } catch (error) {
-    mensaje.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    mensaje.textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
   }
   buscarPacientes();
   cargarCitas();

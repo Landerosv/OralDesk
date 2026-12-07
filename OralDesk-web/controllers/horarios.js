@@ -125,7 +125,7 @@ async function eliminar(req, res, next) {
     const id = leerId(req.params.id, 'El horario');
     const h = await Horario.findOneAndDelete(deMiOrganizacion(req, { _id: id }));
     if (!h) throw new HttpError(404, 'Horario no encontrado');
-    res.status(200).json({ msg: 'Horario eliminado. El dentista se agenda con el horario de la sucursal.' });
+    res.status(200).json({ msg: 'Horario eliminado · El dentista se agenda con el horario de la sucursal' });
   } catch (error) {
     next(error);
   }

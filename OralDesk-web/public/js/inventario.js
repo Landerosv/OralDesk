@@ -85,9 +85,9 @@ const hayValor = (c) => c.value !== '';
 const esTraspaso = () => campos.tipo.value === 'traspaso';
 const esAjuste = () => campos.tipo.value === 'ajuste';
 
-const textoSucursal = () => (esTraspaso() ? 'Elige la sucursal de origen.' : 'Elige una sucursal.');
+const textoSucursal = () => (esTraspaso() ? 'Elige la sucursal de origen' : 'Elige una sucursal');
 const destinoValido = (c) => c.value !== '' && c.value !== campos.sucursalId.value;
-const textoDestino = (c) => (c.value === '' ? 'Elige la sucursal de destino.' : 'La sucursal de destino debe ser distinta a la de origen.');
+const textoDestino = (c) => (c.value === '' ? 'Elige la sucursal de destino' : 'La sucursal de destino debe ser distinta a la de origen');
 
 function cantidadValida(c) {
   const n = Number(c.value);
@@ -95,8 +95,8 @@ function cantidadValida(c) {
 }
 
 function textoCantidad(c) {
-  if (c.value === '') return esAjuste() ? 'Escribe la existencia que contaste.' : 'Escribe la cantidad.';
-  return 'Escribe un número entero de ' + c.min + ' a 100,000.';
+  if (c.value === '') return esAjuste() ? 'Escribe la existencia que contaste' : 'Escribe la cantidad';
+  return 'Escribe un número entero de ' + c.min + ' a 100,000';
 }
 
 const costoValido = (c) => c.value === '' || (Number(c.value) >= 0 && Number(c.value) <= 1000000);
@@ -105,13 +105,13 @@ const notaValida = (c) => !esAjuste() || c.value.trim() !== '';
 // Las reglas se revisan en el orden en que aparecen los campos
 function reglasMovimiento() {
   const reglas = [
-    { campo: campos.productoId, valido: hayValor, texto: 'Elige un producto.' },
+    { campo: campos.productoId, valido: hayValor, texto: 'Elige un producto' },
     { campo: campos.sucursalId, valido: hayValor, texto: textoSucursal }
   ];
   if (esTraspaso()) reglas.push({ campo: campos.sucursalDestinoId, valido: destinoValido, texto: textoDestino });
   reglas.push({ campo: campos.cantidad, valido: cantidadValida, texto: textoCantidad });
-  if (campos.tipo.value === 'entrada') reglas.push({ campo: campos.costoUnitario, valido: costoValido, texto: 'El costo debe ser un número de 0 en adelante.' });
-  if (esAjuste()) reglas.push({ campo: campos.nota, valido: notaValida, texto: 'Explica la diferencia en la nota.' });
+  if (campos.tipo.value === 'entrada') reglas.push({ campo: campos.costoUnitario, valido: costoValido, texto: 'El costo debe ser un número de 0 en adelante' });
+  if (esAjuste()) reglas.push({ campo: campos.nota, valido: notaValida, texto: 'Explica la diferencia en la nota' });
   return reglas;
 }
 
@@ -121,12 +121,12 @@ function ocultarGlobos() {
   }
 }
 
-Globos.vincular(campos.productoId, { valido: hayValor, texto: 'Elige un producto.' });
+Globos.vincular(campos.productoId, { valido: hayValor, texto: 'Elige un producto' });
 Globos.vincular(campos.sucursalId, { valido: hayValor, texto: textoSucursal });
 Globos.vincular(campos.sucursalDestinoId, { valido: destinoValido, texto: textoDestino });
 Globos.vincular(campos.cantidad, { valido: cantidadValida, texto: textoCantidad });
-Globos.vincular(campos.costoUnitario, { valido: costoValido, texto: 'El costo debe ser un número de 0 en adelante.' });
-Globos.vincular(campos.nota, { valido: notaValida, texto: 'Explica la diferencia en la nota.' });
+Globos.vincular(campos.costoUnitario, { valido: costoValido, texto: 'El costo debe ser un número de 0 en adelante' });
+Globos.vincular(campos.nota, { valido: notaValida, texto: 'Explica la diferencia en la nota' });
 
 // ---------- Catálogos para los selects ----------
 
@@ -134,7 +134,7 @@ async function cargarSucursales() {
   try {
     const r = await api('/api/sucursales?activo=true');
     if (!r.ok) {
-      Aviso.mostrar(r.datos.msg || 'No se pudieron cargar las sucursales.');
+      Aviso.mostrar(r.datos.msg || 'No se pudieron cargar las sucursales');
       return;
     }
     const opciones = r.datos.map((s) => ({ valor: s._id, texto: s.nombre }));
@@ -167,7 +167,7 @@ async function buscarProductos(seleccionado) {
   try {
     const r = await api('/api/productos?' + params.toString());
     if (!r.ok) {
-      Aviso.mostrar(r.datos.msg || 'No se pudieron buscar los productos.');
+      Aviso.mostrar(r.datos.msg || 'No se pudieron buscar los productos');
       return;
     }
     productosEncontrados = r.datos.datos;
@@ -235,7 +235,7 @@ async function revisarCampoCita() {
 async function mostrarExistenciaActual() {
   const turno = ++turnoExistencia;
   if (!campos.productoId.value || !campos.sucursalId.value) {
-    existenciaActual.textContent = 'Elige un producto y una sucursal para ver cuánto hay.';
+    existenciaActual.textContent = 'Elige un producto y una sucursal para ver cuánto hay';
     return;
   }
   try {
@@ -246,7 +246,7 @@ async function mostrarExistenciaActual() {
     const unidad = producto ? producto.unidad : '';
     const e = r.datos.datos[0];
     if (!e) {
-      existenciaActual.textContent = 'Todavía no hay en esta sucursal.';
+      existenciaActual.textContent = 'Todavía no hay en esta sucursal';
       return;
     }
     existenciaActual.textContent = 'Hay ' + conUnidad(e.cantidad, unidad) + ' en esta sucursal';
@@ -295,7 +295,7 @@ form.addEventListener('submit', async (evento) => {
   try {
     const r = await api('/api/inventario/' + RUTA_TIPO[tipo], 'POST', datos);
     if (!r.ok) {
-      Aviso.mostrar(r.datos.msg || 'No se pudo registrar el movimiento.');
+      Aviso.mostrar(r.datos.msg || 'No se pudo registrar el movimiento');
       return;
     }
     const m = r.datos;
@@ -308,7 +308,7 @@ form.addEventListener('submit', async (evento) => {
     campos.costoUnitario.value = '';
     campos.nota.value = '';
     campos.citaId.value = '';
-    Aviso.mostrar(texto + '.');
+    Aviso.mostrar(texto);
     registrado = true;
   } catch (error) {
     Aviso.mostrar(ERROR_RED);

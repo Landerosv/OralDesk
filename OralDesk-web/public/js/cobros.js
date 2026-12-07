@@ -118,7 +118,7 @@ function prepararCorreccion(m) {
   formAjuste.elements.monto.value = String(m.monto);
   formAjuste.elements.motivo.value = '';
   $('corrigiendo').hidden = false;
-  $('corrigiendo').textContent = 'Corrigiendo ' + (ETIQUETA_TIPO[m.tipo] || m.tipo).toLowerCase() + ' ' + m.folio + ' por ' + dinero(m.monto) + ' (el ajuste no puede pasar de ese monto).';
+  $('corrigiendo').textContent = 'Corrigiendo ' + (ETIQUETA_TIPO[m.tipo] || m.tipo).toLowerCase() + ' ' + m.folio + ' por ' + dinero(m.monto) + ' (el ajuste no puede pasar de ese monto)';
   $('filaSucursalAjuste').hidden = true;
   $('btnQuitarCorreccion').hidden = false;
   formAjuste.elements.motivo.focus();

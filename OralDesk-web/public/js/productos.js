@@ -48,7 +48,7 @@ function mostrarEsqueleto() {
 function mostrarErrorTabla() {
   tabla.replaceChildren();
   contador.textContent = '';
-  filaVacia(tabla, COLUMNAS, 'No se pudieron cargar los productos.');
+  filaVacia(tabla, COLUMNAS, 'No se pudieron cargar los productos');
 }
 
 mostrarEsqueleto(); // desde el primer momento, antes de pedir nada al servidor
@@ -60,30 +60,51 @@ campos.codigo.addEventListener('input', (e) => {
 
 // ---------- Validación con globos (ui.js) ----------
 
+
+const nombreValido = (c) => {
+  const valor = c.value.trim();
+  return valor !== '' &&
+    /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(valor) &&
+    valor.length <= MAX_NOMBRE;
+};
+
 const hayValor = (c) => c.value.trim() !== '';
-const nombreValido = (c) => c.value.trim() !== '' && c.value.trim().length <= MAX_NOMBRE;
 const codigoValido = (c) => /^[A-Z0-9-]{2,20}$/.test(c.value.trim());
 const costoValido = (c) => c.value !== '' && Number(c.value) >= 0 && Number(c.value) <= 1000000;
 const minimoValido = (c) => c.value !== '' && Number.isInteger(Number(c.value)) && Number(c.value) >= 0 && Number(c.value) <= 100000;
 
-const TEXTO_CODIGO = 'El código lleva de 2 a 20 letras, números o guiones.';
-const TEXTO_COSTO = 'Escribe un costo de 0 en adelante.';
-const TEXTO_MINIMO = 'Escribe un número entero de 0 a 100,000.';
-const textoNombre = (c) => (c.value.trim() === ''
-  ? 'Escribe el nombre del producto.'
-  : 'El nombre puede tener hasta ' + MAX_NOMBRE + ' caracteres.');
+const TEXTO_CODIGO = 'El código lleva de 2 a 20 letras, números o guiones';
+const TEXTO_COSTO = 'Escribe un costo de 0 en adelante';
+const TEXTO_MINIMO = 'Escribe un número entero de 0 a 100,000';
+
+const textoNombre = (c) => {
+  const valor = c.value.trim();
+
+  if (valor === '') return 'Escribe el nombre del producto';
+  if (!/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(valor)) return 'El nombre debe contener al menos una letra';
+  return 'El nombre puede tener hasta ' + MAX_NOMBRE + ' caracteres';
+};
 
 // Se revisan en el orden en que aparecen los campos
 const REGLAS = [
   { campo: campos.codigo, valido: codigoValido, texto: TEXTO_CODIGO },
   { campo: campos.nombre, valido: nombreValido, texto: textoNombre },
-  { campo: campos.categoria, valido: hayValor, texto: 'Elige una categoría.' },
-  { campo: campos.unidad, valido: hayValor, texto: 'Elige una unidad.' },
+  { campo: campos.categoria, valido: hayValor, texto: 'Elige una categoría' },
+  { campo: campos.unidad, valido: hayValor, texto: 'Elige una unidad' },
   { campo: campos.costo, valido: costoValido, texto: TEXTO_COSTO },
   { campo: campos.stockMinimo, valido: minimoValido, texto: TEXTO_MINIMO }
 ];
 
 for (const regla of REGLAS) Globos.vincular(regla.campo, { valido: regla.valido, texto: regla.texto });
+
+// Validar el nombre mientras se escribe
+campos.nombre.addEventListener('input', () => {
+  if (hayValor(campos.nombre)) {
+    Globos.validar(REGLAS.filter(r => r.campo === campos.nombre));
+  } else {
+    Globos.ocultar(campos.nombre);
+  }
+});
 
 function ocultarGlobos() {
   for (const regla of REGLAS) Globos.ocultar(regla.campo);
@@ -115,7 +136,7 @@ async function cargarOpciones() {
   try {
     const r = await api('/api/productos/opciones');
     if (!r.ok) {
-      Aviso.mostrar(r.datos.msg || 'No se pudieron cargar las categorías.');
+      Aviso.mostrar(r.datos.msg || 'No se pudieron cargar las categorías');
       return;
     }
     const categorias = r.datos.categorias.map((c) => ({ valor: c, texto: CATEGORIAS[c] || c }));
@@ -187,10 +208,10 @@ async function cambiarEstado(p) {
       ? await api('/api/productos/' + p._id, 'DELETE')
       : await api('/api/productos/' + p._id, 'PUT', { activo: true });
     if (!r.ok) {
-      Aviso.mostrar(r.datos.msg || 'No se pudo cambiar el estado.');
+      Aviso.mostrar(r.datos.msg || 'No se pudo cambiar el estado');
       return;
     }
-    Aviso.mostrar(p.activo ? p.nombre + ' quedó desactivado.' : p.nombre + ' quedó reactivado.');
+    Aviso.mostrar(p.activo ? p.nombre + ' quedó desactivado' : p.nombre + ' quedó reactivado');
     cargarProductos(true);
   } catch (error) {
     Aviso.mostrar(ERROR_RED);
@@ -261,7 +282,7 @@ async function cargarProductos(silencioso = false) {
 
     const r = await api('/api/productos?' + params.toString());
     if (!r.ok) {
-      Aviso.mostrar(r.datos.msg || 'No se pudieron cargar los productos.');
+      Aviso.mostrar(r.datos.msg || 'No se pudieron cargar los productos');
       if (!silencioso) mostrarErrorTabla();
       return;
     }
@@ -274,7 +295,7 @@ async function cargarProductos(silencioso = false) {
 
     tabla.replaceChildren();   // aquí desaparecen las filas fantasma
     for (const producto of datos) tabla.appendChild(crearFila(producto));
-    if (!total) filaVacia(tabla, COLUMNAS, 'No hay productos que coincidan.');
+    if (!total) filaVacia(tabla, COLUMNAS, 'No hay productos que coincidan');
     pintarPaginacion('', pagina, paginas, total, total === 1 ? 'producto' : 'productos');
   } catch (error) {
     Aviso.mostrar(ERROR_RED);
@@ -306,11 +327,11 @@ form.addEventListener('submit', async (evento) => {
       ? await api('/api/productos/' + editando, 'PUT', datos)
       : await api('/api/productos', 'POST', datos);
     if (!r.ok) {
-      Aviso.mostrar(r.datos.msg || 'No se pudo guardar.'); // el diálogo sigue abierto para corregir
+      Aviso.mostrar(r.datos.msg || 'No se pudo guardar'); // el diálogo sigue abierto para corregir
       return;
     }
     dialogoProducto.close();
-    Aviso.mostrar((editando ? 'Cambios guardados: ' : 'Producto agregado: ') + r.datos.nombre + '.');
+    Aviso.mostrar((editando ? 'Cambios guardados: ' : 'Producto agregado: ') + r.datos.nombre);
     cargarProductos(true); // la lista se actualiza sin parpadear
   } catch (error) {
     Aviso.mostrar(ERROR_RED);

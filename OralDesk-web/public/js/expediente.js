@@ -105,18 +105,18 @@ formAntecedentes.addEventListener('submit', async (e) => {
       notas: c.notas.value,
       adicionales
     });
-    if (!r.ok) return mostrarError(salida, r, 'No se pudo guardar el historial médico.');
-    salida.textContent = 'Historial médico guardado.';
+    if (!r.ok) return mostrarError(salida, r, 'No se pudo guardar el historial médico');
+    salida.textContent = 'Historial médico guardado';
     pintarExpediente(r.datos);
   } catch (error) {
-    salida.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    salida.textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
   } finally {
     $('btnGuardarAntecedentes').disabled = false;
   }
 });
 $('btnAgregarCampo').addEventListener('click', () => {
   if (document.querySelectorAll('#adicionales p').length >= 20) {
-    $('mensajeAntecedentes').textContent = 'No puede haber más de 20 campos adicionales.';
+    $('mensajeAntecedentes').textContent = 'No puede haber más de 20 campos adicionales';
     return;
   }
   agregarCampoAdicional();
@@ -197,12 +197,12 @@ formPieza.addEventListener('submit', async (e) => {
     const cuerpo = { estado };
     if (estado !== 'sano' && formPieza.elements.notas.value.trim()) cuerpo.notas = formPieza.elements.notas.value;
     const r = await api('/api/expedientes/' + idPaciente + '/odontograma/' + piezaElegida, 'PUT', cuerpo);
-    if (!r.ok) return mostrarError(salida, r, 'No se pudo guardar la pieza.');
-    salida.textContent = 'Pieza ' + piezaElegida + ' guardada.';
+    if (!r.ok) return mostrarError(salida, r, 'No se pudo guardar la pieza');
+    salida.textContent = 'Pieza ' + piezaElegida + ' guardada';
     cerrarPieza();
     pintarExpediente(r.datos);
   } catch (error) {
-    salida.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    salida.textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
   } finally {
     $('btnGuardarPieza').disabled = false;
   }
@@ -225,7 +225,7 @@ function pintarExpediente(d) {
   lista.innerHTML = '';
   if (!d.historial.length) {
     const li = document.createElement('li');
-    li.textContent = 'Todavía no hay cambios registrados.';
+    li.textContent = 'Todavía no hay cambios registrados';
     lista.appendChild(li);
   }
   for (const c of d.historial) {
@@ -241,7 +241,7 @@ async function cargarExpediente() {
   try {
     const r = await api('/api/expedientes/' + idPaciente);
     if (!r.ok) {
-      mostrarError(mensaje, r, 'No se pudo cargar el expediente.');
+      mostrarError(mensaje, r, 'No se pudo cargar el expediente');
       if (r.status === 403 || r.status === 404) setTimeout(() => window.location.replace('pacientes.html'), 2500);
       return false;
     }
@@ -249,7 +249,7 @@ async function cargarExpediente() {
     pintarExpediente(r.datos);
     return true;
   } catch (error) {
-    mensaje.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    mensaje.textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
     return false;
   }
 }
@@ -258,7 +258,7 @@ async function cargarExpediente() {
 function agregarTratamiento() {
   const cont = $('tratamientos');
   if (cont.children.length >= 30) {
-    $('mensajeConsulta').textContent = 'Una consulta no puede tener más de 30 tratamientos.';
+    $('mensajeConsulta').textContent = 'Una consulta no puede tener más de 30 tratamientos';
     return;
   }
   const fila = document.createElement('p');
@@ -282,9 +282,9 @@ function leerTratamientos() {
     const descripcion = fila.querySelector('.trat-desc').value.trim();
     const texto = fila.querySelector('.trat-piezas').value.trim();
     if (!descripcion && !texto) continue; // fila vacía
-    if (!descripcion) throw new Error('Cada tratamiento necesita una descripción.');
+    if (!descripcion) throw new Error('Cada tratamiento necesita una descripción');
     const numeros = texto ? texto.split(/[\s,;]+/).filter(Boolean).map(Number) : [];
-    if (numeros.some((n) => !Number.isInteger(n))) throw new Error('Las piezas deben ser números, separados por comas (ej. 11, 12).');
+    if (numeros.some((n) => !Number.isInteger(n))) throw new Error('Las piezas deben ser números, separados por comas (ej. 11, 12)');
     resultado.push({ descripcion, piezas: numeros });
   }
   return resultado;
@@ -349,8 +349,8 @@ formConsulta.addEventListener('submit', async (e) => {
   $('btnGuardarConsulta').disabled = true;
   try {
     const r = await api('/api/consultas', 'POST', cuerpo);
-    if (!r.ok) return mostrarError(salida, r, 'No se pudo guardar la consulta.');
-    salida.textContent = 'Consulta guardada.';
+    if (!r.ok) return mostrarError(salida, r, 'No se pudo guardar la consulta');
+    salida.textContent = 'Consulta guardada';
     formConsulta.reset();
     $('tratamientos').innerHTML = '';
     c.sucursalId.disabled = false;
@@ -358,7 +358,7 @@ formConsulta.addEventListener('submit', async (e) => {
     pagina = 1;
     await cargarConsultas();
   } catch (error) {
-    salida.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    salida.textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
   } finally {
     $('btnGuardarConsulta').disabled = false;
   }
@@ -402,16 +402,16 @@ async function corregir(c) {
   const nota = prompt('Escribe la corrección o aclaración para esta consulta (no se podrá borrar):');
   if (nota === null) return;
   if (!nota.trim()) {
-    $('mensajeConsulta').textContent = 'La corrección no puede estar vacía.';
+    $('mensajeConsulta').textContent = 'La corrección no puede estar vacía';
     return;
   }
   try {
     const r = await api('/api/consultas/' + c._id + '/correcciones', 'POST', { nota });
-    if (!r.ok) return mostrarError($('mensajeConsulta'), r, 'No se pudo guardar la corrección.');
-    $('mensajeConsulta').textContent = 'Corrección guardada.';
+    if (!r.ok) return mostrarError($('mensajeConsulta'), r, 'No se pudo guardar la corrección');
+    $('mensajeConsulta').textContent = 'Corrección guardada';
     await cargarConsultas();
   } catch (error) {
-    $('mensajeConsulta').textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    $('mensajeConsulta').textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
   }
 }
 
@@ -421,7 +421,7 @@ async function cargarConsultas() {
     const params = new URLSearchParams({ pacienteId: idPaciente, pagina, limite: LIMITE });
     const r = await api('/api/consultas?' + params.toString());
     if (!r.ok) {
-      cont.textContent = (r.datos && r.datos.msg) || 'No se pudieron cargar las consultas.';
+      cont.textContent = (r.datos && r.datos.msg) || 'No se pudieron cargar las consultas';
       return;
     }
     const { datos, total, paginas } = r.datos;
@@ -430,13 +430,13 @@ async function cargarConsultas() {
       return cargarConsultas();
     }
     cont.innerHTML = '';
-    if (!datos.length) cont.textContent = 'Este paciente todavía no tiene consultas registradas.';
+    if (!datos.length) cont.textContent = 'Este paciente todavía no tiene consultas registradas';
     for (const c of datos) cont.appendChild(dibujarConsulta(c));
     $('infoPagina').textContent = 'Página ' + pagina + ' de ' + Math.max(paginas, 1) + ' (' + total + ' consultas)';
     $('btnAnterior').disabled = pagina <= 1;
     $('btnSiguiente').disabled = pagina >= paginas;
   } catch (error) {
-    cont.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+    cont.textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
   }
 }
 $('btnAnterior').addEventListener('click', () => { pagina--; cargarConsultas(); });

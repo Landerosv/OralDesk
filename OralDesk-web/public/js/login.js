@@ -19,11 +19,9 @@ Globos.vincular(campoCorreo, { valido: correoValido, texto: TEXTO_CORREO });
 // Contraseña: avisa si queda vacía (al teclear y al llegar al campo)
 Globos.vincular(campoPassword, { valido: passwordLleno, texto: TEXTO_PASSWORD, alEnfocar: true });
 
-// Caso especial: al pasar a la contraseña con el correo mal, avisa del correo sin quitar el foco
-campoPassword.addEventListener('focus', () => {
+campoPassword.addEventListener('blur', () => {
   if (!correoValido(campoCorreo)) Globos.mostrar(campoCorreo, TEXTO_CORREO);
 });
-campoPassword.addEventListener('blur', () => Globos.ocultar(campoCorreo));
 
 function mostrarError(texto, campo) {
   Aviso.mostrar(texto);             
@@ -75,7 +73,7 @@ form.addEventListener('submit', async (evento) => {
 
     if (!respuesta.ok) {
       campoPassword.value = '';
-      return mostrarError(datos.msg || 'No se pudo iniciar sesión.', campoPassword);
+      return mostrarError(datos.msg || 'No se pudo iniciar sesión', campoPassword);
     }
 
     guardarSesion(datos, casillaRecordar.checked);
@@ -84,8 +82,8 @@ form.addEventListener('submit', async (evento) => {
   } catch (error) {
     // Falla de red o tiempo agotado: la contraseña NO se borra ya que en si el usuario no se equivocó
     mostrarError(error.name === 'AbortError'
-      ? 'El servidor tardó demasiado en responder. Intenta de nuevo.'
-      : 'No se pudo conectar con el servidor. Intenta de nuevo.');
+      ? 'El servidor tardó demasiado en responder · Intenta de nuevo'
+      : 'No se pudo conectar con el servidor · Intenta de nuevo');
   } finally {
     clearTimeout(temporizador);
     boton.disabled = false;

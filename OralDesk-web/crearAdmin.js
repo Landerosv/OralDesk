@@ -12,7 +12,7 @@ async function crearAdmin() {
     return;
   }
   if (password.length < 8 || password.length > 72) {
-    console.log('La contraseña debe tener entre 8 y 72 caracteres.');
+    console.log('La contraseña debe tener entre 8 y 72 caracteres');
     return;
   }
 
@@ -22,7 +22,7 @@ async function crearAdmin() {
 
     // Se revisa antes para no dejar una organización vacía si el correo ya existe
     if (await Usuario.exists({ correo: correo.toLowerCase().trim() })) {
-      console.error('Ese correo ya está registrado.');
+      console.error('Ese correo ya está registrado');
       return;
     }
 
@@ -37,7 +37,7 @@ async function crearAdmin() {
   } catch (error) {
     // Si falló algo después de crear la organización, se quita para no dejarla huérfana
     if (org) await Organizacion.deleteOne({ _id: org._id });
-    if (error.code === 11000) console.error('Ese correo ya está registrado.');
+    if (error.code === 11000) console.error('Ese correo ya está registrado');
     else console.error('No se pudo crear:', error.message);
   } finally {
     await mongoose.disconnect();

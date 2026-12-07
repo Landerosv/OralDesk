@@ -27,7 +27,7 @@ const productoSchema = new mongoose.Schema({
     required: [true, 'El nombre es obligatorio'],
     trim: true,
     set: limpiar,
-    maxlength: [100, 'El nombre no puede pasar de 100 caracteres'],
+    maxlength: [30, 'El nombre no puede pasar de 30 caracteres'],
     match: [/\p{L}/u, 'El nombre debe contener al menos una letra']
   },
   descripcion: {

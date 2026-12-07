@@ -495,7 +495,7 @@ function iniciarEncabezado(sesion) {
 (() => {
   const $ = (id) => document.getElementById(id);
 
-  const ERROR_RED = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+  const ERROR_RED = 'No se pudo conectar con el servidor · Intenta de nuevo';
   const LIMITE = 20; // filas por página
 
   const CATEGORIAS = {

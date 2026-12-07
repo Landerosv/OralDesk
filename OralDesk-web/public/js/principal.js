@@ -82,9 +82,9 @@ if (sesion) {
   }
 
   function errorDe(r) {
-    if (r.status === 403) return 'Tu rol no tiene acceso a esta información.'; // es esperado: se queda en la tarjeta
-    falla((r.datos && r.datos.msg) || 'No se pudieron cargar algunos datos.');
-    return 'No se pudo cargar.';
+    if (r.status === 403) return 'Tu rol no tiene acceso a esta información'; // es esperado: se queda en la tarjeta
+    falla((r.datos && r.datos.msg) || 'No se pudieron cargar algunos datos');
+    return 'No se pudo cargar';
   }
 
   function llenar(idLista, filas) {
@@ -127,7 +127,7 @@ if (sesion) {
 
   // ---- Fecha de hoy ----
   const fecha = new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
-  $('fechaHoy').textContent = fecha.charAt(0).toUpperCase() + fecha.slice(1) + '\nEsto es lo que hay hoy en tu consultorio.';
+  $('fechaHoy').textContent = fecha.charAt(0).toUpperCase() + fecha.slice(1) + '\nEsto es lo que hay hoy en tu consultorio';
 
   // Cada bloque tiene dos fases: pide sus datos y devuelve una función que los pinta.
   // Así se espera a que lleguen todos antes de pintar y los esqueletos desaparecen juntos.
@@ -150,7 +150,7 @@ if (sesion) {
         .filter((c) => new Date(c.fin) >= ahora)
         .sort((a, b) => new Date(a.inicio) - new Date(b.inicio))
         .slice(0, 6);
-      if (!proximas.length) { aviso('listaCitas', 'No hay citas próximas.'); return; }
+      if (!proximas.length) { aviso('listaCitas', 'No hay citas próximas'); return; }
 
       llenar('listaCitas', proximas.map((c) => {
         const f = fechaLocal(c);
@@ -184,7 +184,7 @@ if (sesion) {
       if (!r.ok) { sinDato('statSaldos'); aviso('listaSaldos', errorDe(r)); return; }
       const d = r.datos;
       setStat('statSaldos', dinero(d.totalPendiente), d.total + (d.total === 1 ? ' paciente con saldo' : ' pacientes con saldo'));
-      if (!d.datos.length) { aviso('listaSaldos', 'Nadie tiene saldo pendiente.'); return; }
+      if (!d.datos.length) { aviso('listaSaldos', 'Nadie tiene saldo pendiente'); return; }
       llenar('listaSaldos', d.datos.map((c) => {
         const p = c.pacienteId || {};
         const fila = p._id ? el('a', 'fila') : el('div', 'fila');
@@ -217,7 +217,7 @@ if (sesion) {
       const filas = [...(agotados.ok ? agotados.datos.datos : []), ...(bajos.ok ? bajos.datos.datos : [])]
         .filter((e) => !vistos.has(e._id) && vistos.add(e._id))
         .slice(0, 5);
-      if (!filas.length) { aviso('listaStock', 'Inventario en orden.'); return; }
+      if (!filas.length) { aviso('listaStock', 'Inventario en orden'); return; }
       llenar('listaStock', filas.map((e) => {
         const fila = el('div', 'fila');
         const info = el('div', 'fila-info');
@@ -256,8 +256,8 @@ if (sesion) {
         if (resultado.status === 'rejected') throw resultado.reason;
         resultado.value(); // pinta ese bloque
       } catch (error) {
-        falla('No se pudo conectar con el servidor. Intenta de nuevo.');
-        if (lista) aviso(lista, 'No se pudo cargar.');
+        falla('No se pudo conectar con el servidor · Intenta de nuevo');
+        if (lista) aviso(lista, 'No se pudo cargar');
         sinDato(cifra);
       }
     });

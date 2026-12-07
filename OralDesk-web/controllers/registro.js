@@ -66,7 +66,7 @@
         zonaHoraria
     });
 
-    res.status(201).json({ msg: 'Clínica registrada. Ya puedes iniciar sesión.' });
+    res.status(201).json({ msg: ' Clínica registrada · Ya puedes iniciar sesión' });
      } catch (error) {
         // Si algo falló a la mitad, se deshace lo creado para no dejar datos huérfanos
             try {

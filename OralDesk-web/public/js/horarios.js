@@ -56,8 +56,8 @@ function cargarEnEditor() {
   const h = asignados.find((x) => x.dentista && x.sucursal && x.dentista._id === $('selDentista').value && x.sucursal._id === $('selSucursal').value);
   franjas = h ? h.franjas.map((f) => ({ ...f })) : [];
   const s = sucursalElegida();
-  $('ayuda').firstChild.textContent = (s ? `Horario de la sucursal: ${s.horaApertura} a ${s.horaCierre}. ` : '') +
-    (h ? 'Este dentista ya tiene horario aquí; al guardar se reemplaza.' : 'Este dentista aún no tiene horario aquí: se agenda con el de la sucursal.');
+  $('ayuda').firstChild.textContent = (s ? `Horario de la sucursal: ${s.horaApertura} a ${s.horaCierre}` : '') +
+    (h ? 'Este dentista ya tiene horario aquí · Al guardar se reemplaza' : 'Este dentista aún no tiene horario aquí · Se agenda con el de la sucursal');
   pintarSemana();
 }
 
@@ -90,7 +90,7 @@ function pintarLista() {
       const quitar = document.createElement('button');
       quitar.type = 'button'; quitar.textContent = 'Quitar';
       quitar.addEventListener('click', async () => {
-        if (!confirm('¿Quitar este horario? El dentista se agendará con el horario de la sucursal.')) return;
+        if (!confirm('¿Quitar este horario? El dentista se agendará con el horario de la sucursal')) return;
         const r = await api('/api/horarios/' + encodeURIComponent(h._id), 'DELETE');
         if (!r.ok) return avisar((r.datos && r.datos.msg) || 'No se pudo quitar el horario');
         avisar('Horario quitado', true);
