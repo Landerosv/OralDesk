@@ -31,6 +31,14 @@ if (sesion) {
   const nombreDe = (p) => (p ? (primerNombre(p.nombre) + ' ' + primerApellido(p.apellidos)).trim() || '—' : '—');
   const nombreCompleto = (p) => (p ? ((p.nombre || '') + ' ' + (p.apellidos || '')).trim() : '');  
   
+  // El nombre completo sale en un tooltip solo cuando el nombre corto lo recorta
+  function nombreConTip(p) {
+    const nodo = el('b', '', nombreDe(p));
+    const completo = nombreCompleto(p);
+    if (completo && completo !== nodo.textContent) nodo.dataset.tip = completo;
+    return nodo;
+  }
+  
   // Insignia ámbar con ícono de advertencia. Usa la clase propia "alerta" (no "aviso",
   // que es la del aviso flotante de ui.js y podría chocar con sus estilos).
   function insigniaAlerta(texto) {
@@ -151,11 +159,8 @@ if (sesion) {
         const fila = el('div', 'fila');
         const hora = el('div', 'fila-hora');
         hora.append(el('b', '', horaLocal(c)), el('small', '', dia));
-        const info = el('div', 'fila-info');
-        
-        const nombre = el('b', '', nombreDe(c.pacienteId));
-        nombre.title = nombreCompleto(c.pacienteId);   // el nombre completo se ve al pasar el mouse
-        info.append(nombre,
+        const info = el('div', 'fila-info');      
+        info.append(nombreConTip(c.pacienteId),
           el('small', '', c.motivo + (c.dentistaId ? ' · ' + c.dentistaId.nombre : '')));
         fila.append(hora, info, c.estado === 'confirmada' ? crearInsignia('Confirmada', 'ok') : insigniaAlerta('Pendiente'));
         return fila;
@@ -185,9 +190,7 @@ if (sesion) {
         const fila = p._id ? el('a', 'fila') : el('div', 'fila');
         if (p._id) fila.href = 'cobros.html?id=' + encodeURIComponent(p._id);
         const info = el('div', 'fila-info');
-        const nombre = el('b', '', nombreDe(p));
-        nombre.title = nombreCompleto(p);
-        info.append(nombre);
+        info.append(nombreConTip(p));
         if (p.telefono) info.appendChild(el('small', '', p.telefono));
         fila.append(info, el('div', 'fila-valor', dinero(c.saldo)));
         return fila;

@@ -343,31 +343,43 @@ body.app {
     height: 1rem;
 }
 
-/* Texto que aparece al pasar el mouse */
-.menu-detalle::after {
-    content: attr(data-tip);
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    z-index: 2;
-    padding: .4rem .7rem;
+/* ---------- Tooltip (lo maneja Tip en ui.js) ---------- */
+.tip {
+    position: fixed;
+    inset: auto;             
+    margin: 0;
+    overflow: visible;
+    width: max-content;
+    max-width: min(22rem, calc(100vw - 16px));
+    padding: .35rem .65rem;
     font-size: .8rem;
-    white-space: nowrap;
+    font-weight: 400;
+    line-height: 1.35;
+    text-align: left;
+    overflow-wrap: anywhere;
     color: var(--azul-900);
     background: var(--blanco);
     border: 1px solid #e3e9f1;
     border-radius: 8px;
     box-shadow: 0 6px 16px rgba(22, 49, 79, .16);
-    opacity: 0;
-    transform: translateY(-3px);
     pointer-events: none;
-    transition: opacity .2s ease .12s, transform .2s ease .12s;
+
+    /* oculto: ligeramente abajo y transparente */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(3px);
+    transition: opacity .15s ease, transform .15s ease, visibility 0s linear .15s;
 }
 
-.menu-detalle:hover::after,
-.menu-detalle:focus-visible::after {
+.tip[data-lado="abajo"] {
+    transform: translateY(-3px);
+}
+
+.tip.visible {
     opacity: 1;
+    visibility: visible;
     transform: none;
+    transition: opacity .15s ease, transform .15s ease, visibility 0s;
 }
 
 /* Cerrar sesión: botón azul oscuro con texto centrado */

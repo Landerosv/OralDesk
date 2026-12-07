@@ -16,9 +16,8 @@
     gap: .9rem;
 }
 
-/* ---------- Botones de ícono (con texto al pasar el mouse) ---------- */
+/* ---------- Botones de ícono ---------- */
 .app .icono-btn {
-    position: relative;
     display: inline-grid;
     place-items: center;
     width: 2.25rem;
@@ -49,44 +48,10 @@
     outline-offset: 1px;
 }
 
-/* Texto que aparece arriba del botón */
-.app .icono-btn::after {
-    content: attr(data-tip);
-    position: absolute;
-    bottom: calc(100% + 6px);
-    right: 0;
-    z-index: 5;
-    padding: .35rem .65rem;
-    font-size: .8rem;
-    font-weight: 400;
-    line-height: 1.2;
-    white-space: nowrap;
-    color: var(--azul-900);
-    background: var(--blanco);
-    border: 1px solid #e3e9f1;
-    border-radius: 8px;
-    box-shadow: 0 6px 16px rgba(22, 49, 79, .16);
-    opacity: 0;
-    transform: translateY(3px);
-    pointer-events: none;
-    transition: opacity .15s ease, transform .15s ease;
-}
-
-.app .icono-btn:focus-visible::after {
-    opacity: 1;
-    transform: none;
-}
-
 @media (hover: hover) and (pointer: fine) {
     .app .icono-btn:hover {
         color: var(--azul-900);
         background: var(--azul-100);
-    }
-
-    .app .icono-btn:hover::after {
-        opacity: 1;
-        transform: none;
-        transition-delay: .15s;   /* pequeña pausa para que no salte al cruzar la tabla */
     }
 }
 
@@ -120,23 +85,6 @@
     height: 2rem;
     margin: auto 0;
     color: var(--azul-700);
-}
-
-/* El texto "Buscar" sale debajo de la lupa */
-.app .buscador .icono-btn::after {
-    top: calc(100% + 6px);
-    bottom: auto;
-    transform: translateY(-3px);
-}
-
-.app .buscador .icono-btn:focus-visible::after {
-    transform: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .app .buscador .icono-btn:hover::after {
-        transform: none;
-    }
 }
 
 /* ---------- Tabla de productos ---------- */

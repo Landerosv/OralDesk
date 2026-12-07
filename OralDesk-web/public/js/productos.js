@@ -19,7 +19,7 @@ btnNuevo.hidden = !esPropietario;
 $('thAcciones').hidden = !esPropietario;
 
 const COLUMNAS = esPropietario ? 9 : 8;
-const MAX_NOMBRE = 40;
+const MAX_NOMBRE = 30;
 let pagina = 1;
 let idEditando = null; // null = agregando; con valor = editando ese producto
 
@@ -204,12 +204,19 @@ function celdaDescripcion(texto) {
   const span = document.createElement('span');
   if (texto) {
     span.className = 'desc-celda';
-    span.textContent = texto;
-    span.title = texto;
+
+    if (texto.length > 95) {
+      span.textContent = texto.slice(0, 95) + '...';
+      span.dataset.tip = texto;
+    } else {
+      span.textContent = texto;
+    }
+
   } else {
     span.className = 'ayuda';
     span.textContent = '—';
   }
+
   return span;
 }
 

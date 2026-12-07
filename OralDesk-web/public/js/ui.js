@@ -320,6 +320,119 @@ const Esqueleto = (() => {
   return { barra, tabla, lista, texto };
 })();
 
+// ============================================================================
+// Tooltip: texto flotante blanco con letras azules al pasar el mouse
+// Uso: cualquier elemento con  data-tip="Texto"  (celdas, botones, nombres...)
+// ============================================================================
+const Tip = (() => {
+  const ESPERA_MS = 250;   // pausa antes de mostrarse al pasar el mouse
+  const SEPARACION = 8;    // px entre el elemento y el tooltip
+  const MARGEN = 8;        // px mínimos al borde de la pantalla
+  const conMouse = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  let caja = null;
+  let objetivo = null;     // elemento al que pertenece el tooltip (pendiente o visible)
+  let timer = null;
+
+  // Un solo recuadro para toda la página, en la capa superior (queda sobre los diálogos)
+  function crear() {
+    if (caja) return caja;
+    caja = document.createElement('div');
+    caja.className = 'tip';
+    caja.id = 'tipGlobal';
+    caja.setAttribute('role', 'tooltip');
+    caja.setAttribute('popover', 'manual');
+    document.body.appendChild(caja);
+    return caja;
+  }
+
+  // Arriba del elemento y centrado; si no cabe, se voltea y se ajusta a los bordes de la pantalla
+  function colocar(elemento) {
+    const r = elemento.getBoundingClientRect();
+    const t = caja.getBoundingClientRect();
+
+    let arriba = elemento.dataset.tipLado !== 'abajo';
+    let y = arriba ? r.top - t.height - SEPARACION : r.bottom + SEPARACION;
+    if (arriba && y < MARGEN) {
+      arriba = false;
+      y = r.bottom + SEPARACION;
+    } else if (!arriba && y + t.height > window.innerHeight - MARGEN) {
+      arriba = true;
+      y = r.top - t.height - SEPARACION;
+    }
+
+    const x = Math.max(MARGEN, Math.min(r.left + r.width / 2 - t.width / 2, window.innerWidth - t.width - MARGEN));
+
+    caja.style.left = x + 'px';
+    caja.style.top = y + 'px';
+    caja.dataset.lado = arriba ? 'arriba' : 'abajo'; // de qué lado se desliza al aparecer
+  }
+
+  function mostrar(elemento) {
+    const texto = elemento.dataset.tip;
+    if (!texto || !elemento.isConnected) return;
+    crear();
+    caja.classList.remove('visible');
+    caja.textContent = texto;
+    // Se sube al frente de todo (incluso sobre un <dialog> abierto)
+    if (caja.showPopover) {
+      try { if (caja.matches(':popover-open')) caja.hidePopover(); caja.showPopover(); } catch (e) { /* sin soporte */ }
+    }
+    colocar(elemento);
+    void caja.offsetWidth; // fuerza al navegador a "ver" el estado oculto para que anime
+    caja.classList.add('visible');
+    elemento.setAttribute('aria-describedby', caja.id);
+  }
+
+  function ocultar() {
+    clearTimeout(timer);
+    if (objetivo) {
+      objetivo.removeAttribute('aria-describedby');
+      objetivo = null;
+    }
+    if (caja) caja.classList.remove('visible');
+  }
+
+  const buscar = (e) => (e.target instanceof Element ? e.target.closest('[data-tip]') : null);
+
+  // Mouse: aparece tras una breve pausa
+  document.addEventListener('mouseover', (e) => {
+    if (!conMouse.matches) return;
+    if (objetivo && !objetivo.isConnected) ocultar(); // la fila se repintó con el tooltip visible
+    const elemento = buscar(e);
+    if (!elemento || elemento === objetivo) return;
+    ocultar();
+    objetivo = elemento;
+    timer = setTimeout(() => mostrar(elemento), ESPERA_MS);
+  });
+
+  document.addEventListener('mouseout', (e) => {
+    const elemento = buscar(e);
+    if (!elemento || elemento !== objetivo) return;
+    if (e.relatedTarget instanceof Node && elemento.contains(e.relatedTarget)) return; // sigue dentro del mismo elemento
+    ocultar();
+  });
+
+  // Teclado: aparece al llegar con Tab
+  document.addEventListener('focusin', (e) => {
+    const elemento = buscar(e);
+    if (!elemento || !elemento.matches(':focus-visible')) return;
+    ocultar();
+    objetivo = elemento;
+    mostrar(elemento);
+  });
+  document.addEventListener('focusout', ocultar);
+
+  // Se quita al hacer clic, desplazarse, redimensionar o pulsar Escape
+  document.addEventListener('pointerdown', ocultar);
+  document.addEventListener('click', ocultar);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ocultar(); });
+  window.addEventListener('scroll', ocultar, true);
+  window.addEventListener('resize', ocultar);
+
+  return { ocultar };
+})();
+
 // ==========================================================
 // Encabezado compartido de las pantallas internas
 // Cada pantalla lo llama con su sesión:  if (sesion) iniciarEncabezado(sesion);
