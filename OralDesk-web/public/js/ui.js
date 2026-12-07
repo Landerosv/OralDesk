@@ -103,6 +103,19 @@ function desplazarA(elemento) {
   elemento.scrollIntoView({ block: 'start', behavior: reducirMovimiento.matches ? 'auto' : 'smooth' });
 }
 
+// Campo numérico que arranca en 0: al entrar se quita el 0 para escribir directo
+// y, si se deja vacío al salir, vuelve a 0 (así nunca queda sin valor)
+function vaciarCeroAlEnfocar(...campos) {
+  for (const campo of campos) {
+    campo.addEventListener('focus', () => {
+      if (campo.value !== '' && Number(campo.value) === 0) campo.value = '';
+    });
+    campo.addEventListener('blur', () => {
+      if (campo.value === '') campo.value = '0';
+    });
+  }
+}
+
 // "1 caja", "3 cajas", "2 pares"
 function conUnidad(cantidad, unidad) {
   if (!unidad) return String(cantidad);
@@ -259,11 +272,13 @@ const Esqueleto = (() => {
     return b;
   }
 
-  // Tabla fantasma. Una entrada por columna:
+   // Tabla fantasma. Una entrada por columna:
   //   { ancho: 9 }                  barra de 9 rem
   //   { ancho: 9, lineas: 2 }       dos líneas (por ejemplo, nombre y código)
   //   { ancho: 3.5, clase: 'num' }  la celda lleva esa clase (alineación a la derecha)
-  //   { circulos: 2 }               dos botones redondos (acciones)
+  //   { ancho: 5, alto: '1.5rem', extra: 'skeleton-pastilla' }   barra con alto y forma propios
+  //   { ancho: 4, grupo: 3 }        tres botones en fila (acciones de texto)
+  //   { circulos: 2 }               dos botones redondos (acciones de ícono)
   function tabla(tbody, filas, columnas) {
     tbody.replaceChildren();
     for (let i = 0; i < filas; i++) {
@@ -285,10 +300,18 @@ const Esqueleto = (() => {
             grupo.appendChild(circulo);
           }
           td.appendChild(grupo);
+        } else if (col.grupo) {
+          const grupo = document.createElement('div');
+          grupo.className = 'esqueleto-grupo';
+          for (let g = 0; g < col.grupo; g++) {
+            // los botones miden siempre lo mismo: aquí no se aplica la variación por fila
+            grupo.appendChild(barra(col.ancho + 'rem', '1.4rem', 'skeleton-pastilla'));
+          }
+          td.appendChild(grupo);        
         } else {
           for (let l = 0; l < (col.lineas || 1); l++) {
             const ancho = col.ancho * factor * (l ? .6 : 1); // la segunda línea es más corta
-            td.appendChild(barra(ancho.toFixed(2) + 'rem', l ? '.75rem' : ''));
+            td.appendChild(barra(ancho.toFixed(2) + 'rem', l ? '.75rem' : (col.alto || ''), l ? '' : (col.extra || '')));
           }
         }
         tr.appendChild(td);

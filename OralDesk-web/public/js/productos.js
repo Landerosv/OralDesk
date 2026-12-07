@@ -58,6 +58,9 @@ campos.codigo.addEventListener('input', (e) => {
   e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
 });
 
+// Costo y mínimo arrancan en 0: al entrar al campo el 0 se quita
+vaciarCeroAlEnfocar(campos.costo, campos.stockMinimo);
+
 // ---------- Validación con globos (ui.js) ----------
 
 

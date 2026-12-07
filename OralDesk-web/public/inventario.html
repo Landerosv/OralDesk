@@ -68,18 +68,18 @@
     <section class="indicadores" aria-label="Resumen del inventario">
       <div class="tarjeta-panel indicador">
         <small>Valor del inventario</small>
-        <strong id="valorTotal">—</strong>
-        <div class="indicador-pie" id="valorAyuda"></div>
+        <strong id="valorTotal"><span class="skeleton skeleton-texto"></span></strong>
+        <div class="indicador-pie" id="valorAyuda"><span class="skeleton skeleton-texto"></span></div>
       </div>
       <button type="button" class="tarjeta-panel indicador" id="indicadorBajo" disabled>
-        <small>Bajo mínimo</small>
-        <strong id="totalBajo">—</strong>
-        <div class="indicador-pie" id="estadoBajo"></div>
+        <small>Bajo stock</small>
+        <strong id="totalBajo"><span class="skeleton skeleton-texto"></span></strong>
+        <div class="indicador-pie" id="estadoBajo"><span class="skeleton skeleton-barra skeleton-pastilla skeleton-pie"></span></div>
       </button>
       <button type="button" class="tarjeta-panel indicador" id="indicadorAgotados" disabled>
         <small>Agotados</small>
-        <strong id="totalAgotados">—</strong>
-        <div class="indicador-pie" id="estadoAgotados"></div>
+        <strong id="totalAgotados"><span class="skeleton skeleton-texto"></span></strong>
+        <div class="indicador-pie" id="estadoAgotados"><span class="skeleton skeleton-barra skeleton-pastilla skeleton-pie"></span></div>
       </button>
     </section>
 
@@ -108,94 +108,31 @@
       </div>
     </details>
 
-    <!-- ===== Registrar movimiento ===== -->
-    <section class="tarjeta-panel" aria-labelledby="tituloMovimiento">
-      <div class="panel-cab"><h2 id="tituloMovimiento">Registrar movimiento</h2></div>
-
-      <form id="formMovimiento" autocomplete="off" novalidate>
-        <fieldset class="segmentos" id="selectorTipo">
-          <legend class="solo-lectores">Tipo de movimiento</legend>
-          <div class="segmentos-opciones">
-            <label><input type="radio" name="tipo" value="entrada" checked><span>Entrada</span></label>
-            <label><input type="radio" name="tipo" value="salida"><span>Salida</span></label>
-            <label><input type="radio" name="tipo" value="traspaso"><span>Traspaso</span></label>
-            <label><input type="radio" name="tipo" value="ajuste"><span>Ajuste</span></label>
-          </div>
-          <p class="ayuda" id="descripcionTipo"></p>
-        </fieldset>
-
-        <div class="rejilla">
-          <div class="campo doble">
-            <label for="buscarProducto">Producto</label>
-            <div class="fila-busqueda">
-              <input class="entrada" id="buscarProducto" type="search" placeholder="Código o nombre" maxlength="50">
-              <button type="button" id="btnBuscarProducto" class="boton secundario">Buscar</button>
-            </div>
-            <select class="entrada" name="productoId" aria-label="Producto"></select>
-          </div>
-
-          <div class="campo">
-            <label for="selSucursal" id="etiquetaSucursal">Sucursal</label>
-            <select class="entrada" id="selSucursal" name="sucursalId"></select>
-          </div>
-
-          <div class="campo" id="campoDestino" hidden>
-            <label for="selDestino">Sucursal de destino</label>
-            <select class="entrada" id="selDestino" name="sucursalDestinoId"></select>
-          </div>
-
-          <p class="nota-campo completo" id="existenciaActual" aria-live="polite">Elige un producto y una sucursal para ver cuánto hay.</p>
-
-          <div class="campo">
-            <label for="inCantidad" id="etiquetaCantidad">Cantidad</label>
-            <input class="entrada" id="inCantidad" name="cantidad" type="number" inputmode="numeric" min="1" max="100000" step="1">
-          </div>
-
-          <div class="campo" id="campoMotivo">
-            <label for="selMotivo">Motivo</label>
-            <select class="entrada" id="selMotivo" name="motivo"></select>
-          </div>
-
-          <div class="campo" id="campoCosto">
-            <label for="inCosto">Costo unitario (opcional)</label>
-            <input class="entrada" id="inCosto" name="costoUnitario" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" placeholder="$0.00">
-            <p class="ayuda">Si lo escribes, se vuelve el costo actual del producto.</p>
-          </div>
-
-          <div class="campo" id="campoCita" hidden>
-            <label for="selCita">Cita de hoy (opcional)</label>
-            <select class="entrada" id="selCita" name="citaId"></select>
-          </div>
-
-          <div class="campo completo">
-            <label for="inNota" id="etiquetaNota">Nota (opcional)</label>
-            <textarea class="entrada" id="inNota" name="nota" maxlength="300" rows="2"></textarea>
-          </div>
-        </div>
-
-        <div class="form-pie">
-          <button type="submit" id="btnRegistrar" class="boton primario">Registrar entrada</button>
-        </div>
-      </form>
-    </section>
-
     <!-- ===== Existencias ===== -->
     <section class="tarjeta-panel" id="tarjetaExistencias" aria-labelledby="tituloExistencias">
       <div class="panel-cab">
         <h2 id="tituloExistencias">Existencias</h2>
-        <span class="contador" id="contadorEx"></span>
+        <span class="contador" id="contadorEx"><span class="skeleton skeleton-texto"></span></span>
       </div>
 
       <form class="filtros" id="formFiltroExistencias" role="search">
-        <input class="entrada buscar" name="buscar" type="search" placeholder="Buscar por código o nombre" maxlength="50" aria-label="Buscar producto">
-        <select class="entrada" name="sucursalId" aria-label="Sucursal"></select>
-        <select class="entrada" name="categoria" aria-label="Categoría"></select>
+        <div class="buscador">
+          <input class="entrada buscar" name="buscar" type="search" placeholder="Buscar por código o nombre" maxlength="50" aria-label="Buscar producto">
+          <button type="submit" class="icono-btn" aria-label="Buscar" data-tip="Buscar" data-tip-lado="abajo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </button>
+        </div>
+        <select class="entrada" name="sucursalId" aria-label="Sucursal">
+          <option value="">Todas las sucursales</option>
+        </select>
+        <select class="entrada" name="categoria" aria-label="Categoría">
+          <option value="">Todas las categorías</option>
+        </select>
         <select class="entrada" name="estado" aria-label="Estado">
           <option value="">Todos los estados</option>
-          <option value="bajo">Bajo mínimo</option>
+          <option value="bajo">Bajo stock</option>
           <option value="agotado">Agotados</option>
         </select>
-        <button type="submit" class="boton secundario">Buscar</button>
       </form>
 
       <div class="tabla-scroll">
@@ -223,17 +160,20 @@
 
     <!-- ===== Historial de movimientos ===== -->
     <section class="tarjeta-panel" id="tarjetaHistorial" aria-labelledby="tituloHistorial">
-      <div class="panel-cab">
+      <div class="panel-cab con-accion">
         <h2 id="tituloHistorial">Historial de movimientos</h2>
-        <span class="contador" id="contadorMov"></span>
+        <div class="panel-cab-der">
+          <span class="contador" id="contadorMov"><span class="skeleton skeleton-texto"></span></span>
+          <button type="button" id="btnNuevoMov" class="boton primario">Agregar movimiento</button>
+        </div>
       </div>
 
       <p class="chip-filtro" id="filtroProducto" hidden>
         <span id="filtroProductoTexto"></span>
-        <button type="button" id="btnQuitarProducto" aria-label="Quitar el filtro de producto" title="Ver todos los productos">×</button>
+        <button type="button" id="btnQuitarProducto" aria-label="Quitar el filtro de producto" data-tip="Ver todos los productos">×</button>
       </p>
 
-      <form class="filtros" id="formFiltroMovimientos" novalidate>
+      <form class="filtros filtros-ancho" id="formFiltroMovimientos" novalidate>
         <select class="entrada" name="tipo" aria-label="Tipo de movimiento">
           <option value="">Todos los tipos</option>
           <option value="entrada">Entradas</option>
@@ -241,7 +181,9 @@
           <option value="traspaso">Traspasos</option>
           <option value="ajuste">Ajustes</option>
         </select>
-        <select class="entrada" name="sucursalId" aria-label="Sucursal"></select>
+        <select class="entrada" name="sucursalId" aria-label="Sucursal">
+          <option value="">Todas las sucursales</option>
+        </select>
         <div class="campo">
           <label for="filtroDesde">Desde</label>
           <input class="entrada" id="filtroDesde" name="desde" type="date">
@@ -294,6 +236,85 @@
       </ul>
     </div>
   </footer>
+
+    <!-- ===== Registrar movimiento ===== -->
+  <dialog class="dialogo dialogo-form dialogo-compacto" id="dialogoMovimiento" aria-labelledby="tituloMovimiento">    
+    <form id="formMovimiento" class="dialogo-contenido" autocomplete="off" novalidate>
+      <h2 id="tituloMovimiento">Nueva entrada</h2>
+
+      <fieldset class="segmentos" id="selectorTipo">
+        <legend class="solo-lectores">Tipo de movimiento</legend>
+        <div class="segmentos-opciones">
+          <label><input type="radio" name="tipo" value="entrada" checked><span>Entrada</span></label>
+          <label><input type="radio" name="tipo" value="salida"><span>Salida</span></label>
+          <label><input type="radio" name="tipo" value="traspaso"><span>Traspaso</span></label>
+          <label><input type="radio" name="tipo" value="ajuste"><span>Ajuste</span></label>
+        </div>
+        <p class="ayuda" id="descripcionTipo"></p>
+      </fieldset>
+
+      <div class="rejilla-form">
+        <div class="campo completo">
+          <label for="buscarProducto">Producto</label>
+          <div class="fila-producto">
+            <div class="buscador">
+              <input class="entrada" id="buscarProducto" type="search" placeholder="Código o nombre" maxlength="50">
+              <button type="button" id="btnBuscarProducto" class="icono-btn" aria-label="Buscar producto" data-tip="Buscar" data-tip-lado="abajo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </button>
+            </div>
+            <select class="entrada" name="productoId" aria-label="Producto"></select>
+          </div>
+        </div>
+
+        <div class="campo completo">
+          <label for="selSucursal" id="etiquetaSucursal">Sucursal</label>
+          <select class="entrada" id="selSucursal" name="sucursalId"></select>
+        </div>
+
+        <p class="nota-campo completo" id="existenciaActual" aria-live="polite">Elige un producto y una sucursal para ver cuánto hay</p>
+
+        <div class="campo completo" id="campoDestino" hidden>
+          <label for="selDestino">Sucursal de destino</label>
+          <select class="entrada" id="selDestino" name="sucursalDestinoId"></select>
+        </div>
+
+        <div class="campo" id="campoCantidad">
+          <label for="inCantidad" id="etiquetaCantidad">Cantidad</label>
+          <input class="entrada" id="inCantidad" name="cantidad" type="number" inputmode="numeric" min="1" max="100000" step="1">
+        </div>
+
+        <div class="campo" id="campoMotivo">
+          <label for="selMotivo">Motivo</label>
+          <select class="entrada" id="selMotivo" name="motivo"></select>
+        </div>
+
+        <div class="campo completo" id="campoCosto">
+          <label for="inCosto">Costo unitario (opcional)</label>
+          <input class="entrada" id="inCosto" name="costoUnitario" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" placeholder="$0.00">
+          <p class="ayuda ayuda-aviso">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2 14.3 13.2H1.7Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6.4v3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.4" r=".85" fill="currentColor"/></svg>
+            <span>Si lo escribes, se vuelve el costo actual del producto</span>
+          </p>
+        </div>
+
+        <div class="campo completo" id="campoCita" hidden>
+          <label for="selCita">Cita de hoy (opcional)</label>
+          <select class="entrada" id="selCita" name="citaId"></select>
+        </div>
+
+        <div class="campo completo">
+          <label for="inNota" id="etiquetaNota">Nota (opcional)</label>
+          <textarea class="entrada" id="inNota" name="nota" maxlength="300" rows="2"></textarea>
+        </div>
+      </div>
+
+      <div class="acciones-dialogo">
+        <button type="button" id="btnCancelarMov" class="boton secundario">Cancelar entrada</button>
+        <button type="submit" id="btnRegistrar" class="boton primario">Registrar entrada</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- ===== Mínimo y ubicación (solo propietario) ===== -->
   <dialog class="dialogo" id="dialogoConfig" aria-labelledby="tituloConfig">

@@ -28,6 +28,16 @@
     color: var(--gris-600);
 }
 
+/* Esqueletos del pie de cada indicador */
+.indicador-pie .skeleton-texto {
+    width: 8em;
+}
+
+.skeleton-pie {
+    width: 5.5rem;
+    height: 1.5rem;
+}
+
 button.indicador {
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -116,32 +126,20 @@ button.indicador:disabled {
     white-space: nowrap;
 }
 
-/* ---------- Formulario de movimientos ---------- */
-.rejilla {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-}
-
-.rejilla .completo {
-    grid-column: 1 / -1;
-}
-
-.rejilla .doble {
-    grid-column: span 2;
-}
-
-/* Búsqueda de producto: campo + botón en una línea */
-.fila-busqueda {
+/* Elemento fantasma de "Más usados": nombre a la izquierda, cantidad a la derecha */
+.esqueleto-par {
     display: flex;
-    gap: .5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
 }
 
-.fila-busqueda .entrada {
-    flex: 1;
-    min-width: 0;
+.esqueleto-par .skeleton-barra + .skeleton-barra {
+    margin-top: 0;
 }
 
+/* ---------- Diálogo de movimiento ---------- */
 /* Lo que hay del producto: la línea queda reservada para que nada se mueva */
 .nota-campo {
     display: flex;
@@ -154,12 +152,19 @@ button.indicador:disabled {
     color: var(--gris-600);
 }
 
-.form-pie {
+/* Nota con ícono de advertencia (bajo el costo unitario) */
+.ayuda-aviso {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: .6rem;
-    margin-top: 1.25rem;
+    align-items: flex-start;
+    gap: .4rem;
+}
+
+.ayuda-aviso svg {
+    flex: 0 0 auto;
+    width: 1rem;
+    height: 1rem;
+    margin-top: .1rem;
+    color: var(--alerta-texto);
 }
 
 /* Control segmentado (tipo de movimiento) */
@@ -169,6 +174,16 @@ button.indicador:disabled {
     margin: 0 0 1.25rem;
     padding: 0;
     border: 0;
+}
+
+/* En el diálogo ocupa todo el ancho */
+.dialogo-form .segmentos {
+    max-width: none;
+    margin: 1.1rem 0 1rem;
+}
+
+.dialogo-form .segmentos + .rejilla-form {
+    margin-top: 0;
 }
 
 .segmentos-opciones {
@@ -260,7 +275,58 @@ button.indicador:disabled {
     }
 }
 
-/* ---------- Filtros del historial (fechas) ---------- */
+/* Buscador y caja de producto en el mismo renglón */
+.fila-producto {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);   /* la caja lleva más ancho: el texto del producto es largo */
+    gap: .5rem;
+}
+
+.fila-producto .buscador {
+    min-width: 0;
+}
+
+@media (max-width: 480px) {
+    .fila-producto {
+        grid-template-columns: minmax(0, 1fr);   /* en celular se apilan */
+    }
+}
+
+/* Diálogo compacto: que quepa en la pantalla sin desplazarse */
+.dialogo-compacto .dialogo-contenido {
+    padding: 1.25rem;
+}
+
+.dialogo-compacto .rejilla-form {
+    gap: .7rem 1rem;
+}
+
+.dialogo-compacto .segmentos,
+.dialogo-form.dialogo-compacto .segmentos {
+    margin: .9rem 0 .8rem;
+}
+
+.dialogo-compacto .entrada {
+    min-height: 2.4rem;
+    padding-block: .45rem;
+}
+
+/* La nota arranca de una línea; donde el navegador lo permite, crece sola si escribes más */
+.dialogo-compacto textarea.entrada {
+    min-height: 2.4rem;
+    max-height: 6rem;
+    field-sizing: content;
+}
+
+.dialogo-compacto .nota-campo {
+    min-height: 1.25rem;
+}
+
+.dialogo-compacto .acciones-dialogo {
+    margin-top: 1.1rem;
+}
+
+/* ---------- Filtros del historial ---------- */
 .app .filtros .campo {
     gap: .25rem;
 }
@@ -272,6 +338,18 @@ button.indicador:disabled {
 .app .filtros .globo {
     width: max-content;
     max-width: 18rem;
+}
+
+/* Las cajas de filtro ocupan todo el ancho del panel */
+.app .filtros.filtros-ancho select.entrada,
+.app .filtros.filtros-ancho .campo {
+    flex: 1 1 10rem;
+    width: auto;
+    min-width: 0;
+}
+
+.app .filtros.filtros-ancho input[type="date"].entrada {
+    width: 100%;
 }
 
 /* Filtro activo con botón para quitarlo */
@@ -325,27 +403,11 @@ button.indicador:disabled {
     .indicadores .indicador:first-child {
         grid-column: 1 / -1;
     }
-
-    .rejilla {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
 }
 
 @media (max-width: 560px) {
-    .rejilla {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .rejilla .doble {
-        grid-column: auto;
-    }
-
     .indicador strong {
         font-size: 1.7rem;
-    }
-
-    .form-pie .boton {
-        flex: 1;
     }
 }
 
