@@ -57,7 +57,7 @@ function cargarEnEditor() {
   franjas = h ? h.franjas.map((f) => ({ ...f })) : [];
   const s = sucursalElegida();
   $('ayuda').firstChild.textContent = (s ? `Horario de la sucursal: ${s.horaApertura} a ${s.horaCierre}` : '') +
-    (h ? 'Este dentista ya tiene horario aquí · Al guardar se reemplaza' : 'Este dentista aún no tiene horario aquí · Se agenda con el de la sucursal');
+    (h ? 'Este dentista ya tiene horario aquí ➜ Al guardar se reemplaza' : 'Este dentista aún no tiene horario aquí ➜ Se agenda con el de la sucursal');
   pintarSemana();
 }
 

@@ -14,7 +14,7 @@ const limiteRegistro = rateLimit({
   limit: 5,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { msg: 'Demasiados registros desde esta conexión · Intenta más tarde' }
+  message: { msg: 'Demasiados registros desde esta conexión ➜ Intenta más tarde' }
 });
 
 // Recuperación de contraseña: por conexión, para que nadie use el correo para molestar a otros ni pruebe enlaces a ciegas
@@ -23,14 +23,14 @@ const limiteSolicitud = rateLimit({
   limit: 10,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { msg: 'Demasiadas solicitudes desde esta conexión · Intenta más tarde' }
+  message: { msg: 'Demasiadas solicitudes desde esta conexión ➜ Intenta más tarde' }
 });
 const limiteRestablecer = rateLimit({
   windowMs: 60 * 60 * 1000,
   limit: 20,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { msg: 'Demasiados intentos desde esta conexión · Intenta más tarde' }
+  message: { msg: 'Demasiados intentos desde esta conexión ➜ Intenta más tarde' }
 });
 
 router.post('/login', login);

@@ -28,7 +28,7 @@ async function enviar(boton, mensajeEl, peticion, alExito) {
     }
     await alExito(r.datos);
   } catch (error) {
-    mensajeEl.textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
+    mensajeEl.textContent = 'No se pudo conectar con el servidor ➜ Intenta de nuevo';
   } finally {
     boton.disabled = false;
   }
@@ -54,7 +54,7 @@ async function cargarCuenta() {
     formClinica.elements.nombre.value = organizacion.nombre;
     mensajeGeneral.textContent = '';
   } catch (error) {
-    mensajeGeneral.textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
+    mensajeGeneral.textContent = 'No se pudo conectar con el servidor ➜ Intenta de nuevo';
   }
 }
 

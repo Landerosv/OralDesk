@@ -122,7 +122,7 @@ async function cargarDentista(req, id) {
 // MongoDB no comprueba referencias, así que se revisa a mano que lo elegido esté activo
 function exigirActivos({ sucursal, paciente, dentista }) {
   if (sucursal && !sucursal.activo) throw new HttpError(409, 'La sucursal está desactivada');
-  if (paciente && !paciente.activo) throw new HttpError(409, 'El paciente está desactivado · Reactívalo para agendarle citas');
+  if (paciente && !paciente.activo) throw new HttpError(409, 'El paciente está desactivado ➜ Reactívalo para agendarle citas');
   if (dentista && (!dentista.activo || !dentista.esDentista)) {
     throw new HttpError(409, 'El dentista está desactivado o no atiende como dentista');
   }

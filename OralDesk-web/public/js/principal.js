@@ -256,7 +256,7 @@ if (sesion) {
         if (resultado.status === 'rejected') throw resultado.reason;
         resultado.value(); // pinta ese bloque
       } catch (error) {
-        falla('No se pudo conectar con el servidor · Intenta de nuevo');
+        falla('No se pudo conectar con el servidor ➜ Intenta de nuevo');
         if (lista) aviso(lista, 'No se pudo cargar');
         sinDato(cifra);
       }

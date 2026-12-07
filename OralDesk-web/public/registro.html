@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="css/estilos.css">
   <link rel="stylesheet" href="css/registro.css">
 </head>
-<body class="registro">
+<body class="registro una-pantalla">
   <div class="registro-pantalla">
 
     <header class="registro-cab">
@@ -18,7 +18,7 @@
       <p><a class="btn-volver" href="index.html">← Volver al inicio de sesión</a></p>
     </header>
 
-    <main class="registro-main">
+    <main class="registro-main registro-ancho">
 
       <section class="registro-intro">
         <h1>Registrar mi clínica</h1>
@@ -33,21 +33,21 @@
       <section class="registro-tarjeta">
         <form id="formRegistro" class="registro-form">
           <h2 class="grupo">Tu clínica</h2>
-
-          <label class="campo-reg">
-            <span>Nombre de la clínica</span>
-            <input name="organizacion" maxlength="100" required>
-          </label>
-
-          <label class="campo-reg">
-            <span>Zona horaria de tu clínica</span>
-            <select name="zonaHoraria">
-              <option value="America/Mexico_City">Centro (CDMX, Jalisco, Nuevo León, Yucatán...)</option>
-              <option value="America/Cancun">Sureste (Quintana Roo)</option>
-              <option value="America/Mazatlan">Pacífico (Sinaloa, Nayarit, Baja California Sur, Sonora)</option>
-              <option value="America/Tijuana">Noroeste (Baja California)</option>
-            </select>
-          </label>
+          <div class="fila-doble">
+            <label class="campo-reg">
+              <span>Nombre de la clínica</span>
+              <input name="organizacion" maxlength="100" required>
+            </label>
+            <label class="campo-reg">
+              <span>Zona horaria de tu clínica</span>
+              <select name="zonaHoraria">
+                <option value="America/Mexico_City">Centro (CDMX, Jalisco, Nuevo León, Yucatán...)</option>
+                <option value="America/Cancun">Sureste (Quintana Roo)</option>
+                <option value="America/Mazatlan">Pacífico (Sinaloa, Nayarit, Baja California Sur, Sonora)</option>
+                <option value="America/Tijuana">Noroeste (Baja California)</option>
+              </select>
+            </label>
+          </div>
 
           <h2 class="grupo">Tu cuenta</h2>
 
@@ -64,9 +64,8 @@
 
           <div class="fila-doble">
             <label class="campo-reg">
-              <span>Contraseña</span>
+              <span>Contraseña <small>(8 a 72 caracteres)</small></span>
               <input name="password" type="password" minlength="8" maxlength="72" required>
-              <small>De 8 a 72 caracteres</small>
             </label>
             <label class="campo-reg">
               <span>Repite la contraseña</span>
@@ -74,12 +73,12 @@
             </label>
           </div>
 
-          <label class="check">
-            <input name="esDentista" type="checkbox" checked> Yo también atiendo como dentista
-          </label>
-
-          <button type="submit" id="btnRegistrar">Crear clínica</button>
-          <p id="mensaje" role="alert"></p>
+          <div class="fila-accion">
+            <label class="check">
+              <input name="esDentista" type="checkbox" checked> Yo también atiendo como dentista
+            </label>
+            <button type="submit" id="btnRegistrar">Crear clínica</button>
+          </div>
         </form>
       </section>
 

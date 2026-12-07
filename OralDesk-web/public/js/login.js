@@ -82,8 +82,8 @@ form.addEventListener('submit', async (evento) => {
   } catch (error) {
     // Falla de red o tiempo agotado: la contraseña NO se borra ya que en si el usuario no se equivocó
     mostrarError(error.name === 'AbortError'
-      ? 'El servidor tardó demasiado en responder · Intenta de nuevo'
-      : 'No se pudo conectar con el servidor · Intenta de nuevo');
+      ? 'El servidor tardó demasiado en responder ➜ Intenta de nuevo'
+      : 'No se pudo conectar con el servidor ➜ Intenta de nuevo');
   } finally {
     clearTimeout(temporizador);
     boton.disabled = false;

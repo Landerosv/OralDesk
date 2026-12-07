@@ -17,7 +17,7 @@
       return res.status(401).json({ msg: 'Token inválido o expirado' });
     }
     if (!datos.organizacionId) {
-     return res.status(401).json({ msg: 'Sesión no válida · Inicia sesión de nuevo' });
+     return res.status(401).json({ msg: 'Sesión no válida ➜ Inicia sesión de nuevo' });
     }
 
     try {
@@ -28,7 +28,7 @@
       }
       // Los tokens emitidos antes de un cambio de contraseña dejan de valer
       if (usuario.passwordCambiadoEn && datos.iat < Math.floor(usuario.passwordCambiadoEn.getTime() / 1000)) {
-        return res.status(401).json({ msg: 'Tu contraseña cambió · Inicia sesión de nuevo' });
+        return res.status(401).json({ msg: 'Tu contraseña cambió ➜ Inicia sesión de nuevo' });
       }
       const organizacionActiva = await Organizacion.exists({ _id: usuario.organizacionId, activo: true });
       if (!organizacionActiva) {

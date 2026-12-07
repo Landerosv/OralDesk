@@ -369,6 +369,50 @@ body.una-pantalla .registro-pantalla {
 }
 .registro-form .pie-form a { color: var(--azul-700); }
 
+/* ---------- Registro en una sola pantalla ---------- */
+/* Tarjeta más ancha: los campos van de dos en dos y todo cabe sin scroll */
+.registro-ancho {
+    grid-template-columns: minmax(0, 1fr) minmax(460px, 720px);
+}
+
+.registro-ancho .registro-intro h1 {
+    font-size: clamp(2.4rem, 4.4vw, 3.6rem);
+}
+
+.registro-ancho .registro-tarjeta {
+    padding: clamp(1.2rem, 2.4vw, 1.8rem);
+}
+
+.registro-ancho .grupo {
+    margin-bottom: .7rem;
+}
+
+.registro-ancho .grupo:not(:first-child) {
+    margin-top: .6rem;
+}
+
+/* Casilla y botón en la misma fila */
+.fila-accion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .8rem 1.5rem;
+    margin-top: .4rem;
+}
+
+.registro-form .fila-accion label.check {
+    margin: 0;
+}
+
+.registro-form .fila-accion button {
+    width: auto;
+    padding: .85rem 2.2rem;
+}
+
+/* Pantallas bajas: se aprietan los espacios antes de aparecer el scroll */
+
+
 /* ---------- Responsive ---------- */
 @keyframes aparecer {
     from { opacity: 0; transform: translateY(8px); }
@@ -376,6 +420,26 @@ body.una-pantalla .registro-pantalla {
 }
 @media (prefers-reduced-motion: reduce) {
     .confirmacion { animation: none; }
+}
+
+@media (max-height: 720px) {
+    .registro-cab {
+        padding-block: .8rem;
+    }
+
+    .registro-ancho .registro-tarjeta {
+        padding: 1.1rem 1.5rem;
+    }
+
+    .registro-form label.campo-reg {
+        gap: .3rem;
+        margin-bottom: .7rem;
+    }
+
+    .registro-form .campo-reg input,
+    .registro-form .campo-reg select {
+        padding: .62rem .9rem;
+    }
 }
 
 @media (max-height: 640px) {
@@ -395,4 +459,5 @@ body.una-pantalla .registro-pantalla {
     .fila-doble { grid-template-columns: 1fr; }
     .registro-marca { font-size: 1.1rem; gap: .45rem; }
     .btn-volver { padding: .5rem .85rem; font-size: .8rem; white-space: nowrap; }
+    .registro-form .fila-accion button { width: 100%; }
 }

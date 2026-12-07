@@ -158,7 +158,7 @@ const NUMEROS = ['costo', 'stockMinimo'];
     const totales = await existenciasTotales(req, [producto._id]);
     const total = totales.get(String(producto._id)) || 0;
     if (total > 0) {
-      throw new HttpError(409, `Todavía hay ${total} ${producto.unidad}(s) de este producto en las sucursales · Regístralas como salida o haz un ajuste antes de desactivarlo`);
+      throw new HttpError(409, `Todavía hay stock de este producto ➜ Regístralas como salida o haz un ajuste antes de desactivarlo`);
     }
   }
 

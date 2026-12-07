@@ -67,7 +67,7 @@ async function aplicar(req, pacienteId, datos) {
     if (mueveCaja) {
       // La zona pudo cambiar entre las dos lecturas; se recalcula con la de ahora
       const dia = diaEnZona(ahora, sucursal.zonaHoraria);
-      if (dia !== diaCaja) throw new HttpError(409, 'Cambió la configuración de la sucursal · Intenta de nuevo');
+      if (dia !== diaCaja) throw new HttpError(409, 'Cambió la configuración de la sucursal ➜ Intenta de nuevo');
       await registrarEnDia(session, req.usuario.organizacionId, datos.sucursalId, dia);
     }
 

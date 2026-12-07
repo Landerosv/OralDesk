@@ -54,7 +54,7 @@ form.addEventListener('submit', async (evento) => {
     Aviso.mostrar(datos.msg || 'Clínica registrada');
     setTimeout(() => { window.location.href = 'index.html'; }, 2000);
   } catch (error) {
-    Aviso.mostrar('No se pudo conectar con el servidor · Intenta de nuevo');
+    Aviso.mostrar('No se pudo conectar con el servidor ➜ Intenta de nuevo');
   } finally {
     boton.disabled = false;
   }

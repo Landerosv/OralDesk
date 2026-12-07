@@ -44,7 +44,7 @@ async function cambiarPassword(req, res, next) {
     usuario.bloqueadoHasta = undefined;
     await usuario.save();
 
-    res.status(200).json({ msg: 'Contraseña actualizada · Inicia sesión de nuevo' });
+    res.status(200).json({ msg: 'Contraseña actualizada ➜ Inicia sesión de nuevo' });
   } catch (error) {
     next(error);
   }
@@ -98,7 +98,7 @@ async function cambiarPassword(req, res, next) {
   async function cerrarSesiones(req, res, next) {
     try {
       await Usuario.updateOne({ _id: req.usuario.id }, { passwordCambiadoEn: new Date() });
-      res.status(200).json({ msg: 'Se cerraron todas tus sesiones · Inicia sesión de nuevo' });
+      res.status(200).json({ msg: 'Se cerraron todas tus sesiones ➜ Inicia sesión de nuevo' });
     } catch (error) {
       next(error);
     }

@@ -34,7 +34,7 @@ async function login(req, res, next) {
 
     if (usuario && usuario.bloqueadoHasta && usuario.bloqueadoHasta > new Date()) {
       const minutos = Math.ceil((usuario.bloqueadoHasta - new Date()) / 60000);
-      throw new HttpError(429, `Demasiados intentos fallidos · Intenta de nuevo en ${minutos} minuto(s)`);
+      throw new HttpError(429, `Demasiados intentos fallidos ➜ Intenta de nuevo en ${minutos} minuto(s)`);
     }
 
     // Siempre se compara, exista o no el usuario

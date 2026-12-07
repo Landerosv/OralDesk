@@ -109,7 +109,7 @@ formAntecedentes.addEventListener('submit', async (e) => {
     salida.textContent = 'Historial médico guardado';
     pintarExpediente(r.datos);
   } catch (error) {
-    salida.textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
+    salida.textContent = 'No se pudo conectar con el servidor ➜ Intenta de nuevo';
   } finally {
     $('btnGuardarAntecedentes').disabled = false;
   }
@@ -202,7 +202,7 @@ formPieza.addEventListener('submit', async (e) => {
     cerrarPieza();
     pintarExpediente(r.datos);
   } catch (error) {
-    salida.textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
+    salida.textContent = 'No se pudo conectar con el servidor ➜ Intenta de nuevo';
   } finally {
     $('btnGuardarPieza').disabled = false;
   }
@@ -249,7 +249,7 @@ async function cargarExpediente() {
     pintarExpediente(r.datos);
     return true;
   } catch (error) {
-    mensaje.textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
+    mensaje.textContent = 'No se pudo conectar con el servidor ➜ Intenta de nuevo';
     return false;
   }
 }
@@ -358,7 +358,7 @@ formConsulta.addEventListener('submit', async (e) => {
     pagina = 1;
     await cargarConsultas();
   } catch (error) {
-    salida.textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
+    salida.textContent = 'No se pudo conectar con el servidor ➜ Intenta de nuevo';
   } finally {
     $('btnGuardarConsulta').disabled = false;
   }
@@ -411,7 +411,7 @@ async function corregir(c) {
     $('mensajeConsulta').textContent = 'Corrección guardada';
     await cargarConsultas();
   } catch (error) {
-    $('mensajeConsulta').textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
+    $('mensajeConsulta').textContent = 'No se pudo conectar con el servidor ➜ Intenta de nuevo';
   }
 }
 
@@ -436,7 +436,7 @@ async function cargarConsultas() {
     $('btnAnterior').disabled = pagina <= 1;
     $('btnSiguiente').disabled = pagina >= paginas;
   } catch (error) {
-    cont.textContent = 'No se pudo conectar con el servidor · Intenta de nuevo';
+    cont.textContent = 'No se pudo conectar con el servidor ➜ Intenta de nuevo';
   }
 }
 $('btnAnterior').addEventListener('click', () => { pagina--; cargarConsultas(); });

@@ -73,8 +73,8 @@ form.addEventListener('submit', async (evento) => {
     mostrarVista(vistaExito);
   } catch (error) {
     Aviso.mostrar(error.name === 'AbortError'
-      ? 'El servidor tardó demasiado en responder · Intenta de nuevo'
-      : 'No se pudo conectar con el servidor · Intenta de nuevo');
+      ? 'El servidor tardó demasiado en responder ➜ Intenta de nuevo'
+      : 'No se pudo conectar con el servidor ➜ Intenta de nuevo');
   } finally {
     clearTimeout(temporizador);
     if (!guardado) {
