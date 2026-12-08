@@ -1,0 +1,132 @@
+.contenedor.saldos {
+    max-width: 60rem;
+}
+
+.tabla-scroll.tabla-saldos table {
+    table-layout: fixed;
+    width: 56rem;
+    min-width: 56rem;
+}
+
+.tabla-saldos th:nth-child(1) { width: 22rem; } /* Paciente */
+.tabla-saldos th:nth-child(2) { width: 11rem; } /* Teléfono */
+.tabla-saldos th:nth-child(3) { width: 11rem; } /* Saldo */
+.tabla-saldos th:nth-child(4) { width: 12rem; } /* Acciones */
+
+.tabla-scroll.tabla-saldos table:has(tbody td.vacio) {
+    width: 100%;
+    min-width: 0;
+}
+
+.tabla-saldos table:has(tbody td.vacio) thead {
+    display: none;
+}
+
+.saldos .paginacion .icono-btn:disabled {
+    opacity: .45;
+    cursor: default;
+    background: transparent;
+}
+
+/* ---------- Tarjeta de total por cobrar ---------- */
+.total-cobrar {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    min-height: 10.5rem;
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    color: var(--blanco);
+    border: 0;
+    border-radius: 28px;
+    background:
+        radial-gradient(ellipse at 82% 45%, rgb(169 200 232 / .27), transparent 54%),
+        linear-gradient(160deg, var(--azul-700), var(--azul-800));
+}
+
+.total-cobrar-texto {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+}
+
+.total-cobrar small {
+    color: var(--azul-100);
+}
+
+.total-cobrar strong {
+    margin: .35rem 0 0;
+    color: var(--blanco);
+    font-size: clamp(1.8rem, 5vw, 3.15rem);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+
+.total-cobrar .skeleton {
+    background-image: linear-gradient(
+        90deg,
+        #416d98 25%,
+        #6595c2 50%,
+        #416d98 75%
+    );
+}
+
+.total-cobrar-monedas {
+    --tam-moneda: clamp(3.4rem, 12vw, 7rem);
+    position: absolute;
+    inset: 0 clamp(.5rem, 4vw, 2.5rem) 0 auto;
+    width: calc(var(--tam-moneda) * 2.35);
+    pointer-events: none;
+}
+
+.total-cobrar-monedas span {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: var(--tam-moneda);
+    aspect-ratio: 1;
+    border: 2px solid rgb(255 255 255 / .25);
+    border-radius: 50%;
+    color: rgb(255 255 255 / .34);
+    background: linear-gradient(150deg, rgb(255 255 255 / .17), rgb(255 255 255 / .03));
+    box-shadow: 0 .35rem 0 rgb(194 222 252 / .1);
+}
+
+.total-cobrar-monedas span::before {
+    content: "";
+    position: absolute;
+    inset: 12%;
+    border: 1px solid rgb(255 255 255 / .2);
+    border-radius: inherit;
+}
+
+.total-cobrar-monedas span::after {
+    content: "$";
+    font-size: calc(var(--tam-moneda) * .43);
+    font-weight: 500;
+}
+
+.total-cobrar-monedas span:nth-child(1) {
+    top: 5%;
+    right: 10%;
+    transform: rotate(18deg) scale(.7);
+}
+
+.total-cobrar-monedas span:nth-child(2) {
+    bottom: 2%;
+    right: -3%;
+    transform: rotate(-12deg) scale(.8);
+}
+
+.total-cobrar-monedas span:nth-child(3) {
+    bottom: 11%;
+    left: 5%;
+    transform: rotate(-16deg);
+}
+
+@media (max-width: 420px) {
+    .total-cobrar-monedas {
+        opacity: .58;
+    }
+}

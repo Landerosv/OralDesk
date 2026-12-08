@@ -1,8 +1,7 @@
-// ---------- Sesión: encabezado y saludo ----------
+// ---------- Sesión: encabezado ----------
 const sesion = validarAcceso();
 if (sesion) {
   iniciarEncabezado(sesion);
-  document.getElementById('saludo').textContent = 'Hola, ' + sesion.usuario.nombre;
 }
 
 // ---------- Datos de los paneles (citas, saldos, inventario) ----------
@@ -16,11 +15,11 @@ if (sesion) {
   const fechaLocal = (c) => new Date(c.inicio).toLocaleDateString('en-CA', { timeZone: zonaDe(c) });
   const horaLocal = (c) => new Date(c.inicio).toLocaleTimeString('en-GB', { timeZone: zonaDe(c), hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
-  // Nombre corto para las listas: primer nombre + primer apellido 
-  // Los apellidos con partícula se respetan: "De la Cruz Pérez" → "De la Cruz".
+  // Conserva las partículas iniciales en el saludo y en los apellidos de las listas.
   const PARTICULAS = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'san', 'santa']);
   const primerNombre = (texto) => String(texto || '').trim().split(/\s+/)[0] || '';
-  function primerApellido(texto) {
+
+  function primerBloqueNombre(texto) {
     const salida = [];
     for (const palabra of String(texto || '').trim().split(/\s+/).filter(Boolean)) {
       salida.push(palabra);
@@ -28,7 +27,13 @@ if (sesion) {
     }
     return salida.join(' ');
   }
-  const nombreDe = (p) => (p ? (primerNombre(p.nombre) + ' ' + primerApellido(p.apellidos)).trim() || '—' : '—');
+
+  if (sesion) {
+    const nombre = primerBloqueNombre(sesion.usuario.nombre);
+    $('saludo').textContent = nombre ? 'Hola, ' + nombre : 'Hola';
+  }
+
+  const nombreDe = (p) => (p ? (primerNombre(p.nombre) + ' ' + primerBloqueNombre(p.apellidos)).trim() || '—' : '—');
   const nombreCompleto = (p) => (p ? ((p.nombre || '') + ' ' + (p.apellidos || '')).trim() : '');  
   
   // El nombre completo sale en un tooltip solo cuando el nombre corto lo recorta

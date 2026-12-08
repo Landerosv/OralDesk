@@ -78,24 +78,49 @@
     max-width: 18rem;
 }
 
-/* ---------- Tabla ---------- */
 .tabla-scroll.tabla-cuenta table {
-    min-width: 58rem;
+    table-layout: fixed;
+    width: 73.5rem;
+    min-width: 73.5rem;
 }
 
-/* Lo que baja el saldo (pagos y ajustes que disminuyen) se ve en verde; el signo también lo dice */
+.tabla-cuenta th:nth-child(1) { width: 9rem; }    /* Fecha */
+.tabla-cuenta th:nth-child(2) { width: 10.5rem; } /* Folio */
+.tabla-cuenta th:nth-child(3) { width: 8rem; }    /* Tipo */
+.tabla-cuenta th:nth-child(4) { width: 17.5rem; } /* Concepto */
+.tabla-cuenta th:nth-child(5) { width: 7.5rem; }  /* Sucursal */
+.tabla-cuenta th:nth-child(6) { width: 7.5rem; }  /* Monto */
+.tabla-cuenta th:nth-child(7) { width: 7.5rem; }  /* Saldo después */
+.tabla-cuenta th:nth-child(8) { width: 6rem; }    /* Acciones */
+
+/* Cuando solo hay un mensaje, ocupa el ancho disponible. */
+.tabla-scroll.tabla-cuenta table:has(tbody td.vacio) {
+    width: 100%;
+    min-width: 0;
+}
+
+.tabla-cuenta table:has(tbody td.vacio) thead {
+    display: none;
+}
+.tabla-cuenta .tipo-cuenta {
+    display: grid;
+    justify-items: center;
+    width: max-content;
+    max-width: 100%;
+    text-align: center;
+}
+
 .tabla-cuenta td.baja-saldo {
     color: var(--ok-texto);
 }
 
-/* Acciones de ícono en una sola fila, como en el Catálogo */
 .tabla-cuenta .acciones {
     flex-wrap: nowrap;
     gap: .1rem;
 }
 
-.tabla-cuenta td:last-child {
-    min-width: 6rem;
+.tabla-cuenta .acciones .icono-btn {
+    flex: none;
 }
 
 /* El comprobante es un enlace con aspecto de botón de ícono */

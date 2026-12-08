@@ -1,19 +1,34 @@
-/* =========================================================
-   OralDesk - productos.css  (solo productos.html, el Catálogo)
-   Orden de carga: estilos.css → app.css → productos.css
-   ========================================================= */
+/* OralDesk - Catálogo de productos
+   Orden de carga: estilos.css → app.css → productos.css */
 
-/* ---------- Tabla de productos ---------- */
 .tabla-scroll.tabla-productos table {
-    min-width: 58rem;
+    table-layout: fixed;
+    width: 73rem;
+    min-width: 73rem;
 }
 
-.tabla-productos th:nth-child(1) { width: 10rem; }
-.tabla-productos th:nth-child(2) { width: 16rem; }
-.tabla-productos th:nth-child(3) { width: 10rem; }
-.tabla-productos th:nth-child(7) { width: 10rem; }
+/* Sin la columna Acciones (6rem). */
+.tabla-scroll.tabla-productos table:has(#thAcciones[hidden]) {
+    width: 67rem;
+    min-width: 67rem;
+}
 
-/* Descripción recortada a 2 líneas */
+.tabla-productos th:nth-child(1) { width: 10rem; } /* Producto */
+.tabla-productos th:nth-child(2) { width: 14rem; } /* Descripción */
+.tabla-productos th:nth-child(3) { width: 8rem; }  /* Categoría */
+.tabla-productos th:nth-child(4) { width: 6rem; }  /* Unidad */
+.tabla-productos th:nth-child(5) { width: 8rem; }  /* Costo */
+.tabla-productos th:nth-child(6) { width: 5rem; }  /* Mínimo */
+.tabla-productos th:nth-child(7) { width: 10rem; } /* Existencia total */
+.tabla-productos th:nth-child(8) { width: 6rem; }  /* Estado */
+.tabla-productos th:nth-child(9) { width: 6rem; }  /* Acciones */
+
+.tabla-productos td:nth-child(4),
+.tabla-productos td.num,
+.tabla-productos td:nth-child(8) {
+    white-space: nowrap;
+}
+
 .desc-celda {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -30,4 +45,8 @@
 .tabla-productos .acciones {
     flex-wrap: nowrap;
     gap: .1rem;
+}
+
+.tabla-productos .acciones .icono-btn {
+    flex: none;
 }

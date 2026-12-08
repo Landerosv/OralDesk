@@ -173,19 +173,35 @@ async function cargarSucursales() {
 
 function insigniaTipo(m) {
   const [tono, icono] = INSIGNIA_TIPO[m.tipo] || ['neutra', 'neutra'];
-  const fragmento = document.createDocumentFragment();
-  fragmento.appendChild(crearInsignia(TIPOS[m.tipo] || m.tipo, tono, icono));
+  const tipo = document.createElement('div');
+  tipo.className = 'tipo-cuenta';
+  tipo.appendChild(crearInsignia(TIPOS[m.tipo] || m.tipo, tono, icono));
 
   let detalle = '';
   if (m.tipo === 'pago') detalle = METODOS[m.metodo] || m.metodo;
   if (m.tipo === 'ajuste') detalle = m.sentido === 'aumenta' ? 'Aumenta el saldo' : 'Disminuye el saldo';
+
   if (detalle) {
     const sub = document.createElement('span');
     sub.className = 'sub';
     sub.textContent = detalle;
-    fragmento.appendChild(sub);
+    tipo.appendChild(sub);
   }
-  return fragmento;
+
+  return tipo;
+}
+
+function celdaConcepto(texto) {
+  const concepto = String(texto ?? '').trim();
+  const caracteres = Array.from(concepto);
+  const limite = 70;
+  if (caracteres.length <= limite) return concepto || '—';
+
+  const recorte = document.createElement('span');
+  recorte.textContent = caracteres.slice(0, limite).join('').trimEnd() + '…';
+  recorte.dataset.tip = concepto;
+  recorte.tabIndex = 0;
+  return recorte;
 }
 
 // Enlace al comprobante con aspecto de botón de ícono
@@ -203,10 +219,10 @@ function crearFila(m) {
   const tr = document.createElement('tr');
   const zona = m.sucursalId && m.sucursalId.zonaHoraria;
 
-  crearCelda(tr, fechaHora(m.fecha, zona), 'sin-corte');
-  crearCelda(tr, m.folio, 'sin-corte');
+  crearCelda(tr, fechaHora(m.fecha, zona));
+  crearCelda(tr, m.folio);
   crearCelda(tr, insigniaTipo(m));
-  crearCelda(tr, m.concepto);
+  crearCelda(tr, celdaConcepto(m.concepto));
   crearCelda(tr, (m.sucursalId && m.sucursalId.nombre) || '—');
 
   const bajaSaldo = m.tipo === 'pago' || (m.tipo === 'ajuste' && m.sentido === 'disminuye');

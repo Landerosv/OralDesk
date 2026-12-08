@@ -26,9 +26,16 @@ html {
 body.app {
     display: flex;
     flex-direction: column;
+    position: relative;
+    overflow-x: clip;
     height: auto;
     min-height: 100vh;
     background: linear-gradient(180deg, #e9f0f9 0%, #f5f7fb 60%) fixed no-repeat, #f5f7fb;
+}
+
+/* Contiene el desbordamiento horizontal de la página. */
+html:has(> body.app) {
+    overflow-x: clip;
 }
 
 .contenedor {
@@ -408,6 +415,38 @@ body.app {
 .desplegable-menu .item.item-salir:hover {
     background: var(--azul-800);
     color: var(--blanco);
+}
+
+/* Mantiene los menús del encabezado dentro de la pantalla en celular. */
+@media (max-width: 600px) {
+    .app-nav {
+        position: relative;
+        min-width: 0;
+    }
+
+    .app-nav .desplegable {
+        position: static;
+    }
+
+    .app-nav .desplegable-menu {
+        min-width: min(210px, 100%);
+        max-width: 100%;
+    }
+
+    #menuProductos {
+        left: auto;
+        right: 0;
+        transform-origin: top right;
+    }
+
+    #menuUsuario {
+        min-width: min(240px, calc(100vw - 2rem));
+        max-width: calc(100vw - 2rem);
+    }
+
+    #menuNombre {
+        overflow-wrap: anywhere;
+    }
 }
 
 /* ---------- Pie de página ---------- */
