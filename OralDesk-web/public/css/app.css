@@ -138,6 +138,17 @@ body.app {
     transition: background-color .15s, color .15s;
 }
 
+/* Sección actual cuando es un enlace directo del menú (Pacientes, Citas...) */
+.app-nav p a[aria-current="page"] {
+    background: var(--azul-100);
+    color: var(--azul-900);
+}
+
+/* Enlace con aspecto de botón: <a class="boton discreto"> */
+.app a.boton {
+    text-decoration: none;
+}
+
 .app-nav a:hover {
     background: var(--azul-100);
     color: var(--azul-900);
@@ -533,6 +544,21 @@ button.indicador:not(:disabled):hover {
     color: var(--gris-600);
 }
 
+/* Nota con ícono de advertencia (antes solo la usaba inventario) */
+.ayuda-aviso {
+    display: flex;
+    align-items: flex-start;
+    gap: .4rem;
+}
+
+.ayuda-aviso svg {
+    flex: 0 0 auto;
+    width: 1rem;
+    height: 1rem;
+    margin-top: .1rem;
+    color: var(--alerta-texto);
+}
+
 /* Segunda línea bajo un nombre (por ejemplo, el código del producto) */
 .sub {
     display: block;
@@ -787,6 +813,7 @@ button.indicador:not(:disabled):hover {
 }
 
 .tabla-scroll table {
+    table-layout: fixed;
     width: 100%;
     min-width: 46rem;
     border-collapse: separate;
@@ -829,8 +856,6 @@ button.indicador:not(:disabled):hover {
 
 .tabla-scroll th.num,
 .tabla-scroll td.num {
-    text-align: right;
-    white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
 
@@ -1013,10 +1038,6 @@ dialog.dialogo[open]::backdrop {
     height: 3.75rem;   /* parecido a una fila real, para que no salte al cargar */
 }
 
-.tabla-scroll td.num .skeleton-barra {
-    margin-left: auto;
-}
-
 /* ---------- Encabezado de tarjeta con botón de acción ---------- */
 .panel-cab.con-accion {
     align-items: center;
@@ -1146,12 +1167,15 @@ dialog.dialogo.dialogo-form {
 .esqueleto-grupo {
     display: flex;
     justify-content: flex-end;
+    align-items: center;
     gap: .5rem;
 }
 
 .esqueleto-grupo .skeleton-barra + .skeleton-barra {
     margin-top: 0;
 }
+
+
 
 /* ---------- Movimiento reducido ----------
    Las transiciones ya se apagan en estilos.css; aquí solo se quita el "encogerse" al presionar */

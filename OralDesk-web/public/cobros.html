@@ -4,105 +4,260 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OralDesk - Cuenta del paciente</title>
-  <style>
-    .aviso { color: #a00; }
-    .ok { color: #070; }
-    .saldo { font-size: 1.6em; font-weight: bold; }
-    table { border-collapse: collapse; }
-    th, td { border: 1px solid #999; padding: 4px 8px; text-align: left; }
-    td.num, th.num { text-align: right; }
-    fieldset { margin: 10px 0; }
-  </style>
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/cobros.css">
 </head>
-<body>
-  <p><a href="pacientes.html">← Volver a pacientes</a> · <a href="saldos.html">Saldos pendientes</a></p>
-  <h1>Cuenta del paciente</h1>
-  <p id="datosPaciente"></p>
-  <p>Saldo pendiente: <span id="saldo" class="saldo">—</span></p>
-  <p id="mensaje" class="aviso"></p>
+<body class="app">
 
-  <section>
-    <h2>Registrar movimiento</h2>
+  <header class="app-header">
+    <a class="app-marca" href="principal.html">
+      <i><svg viewBox="3.2 2.47 16 17" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 5.2c-1.4-1.2-4.6-1.5-5.6 1.4-.8 2.3.6 3.6.9 5.4.3 2 .6 5.6 1.9 5.6 1.1 0 1-2.4 1.4-3.2.3-.6.9-.6 1.2 0 .4.8.3 3.2 1.4 3.2 1.3 0 1.6-3.6 1.9-5.6.3-1.8 1.7-3.1.9-5.4-1-2.9-4.2-2.6-6-1.4Z" fill="#fff"/></svg></i>
+      OralDesk
+    </a>
 
-    <form id="formCargo" autocomplete="off">
-      <fieldset>
-        <legend>Cargo (lo que el paciente debe)</legend>
-        <p><label>Sucursal: <select name="sucursalId" class="selSucursal" required></select></label></p>
-        <p><label>Concepto: <input name="concepto" maxlength="200" size="40" required></label></p>
-        <p><label>Monto: $<input name="monto" type="number" min="0.01" max="1000000" step="0.01" required></label></p>
-        <p><button type="submit">Registrar cargo</button> <span class="resultado"></span></p>
-      </fieldset>
-    </form>
+    <nav class="app-nav" aria-label="Secciones">
+      <p><a href="pacientes.html" aria-current="page">Pacientes</a></p>
+      <p><a href="citas.html">Citas</a></p>
 
-    <form id="formPago" autocomplete="off">
-      <fieldset>
-        <legend>Pago o abono</legend>
-        <p><label>Sucursal: <select name="sucursalId" class="selSucursal" required></select></label></p>
-        <p><label>Monto: $<input name="monto" type="number" min="0.01" max="1000000" step="0.01" required></label></p>
-        <p><label>Método:
-          <select name="metodo" required>
-            <option value="efectivo">Efectivo</option>
-            <option value="tarjeta">Tarjeta</option>
-            <option value="transferencia">Transferencia</option>
-          </select>
-        </label></p>
-        <p><label>Concepto: <input name="concepto" maxlength="200" size="40" value="Abono" required></label></p>
-        <p><button type="submit">Registrar pago</button> <span class="resultado"></span></p>
-      </fieldset>
-    </form>
+      <div class="desplegable">
+        <button type="button" class="desplegable-btn" aria-expanded="false" aria-haspopup="true" aria-controls="menuFinanzas">Finanzas</button>
+        <div class="desplegable-menu" id="menuFinanzas">
+          <a href="corte.html">Corte de caja</a>
+          <a href="saldos.html">Saldos pendientes</a>
+        </div>
+      </div>
 
-    <form id="formAjuste" autocomplete="off">
-      <fieldset>
-        <legend>Ajuste (corrige un error; los movimientos no se editan ni se borran)</legend>
-        <p id="corrigiendo" hidden></p>
-        <p><label>Sentido:
-          <select name="sentido" required>
-            <option value="aumenta">Aumenta el saldo</option>
-            <option value="disminuye">Disminuye el saldo</option>
-          </select>
-        </label></p>
-        <p id="filaSucursalAjuste"><label>Sucursal: <select name="sucursalId" class="selSucursal"></select></label></p>
-        <p><label>Monto: $<input name="monto" type="number" min="0.01" max="1000000" step="0.01" required></label></p>
-        <p><label>Motivo: <input name="motivo" maxlength="200" size="40" required></label></p>
-        <p>
-          <button type="submit">Registrar ajuste</button>
-          <button type="button" id="btnQuitarCorreccion" hidden>Quitar referencia al movimiento</button>
-          <span class="resultado"></span>
+      <div class="desplegable">
+        <button type="button" class="desplegable-btn" aria-expanded="false" aria-haspopup="true" aria-controls="menuProductos">Productos</button>
+        <div class="desplegable-menu" id="menuProductos">
+          <a href="inventario.html">Inventario</a>
+          <a href="productos.html">Catálogo</a>
+        </div>
+      </div>
+
+      <p id="enlaceReportes" hidden><a href="reportes.html">Reportes</a></p>
+      <p id="enlaceUsuarios" hidden><a href="usuarios.html">Usuarios</a></p>
+      <p><a href="sucursales.html">Sucursales</a></p>
+    </nav>
+
+    <div class="desplegable">
+      <button type="button" class="desplegable-btn avatar" aria-expanded="false" aria-haspopup="true" aria-controls="menuUsuario" aria-label="Menú de usuario">
+        <span id="avatarIniciales">?</span>
+      </button>
+      <div class="desplegable-menu derecha" id="menuUsuario">
+        <div class="menu-usuario">
+          <div><b id="menuNombre"></b><small id="menuRol"></small></div>
+          <a class="menu-detalle" href="cuenta.html" aria-label="Ver detalles de cuenta" data-tip="Ver detalles de cuenta">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </a>
+        </div>
+        <button type="button" class="item item-salir" onclick="cerrarSesion()">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenedor">
+
+    <div class="cabecera-cuenta">
+      <div class="titulo-pagina">
+        <h1>Cuenta del paciente</h1>
+        <p id="datosPaciente"><span class="skeleton skeleton-barra skeleton-dato"></span></p>
+      </div>
+      <div class="cuenta-enlaces">
+        <a class="boton secundario" href="pacientes.html">← Pacientes</a>
+        <a class="boton secundario" href="saldos.html">Saldos pendientes</a>
+      </div>
+    </div>
+
+    <!-- ===== Saldo y acciones ===== -->
+    <section class="tarjeta-panel cuenta-resumen" aria-label="Saldo del paciente">
+      <div class="stat">
+        <small>Saldo pendiente</small>
+        <strong id="saldo"><span class="skeleton skeleton-texto"></span></strong>
+        <p class="ayuda ayuda-aviso" id="avisoPaciente" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2 14.3 13.2H1.7Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6.4v3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.4" r=".85" fill="currentColor"/></svg>
+          <span>Paciente desactivado: solo puede registrarse lo que ya debe</span>
         </p>
-      </fieldset>
-    </form>
-  </section>
+      </div>
+      <div class="cuenta-acciones">
+        <button type="button" id="btnCargo" class="boton secundario">Registrar cargo</button>
+        <button type="button" id="btnAjuste" class="boton secundario">Registrar ajuste</button>
+        <button type="button" id="btnPago" class="boton primario">Registrar pago</button>
+      </div>
+    </section>
 
-  <section>
-    <h2>Historial</h2>
-    <p>
-      <label>Tipo:
-        <select id="filtroTipo">
-          <option value="">Todos</option>
+    <!-- ===== Historial ===== -->
+    <section class="tarjeta-panel" aria-labelledby="tituloHistorial">
+      <div class="panel-cab">
+        <h2 id="tituloHistorial">Historial de movimientos</h2>
+        <span class="contador" id="contador"><span class="skeleton skeleton-texto"></span></span>
+      </div>
+
+      <form class="filtros filtros-cuenta" id="formFiltro" novalidate>
+        <select class="entrada" name="tipo" aria-label="Tipo de movimiento">
+          <option value="">Todos los tipos</option>
           <option value="cargo">Cargos</option>
           <option value="pago">Pagos</option>
           <option value="ajuste">Ajustes</option>
         </select>
-      </label>
-      <label>Desde: <input type="date" id="filtroDesde"></label>
-      <label>Hasta: <input type="date" id="filtroHasta"></label>
-      <button type="button" id="btnFiltrar">Filtrar</button>
-    </p>
-    <p id="mensajeHistorial" class="aviso"></p>
-    <table>
-      <thead>
-        <tr><th>Fecha</th><th>Folio</th><th>Tipo</th><th>Concepto</th><th>Sucursal</th><th class="num">Monto</th><th class="num">Saldo después</th><th>Acciones</th></tr>
-      </thead>
-      <tbody id="cuerpo"></tbody>
-    </table>
-    <p>
-      <button type="button" id="btnAnterior">Anterior</button>
-      <span id="paginacion"></span>
-      <button type="button" id="btnSiguiente">Siguiente</button>
-    </p>
-  </section>
+        <div class="campo">
+          <label for="filtroDesde">Desde</label>
+          <input class="entrada" id="filtroDesde" name="desde" type="date">
+        </div>
+        <div class="campo">
+          <label for="filtroHasta">Hasta</label>
+          <input class="entrada" id="filtroHasta" name="hasta" type="date">
+        </div>
+      </form>
+
+      <div class="tabla-scroll tabla-cuenta">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Folio</th>
+              <th>Tipo</th>
+              <th>Concepto</th>
+              <th>Sucursal</th>
+              <th class="num">Monto</th>
+              <th class="num">Saldo después</th>
+              <th><span class="solo-lectores">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody id="tabla"></tbody>
+        </table>
+      </div>
+
+      <div class="paginacion" id="paginacion" hidden>
+        <button type="button" id="btnAnterior" class="boton secundario">← Anterior</button>
+        <span id="infoPagina"></span>
+        <button type="button" id="btnSiguiente" class="boton secundario">Siguiente →</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-pie">
+    <div class="pie-marca">
+      <b>OralDesk</b>
+      <p>Gestor de Agenda para consultorios dentales</p>
+      <small>© 2026 OralDesk. Todos los derechos reservados.</small>
+    </div>
+    <div class="pie-equipo">
+      <h2>Desarrollado por</h2>
+      <ul>
+        <li><b>Luis Landeros</b><a href="https://mail.google.com/mail/?view=cm&fs=1&to=luanlanderosvi@ittepic.edu.mx">luanlanderosvi@ittepic.edu.mx</a></li>
+        <li><b>Jeanely Ibarra</b><a href="https://mail.google.com/mail/?view=cm&fs=1&to=jefeibarrahe@ittepic.edu.mx">jefeibarrahe@ittepic.edu.mx</a></li>
+        <li><b>Edwar Ibarra</b><a href="https://mail.google.com/mail/?view=cm&fs=1&to=edroibarrala@ittepic.edu.mx">edroibarrala@ittepic.edu.mx</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- ===== Cargo ===== -->
+  <dialog class="dialogo dialogo-form" id="dialogoCargo" aria-labelledby="tituloCargo">
+    <form id="formCargo" class="dialogo-contenido" autocomplete="off" novalidate>
+      <h2 id="tituloCargo">Nuevo cargo</h2>
+      <p class="ayuda">Lo que el paciente debe.</p>
+      <div class="rejilla-form">
+        <div class="campo completo">
+          <label for="cargoSucursal">Sucursal</label>
+          <select class="entrada selSucursal" id="cargoSucursal" name="sucursalId"></select>
+        </div>
+        <div class="campo completo">
+          <label for="cargoConcepto">Concepto</label>
+          <input class="entrada" id="cargoConcepto" name="concepto" type="text" maxlength="200">
+        </div>
+        <div class="campo completo">
+          <label for="cargoMonto">Monto</label>
+          <input class="entrada" id="cargoMonto" name="monto" type="number" inputmode="decimal" min="0.01" max="1000000" step="0.01" placeholder="$0.00">
+        </div>
+      </div>
+      <div class="acciones-dialogo">
+        <button type="button" class="boton secundario" data-cerrar="dialogoCargo">Cancelar cargo</button>
+        <button type="submit" class="boton primario">Registrar cargo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== Pago o abono ===== -->
+  <dialog class="dialogo dialogo-form" id="dialogoPago" aria-labelledby="tituloPago">
+    <form id="formPago" class="dialogo-contenido" autocomplete="off" novalidate>
+      <h2 id="tituloPago">Nuevo pago</h2>
+      <p class="ayuda">Pago o abono del paciente.</p>
+      <div class="rejilla-form">
+        <div class="campo completo">
+          <label for="pagoSucursal">Sucursal</label>
+          <select class="entrada selSucursal" id="pagoSucursal" name="sucursalId"></select>
+        </div>
+        <div class="campo">
+          <label for="pagoMonto">Monto</label>
+          <input class="entrada" id="pagoMonto" name="monto" type="number" inputmode="decimal" min="0.01" max="1000000" step="0.01" placeholder="$0.00">
+        </div>
+        <div class="campo">
+          <label for="pagoMetodo">Método</label>
+          <select class="entrada" id="pagoMetodo" name="metodo">
+            <option value="efectivo">Efectivo</option>
+            <option value="tarjeta">Tarjeta</option>
+            <option value="transferencia">Transferencia</option>
+          </select>
+        </div>
+        <div class="campo completo">
+          <label for="pagoConcepto">Concepto</label>
+          <input class="entrada" id="pagoConcepto" name="concepto" type="text" maxlength="200" value="Abono">
+        </div>
+      </div>
+      <div class="acciones-dialogo">
+        <button type="button" class="boton secundario" data-cerrar="dialogoPago">Cancelar pago</button>
+        <button type="submit" class="boton primario">Registrar pago</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== Ajuste ===== -->
+  <dialog class="dialogo dialogo-form" id="dialogoAjuste" aria-labelledby="tituloAjuste">
+    <form id="formAjuste" class="dialogo-contenido" autocomplete="off" novalidate>
+      <h2 id="tituloAjuste">Nuevo ajuste</h2>
+      <p class="ayuda">Corrige un error. Los movimientos no se editan ni se borran.</p>
+
+      <div class="correccion" id="correccion" hidden>
+        <p class="ayuda ayuda-aviso">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2 14.3 13.2H1.7Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6.4v3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.4" r=".85" fill="currentColor"/></svg>
+          <span id="textoCorreccion"></span>
+        </p>
+        <button type="button" id="btnQuitarCorreccion" class="boton discreto mini">Quitar referencia al movimiento</button>
+      </div>
+
+      <div class="rejilla-form">
+        <div class="campo completo">
+          <label for="ajusteSentido">Sentido</label>
+          <select class="entrada" id="ajusteSentido" name="sentido">
+            <option value="aumenta">Aumenta el saldo</option>
+            <option value="disminuye">Disminuye el saldo</option>
+          </select>
+        </div>
+        <div class="campo completo" id="campoSucursalAjuste">
+          <label for="ajusteSucursal">Sucursal</label>
+          <select class="entrada selSucursal" id="ajusteSucursal" name="sucursalId"></select>
+        </div>
+        <div class="campo completo">
+          <label for="ajusteMonto">Monto</label>
+          <input class="entrada" id="ajusteMonto" name="monto" type="number" inputmode="decimal" min="0.01" max="1000000" step="0.01" placeholder="$0.00">
+        </div>
+        <div class="campo completo">
+          <label for="ajusteMotivo">Motivo</label>
+          <input class="entrada" id="ajusteMotivo" name="motivo" type="text" maxlength="200">
+        </div>
+      </div>
+      <div class="acciones-dialogo">
+        <button type="button" class="boton secundario" data-cerrar="dialogoAjuste">Cancelar ajuste</button>
+        <button type="submit" class="boton primario">Registrar ajuste</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
   <script src="js/cobros.js"></script>
 </body>
 </html>

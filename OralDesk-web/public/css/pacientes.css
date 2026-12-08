@@ -1,0 +1,52 @@
+/* =========================================================
+   OralDesk - pacientes.css  (solo pacientes.html)
+   Orden de carga: estilos.css → app.css → pacientes.css
+   ========================================================= */
+
+/* ---------- Tabla de pacientes ---------- */
+/* Por debajo de este ancho la tabla se desplaza de lado dentro de su tarjeta */
+.tabla-scroll.tabla-pacientes table {
+    table-layout: fixed;
+    min-width: 72rem;
+}
+
+.tabla-pacientes th:nth-child(2) { width: 4.5rem; }   /* Edad */
+.tabla-pacientes th:nth-child(3) { width: 8.5rem; }   /* Teléfono */
+.tabla-pacientes th:nth-child(5) { width: 6.5rem; }   /* Estado */
+.tabla-pacientes th:nth-child(6) { width: 17rem; }    /* Acciones: Expediente, Cuenta y dos íconos */
+
+/* Expediente, Cuenta y los dos íconos siempre en una sola fila */
+.tabla-pacientes .acciones {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: .1rem;
+}
+
+/* ---------- Tarjeta de contacto de emergencia (dentro del diálogo) ---------- */
+.tarjeta-contacto {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .7rem 1rem;
+    padding: .9rem 1rem 1rem;
+    background: #f8fafc;
+    border: 1px solid #e3e9f1;
+    border-radius: 14px;
+}
+
+.tarjeta-contacto h3 {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: .8125rem;
+    font-weight: 500;
+    color: var(--azul-900);
+}
+
+.tarjeta-contacto .ayuda-aviso {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 480px) {
+    .tarjeta-contacto {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

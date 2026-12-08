@@ -1,0 +1,123 @@
+/* =========================================================
+   OralDesk - cobros.css  (solo cobros.html, la cuenta del paciente)
+   Orden de carga: estilos.css → app.css → cobros.css
+   ========================================================= */
+
+/* ---------- Cabecera ---------- */
+.cabecera-cuenta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: .75rem 1.5rem;
+}
+
+.skeleton-dato {
+    width: 16rem;
+}
+
+.cuenta-enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+/* ---------- Saldo y acciones ---------- */
+.cuenta-resumen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+}
+
+.cuenta-resumen .stat strong {
+    margin-bottom: .1rem;
+    font-size: 2.4rem;
+}
+
+.cuenta-resumen .ayuda-aviso {
+    margin-top: .4rem;
+}
+
+.cuenta-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+@media (max-width: 560px) {
+    .cuenta-acciones {
+        width: 100%;
+    }
+
+    .cuenta-acciones .boton {
+        flex: 1 1 100%;
+    }
+}
+
+/* ---------- Filtros del historial ---------- */
+.app .filtros.filtros-cuenta .campo {
+    flex: 1 1 9rem;
+    min-width: 0;
+    gap: .25rem;
+}
+
+.app .filtros.filtros-cuenta select.entrada {
+    flex: 1 1 10rem;
+    width: auto;
+    min-width: 0;
+}
+
+.app .filtros.filtros-cuenta input[type="date"].entrada {
+    width: 100%;
+}
+
+.app .filtros.filtros-cuenta .globo {
+    width: max-content;
+    max-width: 18rem;
+}
+
+/* ---------- Tabla ---------- */
+.tabla-scroll.tabla-cuenta table {
+    min-width: 58rem;
+}
+
+/* Lo que baja el saldo (pagos y ajustes que disminuyen) se ve en verde; el signo también lo dice */
+.tabla-cuenta td.baja-saldo {
+    color: var(--ok-texto);
+}
+
+/* Acciones de ícono en una sola fila, como en el Catálogo */
+.tabla-cuenta .acciones {
+    flex-wrap: nowrap;
+    gap: .1rem;
+}
+
+.tabla-cuenta td:last-child {
+    min-width: 6rem;
+}
+
+/* El comprobante es un enlace con aspecto de botón de ícono */
+.app a.icono-btn {
+    text-decoration: none;
+}
+
+/* ---------- Diálogo de ajuste ---------- */
+.correccion {
+    display: grid;
+    justify-items: start;
+    gap: .35rem;
+    margin: 0 0 1rem;
+    padding: .75rem .9rem;
+    border-radius: var(--radio);
+    background: var(--alerta-fondo);
+}
+
+.correccion .ayuda {
+    color: var(--alerta-texto);
+}
+
+.correccion .boton.discreto {
+    color: var(--alerta-texto);
+}

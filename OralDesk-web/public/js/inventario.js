@@ -402,8 +402,8 @@ form.addEventListener('submit', async (evento) => {
     const m = r.datos;
     const unidad = m.productoId ? m.productoId.unidad : '';
     let texto = REGISTRADO[tipo] + ' de ' + (m.productoId ? m.productoId.nombre : '') + ': '
-      + m.existenciaAntes + ' → ' + conUnidad(m.existenciaDespues, unidad);
-    if (tipo === 'traspaso') texto += ' en origen; en destino: ' + m.destinoAntes + ' → ' + m.destinoDespues;
+      + m.existenciaAntes + ' ➜ ' + conUnidad(m.existenciaDespues, unidad);
+    if (tipo === 'traspaso') texto += ' en origen; en destino: ' + m.destinoAntes + ' ➜ ' + m.destinoDespues;
     dialogoMovimiento.close();
     Aviso.mostrar(texto);
     registrado = true;
@@ -680,12 +680,12 @@ function crearFilaMovimiento(m) {
   crearCelda(tr, signo + conUnidad(m.cantidad, unidad), 'num');
 
   if (m.tipo === 'traspaso') {
-    crearCelda(tr, origen + ' → ' + destino);
-    crearCelda(tr, dosLineas(origen + ': ' + m.existenciaAntes + ' → ' + m.existenciaDespues,
-      destino + ': ' + m.destinoAntes + ' → ' + m.destinoDespues), 'num');
+    crearCelda(tr, origen + ' ➜ ' + destino);
+    crearCelda(tr, dosLineas(origen + ': ' + m.existenciaAntes + ' ➜ ' + m.existenciaDespues,
+      destino + ': ' + m.destinoAntes + ' ➜ ' + m.destinoDespues), 'num');
   } else {
     crearCelda(tr, origen);
-    crearCelda(tr, m.existenciaAntes + ' → ' + m.existenciaDespues, 'num');
+    crearCelda(tr, m.existenciaAntes + ' ➜ ' + m.existenciaDespues, 'num');
   }
 
   let nota = m.nota || '';

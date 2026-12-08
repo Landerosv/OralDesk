@@ -103,6 +103,19 @@ function desplazarA(elemento) {
   elemento.scrollIntoView({ block: 'start', behavior: reducirMovimiento.matches ? 'auto' : 'smooth' });
 }
 
+// Pide confirmación en el diálogo compartido <dialog id="dialogoConfirmar">.
+function confirmar(texto, { titulo, aceptar } = {}) {
+  const dialogo = document.getElementById('dialogoConfirmar');
+  document.getElementById('textoConfirmar').textContent = texto;
+  if (titulo) document.getElementById('tituloConfirmar').textContent = titulo;
+  if (aceptar) document.getElementById('btnAceptarConfirmar').textContent = aceptar;
+  return new Promise((resolver) => {
+    dialogo.returnValue = 'cancelar';
+    dialogo.addEventListener('close', () => resolver(dialogo.returnValue === 'aceptar'), { once: true });
+    dialogo.showModal();
+  });
+}
+
 // Campo numérico que arranca en 0: al entrar se quita el 0 para escribir directo
 // y, si se deja vacío al salir, vuelve a 0 (así nunca queda sin valor)
 function vaciarCeroAlEnfocar(...campos) {
@@ -121,6 +134,11 @@ function conUnidad(cantidad, unidad) {
   if (!unidad) return String(cantidad);
   if (cantidad === 1) return '1 ' + unidad;
   return cantidad + ' ' + unidad + (/[aeiou]$/.test(unidad) ? 's' : 'es');
+}
+
+// Al menos una letra. Sirve para nombres y motivos
+function tieneLetra(texto) {
+  return /\p{L}/u.test(texto);
 }
 
 // Íconos de las insignias (texto fijo, nunca datos del usuario)
@@ -142,6 +160,30 @@ function crearInsignia(texto, tono = 'neutra', icono = tono) {
   insignia.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true">' + (ICONOS_INSIGNIA[icono] || ICONOS_INSIGNIA.neutra) + '</svg>';
   insignia.append(texto);
   return insignia;
+}
+
+// Íconos de las acciones de una fila (texto fijo, nunca datos del usuario)
+const ICONOS_ACCION = {
+  editar: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+  desactivar: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  reactivar: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  // Acciones de las citas
+  confirmar: '<path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+  atendida: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+  noAsistio: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/>',
+  cancelar: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>'
+};
+
+// Botón de ícono con tooltip (lo muestra Tip con data-tip).
+function crearBotonIcono(icono, accion, nombre, alHacerClic) {
+  const boton = document.createElement('button');
+  boton.type = 'button';
+  boton.className = 'icono-btn';
+  boton.dataset.tip = accion;
+  boton.setAttribute('aria-label', accion + ' ' + nombre);
+  boton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONOS_ACCION[icono] + '</svg>';
+  boton.addEventListener('click', alHacerClic);
+  return boton;
 }
 
 // Safari en iPhone solo muestra :active (la señal de "presionado") si la página escucha toques
@@ -253,11 +295,6 @@ const Globos = (() => {
 // Esqueletos de carga ("skeleton")
 // Se pintan mientras llegan los datos; el contenido real los reemplaza solo.
 // Estilos: sección "Esqueletos de carga" de app.css
-//
-//   Esqueleto.tabla(tbody, 6, columnas)       filas fantasma en una tabla
-//   Esqueleto.lista(ul, 4, (i) => elemento)   elementos fantasma en una lista
-//   Esqueleto.barra('60%', '1rem')            una barra suelta
-//   Esqueleto.texto(elemento, '2.5em')        barra dentro de una cifra o un texto
 // ==========================================================
 const Esqueleto = (() => {
   // Cada fila usa un ancho distinto para que no parezca una cuadrícula perfecta
@@ -272,13 +309,14 @@ const Esqueleto = (() => {
     return b;
   }
 
-   // Tabla fantasma. Una entrada por columna:
+  // Tabla fantasma. Una entrada por columna:
   //   { ancho: 9 }                  barra de 9 rem
   //   { ancho: 9, lineas: 2 }       dos líneas (por ejemplo, nombre y código)
   //   { ancho: 3.5, clase: 'num' }  la celda lleva esa clase (alineación a la derecha)
   //   { ancho: 5, alto: '1.5rem', extra: 'skeleton-pastilla' }   barra con alto y forma propios
-  //   { ancho: 4, grupo: 3 }        tres botones en fila (acciones de texto)
+  //   { ancho: 4.5, grupo: 2 }      dos botones de texto en fila (acciones)
   //   { circulos: 2 }               dos botones redondos (acciones de ícono)
+  //   { ancho: 4.5, grupo: 2, circulos: 2 }   las dos cosas juntas, a la derecha
   function tabla(tbody, filas, columnas) {
     tbody.replaceChildren();
     for (let i = 0; i < filas; i++) {
@@ -291,23 +329,24 @@ const Esqueleto = (() => {
         const td = document.createElement('td');
         if (col.clase) td.className = col.clase;
 
-        if (col.circulos) {
-          const grupo = document.createElement('div');
-          grupo.className = 'esqueleto-circulos';
-          for (let c = 0; c < col.circulos; c++) {
-            const circulo = document.createElement('span');
-            circulo.className = 'skeleton skeleton-redondo';
-            grupo.appendChild(circulo);
-          }
-          td.appendChild(grupo);
-        } else if (col.grupo) {
-          const grupo = document.createElement('div');
-          grupo.className = 'esqueleto-grupo';
-          for (let g = 0; g < col.grupo; g++) {
+        if (col.grupo || col.circulos) {
+          const acciones = document.createElement('div');
+          acciones.className = 'esqueleto-grupo';
+          for (let g = 0; g < (col.grupo || 0); g++) {
             // los botones miden siempre lo mismo: aquí no se aplica la variación por fila
-            grupo.appendChild(barra(col.ancho + 'rem', '1.4rem', 'skeleton-pastilla'));
+            acciones.appendChild(barra(col.ancho + 'rem', '1.4rem', 'skeleton-pastilla'));
           }
-          td.appendChild(grupo);        
+          if (col.circulos) {
+            const circulos = document.createElement('div');
+            circulos.className = 'esqueleto-circulos';
+            for (let c = 0; c < col.circulos; c++) {
+              const circulo = document.createElement('span');
+              circulo.className = 'skeleton skeleton-redondo';
+              circulos.appendChild(circulo);
+            }
+            acciones.appendChild(circulos);
+          }
+          td.appendChild(acciones);
         } else {
           for (let l = 0; l < (col.lineas || 1); l++) {
             const ancho = col.ancho * factor * (l ? .6 : 1); // la segunda línea es más corta
@@ -331,7 +370,7 @@ const Esqueleto = (() => {
     }
   }
 
-    // Barra dentro de un texto: sirve para una cifra o un contador que todavía no llega.
+  // Barra dentro de un texto: sirve para una cifra o un contador que todavía no llega.
   // El ancho lo define el CSS del contexto; al poner el texto real con textContent, la barra desaparece sola.
   function texto(elemento, ancho) {
     const b = document.createElement('span');
@@ -613,4 +652,12 @@ function iniciarEncabezado(sesion) {
     iniciarCarga, terminarCarga, llenarSelect, crearBoton, crearCelda,
     dosLineas, filaVacia, pintarPaginacion
   });
+})();
+
+// Botones del diálogo de confirmación 
+(() => {
+  const dialogo = document.getElementById('dialogoConfirmar');
+  if (!dialogo) return;
+  document.getElementById('btnAceptarConfirmar').addEventListener('click', () => dialogo.close('aceptar'));
+  document.getElementById('btnCancelarConfirmar').addEventListener('click', () => dialogo.close('cancelar'));
 })();

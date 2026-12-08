@@ -152,21 +152,6 @@ button.indicador:disabled {
     color: var(--gris-600);
 }
 
-/* Nota con ícono de advertencia (bajo el costo unitario) */
-.ayuda-aviso {
-    display: flex;
-    align-items: flex-start;
-    gap: .4rem;
-}
-
-.ayuda-aviso svg {
-    flex: 0 0 auto;
-    width: 1rem;
-    height: 1rem;
-    margin-top: .1rem;
-    color: var(--alerta-texto);
-}
-
 /* Control segmentado (tipo de movimiento) */
 .segmentos {
     min-width: 0;

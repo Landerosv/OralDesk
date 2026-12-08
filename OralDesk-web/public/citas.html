@@ -4,76 +4,220 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OralDesk - Citas</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/citas.css">
 </head>
-<body>
-  <p><a href="principal.html">← Volver al panel</a></p>
-  <h1>Citas</h1>
+<body class="app">
 
-  <section>
-    <h2 id="tituloForm">Nueva cita</h2>
-    <form id="formCita" autocomplete="off">
-      <fieldset>
-        <legend>Paciente</legend>
-        <p>
-          <label>Buscar: <input id="buscarPaciente" placeholder="Nombre, apellidos o teléfono" maxlength="100" size="35"></label>
-          <button type="button" id="btnBuscarPaciente">Buscar</button>
-        </p>
-        <p><label>Paciente: <select name="pacienteId" required></select></label></p>
-      </fieldset>
+  <header class="app-header">
+    <a class="app-marca" href="principal.html">
+      <i><svg viewBox="3.2 2.47 16 17" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 5.2c-1.4-1.2-4.6-1.5-5.6 1.4-.8 2.3.6 3.6.9 5.4.3 2 .6 5.6 1.9 5.6 1.1 0 1-2.4 1.4-3.2.3-.6.9-.6 1.2 0 .4.8.3 3.2 1.4 3.2 1.3 0 1.6-3.6 1.9-5.6.3-1.8 1.7-3.1.9-5.4-1-2.9-4.2-2.6-6-1.4Z" fill="#fff"/></svg></i>
+      OralDesk
+    </a>
 
-      <p><label>Dentista: <select name="dentistaId" required></select></label></p>
-      <p>
-        <label>Sucursal: <select name="sucursalId" required></select></label>
-        <span id="horarioSucursal"></span>
+    <nav class="app-nav" aria-label="Secciones">
+      <p><a href="pacientes.html">Pacientes</a></p>
+      <p><a href="citas.html" aria-current="page">Citas</a></p>
+
+      <div class="desplegable">
+        <button type="button" class="desplegable-btn" aria-expanded="false" aria-haspopup="true" aria-controls="menuFinanzas">Finanzas</button>
+        <div class="desplegable-menu" id="menuFinanzas">
+          <a href="corte.html">Corte de caja</a>
+          <a href="saldos.html">Saldos pendientes</a>
+        </div>
+      </div>
+
+      <div class="desplegable">
+        <button type="button" class="desplegable-btn" aria-expanded="false" aria-haspopup="true" aria-controls="menuProductos">Productos</button>
+        <div class="desplegable-menu" id="menuProductos">
+          <a href="inventario.html">Inventario</a>
+          <a href="productos.html">Catálogo</a>
+        </div>
+      </div>
+
+      <p id="enlaceReportes" hidden><a href="reportes.html">Reportes</a></p>
+      <p id="enlaceUsuarios" hidden><a href="usuarios.html">Usuarios</a></p>
+      <p><a href="sucursales.html">Sucursales</a></p>
+    </nav>
+
+    <div class="desplegable">
+      <button type="button" class="desplegable-btn avatar" aria-expanded="false" aria-haspopup="true" aria-controls="menuUsuario" aria-label="Menú de usuario">
+        <span id="avatarIniciales">?</span>
+      </button>
+      <div class="desplegable-menu derecha" id="menuUsuario">
+        <div class="menu-usuario">
+          <div><b id="menuNombre"></b><small id="menuRol"></small></div>
+          <a class="menu-detalle" href="cuenta.html" aria-label="Ver detalles de cuenta" data-tip="Ver detalles de cuenta">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </a>
+        </div>
+        <button type="button" class="item item-salir" onclick="cerrarSesion()">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenedor">
+
+    <div class="titulo-pagina">
+      <h1>Citas</h1>
+      <p>Agenda de la clínica: agenda, reprograma y da seguimiento a cada cita.</p>
+    </div>
+
+    <!-- ===== Agenda ===== -->
+    <section class="tarjeta-panel" aria-labelledby="tituloAgenda">
+      <div class="panel-cab con-accion">
+        <h2 id="tituloAgenda">Agenda</h2>
+        <div class="panel-cab-der">
+          <span class="contador" id="contador"><span class="skeleton skeleton-texto"></span></span>
+          <button type="button" id="btnNueva" class="boton primario">Agendar cita</button>
+        </div>
+      </div>
+
+      <form class="filtros filtros-citas" id="formFiltro" novalidate>
+        <div class="campo">
+          <label for="filtroDesde">Desde</label>
+          <input class="entrada" id="filtroDesde" name="desde" type="date">
+        </div>
+        <div class="campo">
+          <label for="filtroHasta">Hasta</label>
+          <input class="entrada" id="filtroHasta" name="hasta" type="date">
+        </div>
+        <select class="entrada" name="dentistaId" aria-label="Dentista">
+          <option value="">Todos los dentistas</option>
+        </select>
+        <select class="entrada" name="sucursalId" aria-label="Sucursal">
+          <option value="">Todas las sucursales</option>
+        </select>
+        <select class="entrada" name="estado" aria-label="Estado">
+          <option value="">Todos los estados</option>
+          <option value="pendiente">Pendientes</option>
+          <option value="confirmada">Confirmadas</option>
+          <option value="atendida">Atendidas</option>
+          <option value="noAsistio">No asistió</option>
+          <option value="cancelada">Canceladas</option>
+        </select>
+      </form>
+
+      <div class="resumen" id="resumen" aria-live="polite"></div>
+
+      <div class="tabla-scroll tabla-citas">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha y hora</th>
+              <th>Paciente</th>
+              <th>Dentista</th>
+              <th>Sucursal</th>
+              <th>Motivo</th>
+              <th>Estado</th>
+              <th><span class="solo-lectores">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody id="tabla"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-pie">
+    <div class="pie-marca">
+      <b>OralDesk</b>
+      <p>Gestor de Agenda para consultorios dentales</p>
+      <small>© 2026 OralDesk. Todos los derechos reservados.</small>
+    </div>
+    <div class="pie-equipo">
+      <h2>Desarrollado por</h2>
+      <ul>
+        <li><b>Luis Landeros</b><a href="https://mail.google.com/mail/?view=cm&fs=1&to=luanlanderosvi@ittepic.edu.mx">luanlanderosvi@ittepic.edu.mx</a></li>
+        <li><b>Jeanely Ibarra</b><a href="https://mail.google.com/mail/?view=cm&fs=1&to=jefeibarrahe@ittepic.edu.mx">jefeibarrahe@ittepic.edu.mx</a></li>
+        <li><b>Edwar Ibarra</b><a href="https://mail.google.com/mail/?view=cm&fs=1&to=edroibarrala@ittepic.edu.mx">edroibarrala@ittepic.edu.mx</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- ===== Agendar / editar cita ===== -->
+  <dialog class="dialogo dialogo-form dialogo-cita" id="dialogoCita" aria-labelledby="tituloForm">
+    <form id="formCita" class="dialogo-contenido" autocomplete="off" novalidate>
+      <h2 id="tituloForm">Nueva cita</h2>
+      <p class="ayuda ayuda-aviso" id="avisoForm" hidden>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2 14.3 13.2H1.7Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6.4v3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.4" r=".85" fill="currentColor"/></svg>
+        <span id="textoAvisoForm"></span>
       </p>
-      <p><label>Fecha: <input name="fecha" type="date" required></label></p>
-      <p><label>Duración: <select name="duracionMin"></select></label></p>
-      <p><label>Hora (solo se ofrecen los horarios libres): <select name="hora" required></select></label></p>
-      <p><label>Motivo: <input name="motivo" maxlength="200" size="45" placeholder="Limpieza, revisión, extracción..." required></label></p>
 
-      <p>
-        <button type="submit" id="btnGuardar">Agendar cita</button>
-        <button type="button" id="btnCancelar" hidden>Cancelar edición</button>
-      </p>
-      <p id="mensajeForm"></p>
+      <div class="rejilla-form">
+        <div class="campo completo">
+          <label for="buscarPaciente">Paciente</label>
+          <div class="fila-paciente">
+            <div class="buscador">
+              <input class="entrada" id="buscarPaciente" type="search" placeholder="Nombre, apellidos o teléfono" maxlength="100">
+              <button type="button" id="btnBuscarPaciente" class="icono-btn" aria-label="Buscar paciente" data-tip="Buscar" data-tip-lado="abajo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </button>
+            </div>
+            <select class="entrada" name="pacienteId" aria-label="Paciente"></select>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="selDentista">Dentista</label>
+          <select class="entrada" id="selDentista" name="dentistaId"></select>
+        </div>
+
+        <div class="campo">
+          <label for="selSucursal">Sucursal</label>
+          <select class="entrada" id="selSucursal" name="sucursalId"></select>
+          <p class="ayuda horario-sucursal" id="horarioSucursal" aria-live="polite"></p>
+        </div>
+
+        <div class="campo">
+          <label for="inFecha">Fecha</label>
+          <input class="entrada" id="inFecha" name="fecha" type="date">
+        </div>
+
+        <div class="campo">
+          <label for="selDuracion">Duración</label>
+          <select class="entrada" id="selDuracion" name="duracionMin"></select>
+        </div>
+
+        <div class="campo completo">
+          <label for="selHora">Hora</label>
+          <select class="entrada" id="selHora" name="hora"></select>
+          <p class="ayuda">Solo se ofrecen los horarios libres.</p>
+        </div>
+
+        <div class="campo completo">
+          <label for="inMotivo">Motivo</label>
+          <input class="entrada" id="inMotivo" name="motivo" type="text" maxlength="200" placeholder="Limpieza, revisión, extracción...">
+        </div>
+      </div>
+
+      <div class="acciones-dialogo">
+        <button type="button" id="btnCancelar" class="boton secundario">Cancelar registro</button>
+        <button type="submit" id="btnGuardar" class="boton primario">Agendar cita</button>
+      </div>
     </form>
-  </section>
+  </dialog>
 
-  <h2>Agenda</h2>
-  <form id="formFiltro">
-    <label>Desde: <input name="desde" type="date" required></label>
-    <label>Hasta: <input name="hasta" type="date" required></label>
-    <select name="dentistaId"></select>
-    <select name="sucursalId"></select>
-    <select name="estado">
-      <option value="">Todos los estados</option>
-      <option value="pendiente">Pendientes</option>
-      <option value="confirmada">Confirmadas</option>
-      <option value="atendida">Atendidas</option>
-      <option value="noAsistio">No asistió</option>
-      <option value="cancelada">Canceladas</option>
-    </select>
-  </form>
-  <p id="resumen"></p>
-  <p id="resumenDentistas"></p>
-  <p id="mensaje"></p>
-  <table border="1">
-    <thead>
-      <tr>
-        <th>Fecha</th>
-        <th>Hora</th>
-        <th>Paciente</th>
-        <th>Dentista</th>
-        <th>Sucursal</th>
-        <th>Motivo</th>
-        <th>Estado</th>
-        <th>Acciones</th>
-      </tr>
-    </thead>
-    <tbody id="tabla"></tbody>
-  </table>
+  <!-- ===== Cancelar una cita (pide el motivo) ===== -->
+  <dialog class="dialogo" id="dialogoCancelar" aria-labelledby="tituloCancelar">
+    <form id="formCancelar" class="dialogo-contenido" autocomplete="off" novalidate>
+      <h2 id="tituloCancelar">¿Cancelar la cita?</h2>
+      <p class="ayuda" id="cancelarDe"></p>
+      <div class="campo">
+        <label for="inMotivoCancelar">Motivo de la cancelación</label>
+        <textarea class="entrada" id="inMotivoCancelar" name="motivoCancelacion" maxlength="200" rows="2"></textarea>
+      </div>
+      <div class="acciones-dialogo">
+        <button type="button" id="btnVolverCancelar" class="boton secundario">Volver</button>
+        <button type="submit" id="btnConfirmarCancelar" class="boton primario">Cancelar cita</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
   <script src="js/citas.js"></script>
 </body>
 </html>

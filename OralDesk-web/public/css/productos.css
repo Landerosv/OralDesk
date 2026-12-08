@@ -8,6 +8,11 @@
     min-width: 58rem;
 }
 
+.tabla-productos th:nth-child(1) { width: 10rem; }
+.tabla-productos th:nth-child(2) { width: 16rem; }
+.tabla-productos th:nth-child(3) { width: 10rem; }
+.tabla-productos th:nth-child(7) { width: 10rem; }
+
 /* Descripción recortada a 2 líneas */
 .desc-celda {
     display: -webkit-box;
@@ -25,10 +30,4 @@
 .tabla-productos .acciones {
     flex-wrap: nowrap;
     gap: .1rem;
-}
-
-/* La primera columna no se aprieta de más cuando un nombre es largo */
-.tabla-productos th:first-child,
-.tabla-productos td:first-child {
-    min-width: 11rem;
 }

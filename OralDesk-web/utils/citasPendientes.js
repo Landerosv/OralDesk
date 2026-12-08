@@ -14,7 +14,7 @@ async function bloquearSiHayCitas(req, criterio, mensaje) {
   });
   if (total > 0) {
     const citas = total === 1 ? '1 cita pendiente o confirmada' : `${total} citas pendientes o confirmadas`;
-    throw new HttpError(409, `${mensaje}: hay ${citas}. Cancélalas o reprográmalas primero.`);
+    throw new HttpError(409, `${mensaje}: hay ${citas} ➜ Cancélalas o reprográmalas primero`);
   }
 }
 

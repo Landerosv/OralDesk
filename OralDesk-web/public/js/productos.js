@@ -12,7 +12,6 @@ const btnCancelar = $('btnCancelar');
 const btnAnterior = $('btnAnterior');
 const btnSiguiente = $('btnSiguiente');
 const dialogoProducto = $('dialogoProducto');
-const dialogoConfirmar = $('dialogoConfirmar');
 
 // Solo el propietario ve el botón de agregar y la columna de acciones
 btnNuevo.hidden = !esPropietario;
@@ -67,7 +66,7 @@ vaciarCeroAlEnfocar(campos.costo, campos.stockMinimo);
 const nombreValido = (c) => {
   const valor = c.value.trim();
   return valor !== '' &&
-    /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(valor) &&
+    tieneLetra(valor) &&
     valor.length <= MAX_NOMBRE;
 };
 
@@ -84,7 +83,7 @@ const textoNombre = (c) => {
   const valor = c.value.trim();
 
   if (valor === '') return 'Escribe el nombre del producto';
-  if (!/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(valor)) return 'El nombre debe contener al menos una letra';
+  if (!tieneLetra(valor)) return 'El nombre debe contener al menos una letra';
   return 'El nombre puede tener hasta ' + MAX_NOMBRE + ' caracteres';
 };
 
@@ -113,28 +112,7 @@ function ocultarGlobos() {
   for (const regla of REGLAS) Globos.ocultar(regla.campo);
 }
 
-// ---------- Íconos de acción (con texto al pasar el mouse) ----------
-
-const ICONOS_ACCION = {
-  editar: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
-  desactivar: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
-  reactivar: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'
-};
-
-// accion = texto que se ve al pasar el mouse; el lector de pantalla dice "accion + nombre del producto"
-function crearBotonIcono(icono, accion, producto, alHacerClic) {
-  const boton = document.createElement('button');
-  boton.type = 'button';
-  boton.className = 'icono-btn';
-  boton.dataset.tip = accion;
-  boton.setAttribute('aria-label', accion + ' ' + producto.nombre);
-  boton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONOS_ACCION[icono] + '</svg>';
-  boton.addEventListener('click', alHacerClic);
-  return boton;
-}
-
 // ---------- Catálogos ----------
-
 async function cargarOpciones() {
   try {
     const r = await api('/api/productos/opciones');
@@ -188,19 +166,6 @@ btnNuevo.addEventListener('click', () => abrirFormulario());
 btnCancelar.addEventListener('click', () => dialogoProducto.close());
 
 // ---------- Confirmación (un diálogo) ----------
-
-function confirmar(texto) {
-  return new Promise((resolver) => {
-    $('textoConfirmar').textContent = texto;
-    dialogoConfirmar.returnValue = 'cancelar';
-    dialogoConfirmar.addEventListener('close', () => resolver(dialogoConfirmar.returnValue === 'aceptar'), { once: true });
-    dialogoConfirmar.showModal();
-  });
-}
-
-$('btnAceptarConfirmar').addEventListener('click', () => dialogoConfirmar.close('aceptar'));
-$('btnCancelarConfirmar').addEventListener('click', () => dialogoConfirmar.close('cancelar'));
-
 async function cambiarEstado(p) {
   if (p.activo) {
     const aceptado = await confirmar('Ya no se podrán registrar entradas ni salidas de ' + p.nombre + ', pero se puede reactivar cuando quieras.');
@@ -229,8 +194,8 @@ function celdaDescripcion(texto) {
   if (texto) {
     span.className = 'desc-celda';
 
-    if (texto.length > 95) {
-      span.textContent = texto.slice(0, 95) + '...';
+    if (texto.length > 70) {
+      span.textContent = texto.slice(0, 70) + '...';
       span.dataset.tip = texto;
     } else {
       span.textContent = texto;
@@ -264,10 +229,10 @@ function crearFila(p) {
   if (esPropietario) {
     const acciones = document.createElement('div');
     acciones.className = 'acciones';
-    acciones.appendChild(crearBotonIcono('editar', 'Editar', p, () => abrirFormulario(p)));
+    acciones.appendChild(crearBotonIcono('editar', 'Editar', p.nombre, () => abrirFormulario(p)));
     acciones.appendChild(p.activo
-      ? crearBotonIcono('desactivar', 'Desactivar', p, () => cambiarEstado(p))
-      : crearBotonIcono('reactivar', 'Reactivar', p, () => cambiarEstado(p)));
+      ? crearBotonIcono('desactivar', 'Desactivar', p.nombre, () => cambiarEstado(p))
+      : crearBotonIcono('reactivar', 'Reactivar', p.nombre, () => cambiarEstado(p)));
     crearCelda(tr, acciones);
   }
   return tr;
