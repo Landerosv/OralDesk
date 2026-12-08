@@ -3,6 +3,79 @@
    Orden de carga: estilos.css → app.css → inventario.css
    ========================================================= */
 
+/* ---------- Anchos de las tablas de inventario ---------- */
+.tabla-resumen th.num { width: 6.5rem; }
+.tabla-resumen th:nth-child(2) { width: 8rem; }
+.tabla-resumen th:nth-child(4) { width: 7.5rem; }
+
+.detalle-cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.tabla-scroll.tabla-existencias table {
+    min-width: 52rem;
+}
+
+.tabla-existencias th:nth-child(1),
+.tabla-existencias th:nth-child(2) { width: 10rem; }
+.tabla-existencias th:nth-child(3) { width: 8rem; }
+.tabla-existencias th:nth-child(4) { width: 5.5rem; }
+.tabla-existencias th:nth-child(5) { width: 7rem; }
+.tabla-existencias th:nth-child(6) { width: 11rem; }
+
+.tabla-existencias .acciones {
+    flex-wrap: nowrap;
+    gap: .1rem;
+}
+
+.tabla-existencias .esqueleto-circulos {
+    gap: .95rem;
+}
+
+.tabla-scroll.tabla-movimientos table {
+    width: 100%;
+    min-width: 42rem;
+}
+
+.tabla-movimientos th:nth-child(1) { width: 17%; }
+.tabla-movimientos th:nth-child(2) { width: 14%; }
+.tabla-movimientos th:nth-child(3) { width: 17%; }
+.tabla-movimientos th:nth-child(4) { width: 10%; }
+.tabla-movimientos th:nth-child(5) { width: 15%; }
+.tabla-movimientos th:nth-child(6) { width: 12%; }
+.tabla-movimientos th:nth-child(7) { width: 15%; }
+
+.tabla-movimientos th,
+.tabla-movimientos td,
+.tabla-movimientos .sub {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.tabla-movimientos .tipo-movimiento .insignia {
+    max-width: 100%;
+    white-space: normal;
+}
+.tipo-movimiento {
+    display: grid;
+    justify-items: center;
+    width: max-content;
+    max-width: 100%;
+    text-align: center;
+}
+
+/* ---------- Selector de sucursal ---------- */
+.app .filtros select.entrada[name="sucursalId"] {
+    text-overflow: ellipsis;
+}
+
+.app #formFiltroExistencias select.entrada[name="sucursalId"] {
+    flex-basis: 13rem;
+    width: 13rem;
+    min-width: 0;
+}
+
+
 /* ---------- Indicadores del resumen ---------- */
 .indicadores {
     display: grid;

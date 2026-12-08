@@ -109,7 +109,7 @@ const COLUMNAS_EXISTENCIAS = [
   { ancho: 4.5, lineas: 2, clase: 'num' },                      // Existencia y valor
   { ancho: 1.5, clase: 'num' },                                 // Mínimo
   { ancho: 5.5, alto: '1.5rem', extra: 'skeleton-pastilla' },   // Estado
-  { ancho: 3.5, grupo: 4 }                                        // Acciones
+  { circulos: esPropietario ? 4 : 3 }                           // Acciones                                       // Acciones
 ];
 
 const COLUMNAS_MOVIMIENTOS = [
@@ -533,39 +533,47 @@ function verHistorial(e) {
   desplazarA($('tarjetaHistorial'));
 }
 
+
 function crearFilaExistencia(e) {
   const tr = document.createElement('tr');
 
-  // Producto: nombre, y abajo el código con el acceso a su historial (el historial es del producto)
   const producto = dosLineas(e.producto.nombre, e.producto.codigo + ' · ');
   const historial = crearBoton('Historial', () => verHistorial(e), 'boton discreto mini enlace');
   historial.setAttribute('aria-label', 'Ver historial de ' + e.producto.nombre);
   producto.lastChild.appendChild(historial);
+
   crearCelda(tr, producto);
   crearCelda(tr, dosLineas(e.sucursal.nombre, e.ubicacion));
-  // Cantidad arriba; su valor en pesos como dato secundario
   crearCelda(tr, dosLineas(conUnidad(e.cantidad, e.producto.unidad), dinero.format(e.valor)), 'num');
 
-  // El mínimo se edita ahí mismo, junto al dato que cambia
   const tdMinimo = crearCelda(tr, e.minimoEfectivo ? String(e.minimoEfectivo) : '—', 'num');
-  if (e.minimo !== undefined && e.minimo !== null) tdMinimo.dataset.tip = 'Mínimo propio de esta sucursal';
+  if (e.minimo !== undefined && e.minimo !== null) {
+    tdMinimo.dataset.tip = 'Mínimo propio de esta sucursal';
+  }
   if (esPropietario) {
     const editar = crearBoton('Editar', () => abrirConfig(e), 'boton discreto mini');
     editar.setAttribute('aria-label', 'Editar mínimo y ubicación de ' + e.producto.nombre + ' en ' + e.sucursal.nombre);
-    tdMinimo.append(' ', editar);
+    const lineaEditar = document.createElement('span');
+    lineaEditar.className = 'sub';
+    lineaEditar.appendChild(editar);
+    tdMinimo.appendChild(lineaEditar);
   }
 
   crearCelda(tr, insigniaExistencia(e));
 
-  // Cada botón abre el diálogo del movimiento con este producto y esta sucursal
   const acciones = document.createElement('div');
   acciones.className = 'acciones';
-  acciones.appendChild(crearBoton('Entrada', () => abrirMovimiento('entrada', e)));
+  const nombre = e.producto.nombre + ' en ' + e.sucursal.nombre;
+
+  acciones.appendChild(crearBotonIcono('entrada', 'Entrada', nombre, () => abrirMovimiento('entrada', e)));
   if (e.cantidad > 0) {
-    acciones.appendChild(crearBoton('Salida', () => abrirMovimiento('salida', e)));
-    acciones.appendChild(crearBoton('Traspasar', () => abrirMovimiento('traspaso', e)));
+    acciones.appendChild(crearBotonIcono('salida', 'Salida', nombre, () => abrirMovimiento('salida', e)));
+    acciones.appendChild(crearBotonIcono('traspaso', 'Traspasar', nombre, () => abrirMovimiento('traspaso', e)));
   }
-  if (esPropietario) acciones.appendChild(crearBoton('Ajustar', () => abrirMovimiento('ajuste', e)));
+  if (esPropietario) {
+    acciones.appendChild(crearBotonIcono('ajuste', 'Ajustar', nombre, () => abrirMovimiento('ajuste', e)));
+  }
+
   crearCelda(tr, acciones);
   return tr;
 }
@@ -657,10 +665,11 @@ function crearFilaMovimiento(m) {
   const destino = m.sucursalDestinoId ? m.sucursalDestinoId.nombre : '—';
 
   // Cuándo y quién
-  crearCelda(tr, dosLineas(fechaHora(m.createdAt), m.usuarioId ? m.usuarioId.nombre : ''), 'sin-corte');
+    crearCelda(tr, dosLineas(fechaHora(m.createdAt), m.usuarioId ? m.usuarioId.nombre : ''));
 
   // Tipo (insignia) y motivo
-  const movimiento = document.createDocumentFragment();
+  const movimiento = document.createElement('div');
+  movimiento.className = 'tipo-movimiento';
   movimiento.appendChild(crearInsignia(TIPOS[m.tipo] || m.tipo, 'info', m.tipo));
   if (m.tipo === 'entrada' || m.tipo === 'salida' || m.tipo === 'ajuste') {
     const motivo = document.createElement('span');
