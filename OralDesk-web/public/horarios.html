@@ -4,42 +4,174 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OralDesk - Horarios de dentistas</title>
-  <style>
-    .aviso { color: #a00; }
-    .ok { color: #070; }
-    table { border-collapse: collapse; margin-top: 8px; }
-    th, td { border: 1px solid #999; padding: 4px 8px; text-align: left; vertical-align: top; }
-    .franja { margin: 2px 0; }
-  </style>
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/horarios.css">
 </head>
-<body>
-  <p><a href="principal.html">← Volver al panel</a></p>
-  <h1>Horarios de dentistas</h1>
-  <p id="mensaje" class="aviso" role="alert"></p>
-  <p id="exito" class="ok" role="status"></p>
+<body class="app">
+  <header class="app-header">
+    <a class="app-marca" href="principal.html">
+      <i>
+        <svg viewBox="3.2 2.47 16 17" fill="none" aria-hidden="true">
+          <path d="M12 5.2c-1.4-1.2-4.6-1.5-5.6 1.4-.8 2.3.6 3.6.9 5.4.3 2 .6 5.6 1.9 5.6 1.1 0 1-2.4 1.4-3.2.3-.6.9-.6 1.2 0 .4.8.3 3.2 1.4 3.2 1.3 0 1.6-3.6 1.9-5.6.3-1.8 1.7-3.1.9-5.4-1-2.9-4.2-2.6-6-1.4Z" fill="#fff"/>
+        </svg>
+      </i>
+      OralDesk
+    </a>
 
-  <section id="editor">
-    <h2>Asignar horario</h2>
-    <p>
-      <label>Dentista: <select id="selDentista"></select></label>
-      <label>Sucursal: <select id="selSucursal"></select></label>
-    </p>
-    <p id="ayuda"><small></small></p>
-    <table id="semana">
-      <thead><tr><th>Día</th><th>Horas de atención</th></tr></thead>
-      <tbody id="dias"></tbody>
-    </table>
-    <p><button type="button" id="btnGuardar">Guardar horario</button></p>
-  </section>
+    <nav class="app-nav" aria-label="Secciones">
+      <p><a href="pacientes.html">Pacientes</a></p>
+      <p><a href="citas.html">Citas</a></p>
 
-  <h2>Horarios asignados</h2>
-  <p><small>Un dentista sin horario asignado en una sucursal se agenda con el horario de esa sucursal.</small></p>
-  <table>
-    <thead><tr><th>Dentista</th><th>Sucursal</th><th>Atiende</th><th></th></tr></thead>
-    <tbody id="lista"></tbody>
-  </table>
+      <div class="desplegable">
+        <button type="button" class="desplegable-btn" aria-expanded="false"
+          aria-haspopup="true" aria-controls="menuFinanzas">Finanzas</button>
+        <div class="desplegable-menu" id="menuFinanzas">
+          <a href="corte.html">Corte de caja</a>
+          <a href="saldos.html">Saldos pendientes</a>
+        </div>
+      </div>
+
+      <div class="desplegable">
+        <button type="button" class="desplegable-btn" aria-expanded="false"
+          aria-haspopup="true" aria-controls="menuProductos">Productos</button>
+        <div class="desplegable-menu" id="menuProductos">
+          <a href="inventario.html">Inventario</a>
+          <a href="productos.html">Catálogo</a>
+        </div>
+      </div>
+
+      <p id="enlaceReportes" hidden><a href="reportes.html">Reportes</a></p>
+      <p id="enlaceUsuarios" hidden><a href="usuarios.html">Usuarios</a></p>
+
+      <div class="desplegable">
+        <button type="button" class="desplegable-btn activo" aria-expanded="false"
+          aria-haspopup="true" aria-controls="menuClinica">Clínica</button>
+        <div class="desplegable-menu derecha" id="menuClinica">
+          <a href="sucursales.html">Sucursales</a>
+          <a href="horarios.html" aria-current="page">Horarios de dentistas</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="desplegable">
+      <button type="button" class="desplegable-btn avatar" aria-expanded="false"
+        aria-haspopup="true" aria-controls="menuUsuario" aria-label="Menú de usuario">
+        <span id="avatarIniciales">?</span>
+      </button>
+      <div class="desplegable-menu derecha" id="menuUsuario">
+        <div class="menu-usuario">
+          <div><b id="menuNombre"></b><small id="menuRol"></small></div>
+          <a class="menu-detalle" href="cuenta.html"
+            aria-label="Ver detalles de cuenta" data-tip="Ver detalles de cuenta">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m9 6 6 6-6 6"/>
+            </svg>
+          </a>
+        </div>
+        <button type="button" class="item item-salir" onclick="cerrarSesion()">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <div class="titulo-pagina">
+      <h1>Horarios de dentistas</h1>
+      <p>Consulta y asigna los días y las horas de atención de cada dentista por sucursal.</p>
+    </div>
+
+    <section class="tarjeta-panel" id="editor" aria-labelledby="tituloEditor">
+      <div class="panel-cab">
+        <h2 id="tituloEditor">Asignar horario</h2>
+      </div>
+
+      <form id="formHorario" novalidate>
+        <fieldset class="campos-horario" id="camposHorario" disabled>
+          <div class="filtros-horarios">
+            <div class="campo">
+              <label for="selDentista">Dentista</label>
+              <select class="entrada" id="selDentista"></select>
+            </div>
+            <div class="campo">
+              <label for="selSucursal">Sucursal</label>
+              <select class="entrada" id="selSucursal"></select>
+            </div>
+          </div>
+
+          <p class="ayuda" id="ayudaHorario">
+            <span class="skeleton skeleton-texto"></span>
+          </p>
+
+          <div class="tabla-scroll tabla-semana">
+            <table aria-labelledby="tituloEditor">
+              <thead>
+                <tr><th scope="col">Día</th><th scope="col">Horas de atención</th></tr>
+              </thead>
+              <tbody id="dias"></tbody>
+            </table>
+          </div>
+
+          <div class="acciones-dialogo">
+            <button type="submit" class="boton primario" id="btnGuardar" hidden>Guardar horario</button>
+          </div>
+        </fieldset>
+      </form>
+      <p class="ayuda" id="citasFuera" role="status" hidden></p>
+    </section>
+
+    <section class="tarjeta-panel" aria-labelledby="tituloAsignados">
+      <div class="panel-cab con-accion">
+        <h2 id="tituloAsignados">Horarios asignados</h2>
+        <span class="contador" id="contadorHorarios"><span class="skeleton skeleton-texto"></span></span>
+      </div>
+
+      <div class="tabla-scroll tabla-asignados">
+        <table aria-labelledby="tituloAsignados">
+          <thead>
+            <tr>
+              <th scope="col">Dentista</th>
+              <th scope="col">Sucursal</th>
+              <th scope="col">Atiende</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="lista"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-pie">
+    <div class="pie-marca">
+      <b>OralDesk</b>
+      <p>Gestor de Agenda para consultorios dentales</p>
+      <small>© 2026 OralDesk. Todos los derechos reservados.</small>
+    </div>
+    <div class="pie-equipo">
+      <h2>Desarrollado por</h2>
+      <ul>
+        <li><b>Luis Landeros</b><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=luanlanderosvi@ittepic.edu.mx">luanlanderosvi@ittepic.edu.mx</a></li>
+        <li><b>Jeanely Ibarra</b><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=jefeibarrahe@ittepic.edu.mx">jefeibarrahe@ittepic.edu.mx</a></li>
+        <li><b>Edwar Ibarra</b><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=edroibarrala@ittepic.edu.mx">edroibarrala@ittepic.edu.mx</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <dialog class="dialogo" id="dialogoConfirmar"
+    aria-labelledby="tituloConfirmar" aria-describedby="textoConfirmar">
+    <div class="dialogo-contenido">
+      <h2 id="tituloConfirmar">Quitar horario</h2>
+      <p id="textoConfirmar"></p>
+      <div class="acciones-dialogo">
+        <button type="button" class="boton secundario" id="btnCancelarConfirmar" autofocus>Cancelar</button>
+        <button type="button" class="boton primario" id="btnAceptarConfirmar">Quitar horario</button>
+      </div>
+    </div>
+  </dialog>
 
   <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
   <script src="js/horarios.js"></script>
 </body>
 </html>

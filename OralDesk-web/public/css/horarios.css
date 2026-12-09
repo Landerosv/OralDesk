@@ -1,0 +1,98 @@
+/* =========================================================
+   OralDesk - horarios.css 
+   ========================================================= */
+
+#editor {
+    scroll-margin-top: 9rem;
+}
+
+.campos-horario {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.filtros-horarios {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 18rem));
+    gap: .75rem;
+}
+
+.filtros-horarios select {
+    min-width: 0;
+    width: 100%;
+    text-overflow: ellipsis;
+}
+
+#ayudaHorario,
+#citasFuera {
+    margin: .75rem 0;
+}
+
+#ayudaHorario .skeleton-texto {
+    width: min(15rem, 100%);
+}
+
+.tabla-semana table {
+    width: 100%;
+    min-width: 40rem;
+}
+
+.tabla-semana th:first-child {
+    width: 10rem;
+}
+
+.tabla-asignados table {
+    width: 100%;
+    min-width: 65rem;
+}
+
+.tabla-asignados th:nth-child(1) { width: 15rem; }
+.tabla-asignados th:nth-child(2) { width: 14rem; }
+.tabla-asignados th:nth-child(3) { width: 27rem; }
+.tabla-asignados th:nth-child(4) { width: 9rem; }
+
+.tabla-semana table:has(td.vacio),
+.tabla-asignados table:has(td.vacio) {
+    min-width: 0;
+}
+
+.tabla-semana table:has(td.vacio) thead,
+.tabla-asignados table:has(td.vacio) thead {
+    display: none;
+}
+
+.franja {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: .25rem 0;
+}
+
+.franja .campo {
+    flex: 0 0 9rem;
+    min-width: 0;
+    margin: 0;
+}
+
+.franja .entrada {
+    width: 100%;
+    min-height: 2.3rem;
+}
+
+.agregar-franja {
+    margin-top: .35rem;
+}
+
+.acciones-horario {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+}
+
+@media (max-width: 520px) {
+    .filtros-horarios {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
