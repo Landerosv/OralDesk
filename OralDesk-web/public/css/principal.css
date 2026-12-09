@@ -271,6 +271,24 @@ a.fila:hover {
     margin-inline: auto;
 }
 
+.app .filtro-sucursal-citas {
+    width: min(100%, 19rem);
+    min-width: 0;
+    margin: 0 0 .85rem;
+}
+
+.app .filtro-sucursal-citas[hidden] {
+    display: none;
+}
+
+.app .filtro-sucursal-citas select {
+    width: 100%;
+    min-width: 0;
+    text-overflow: ellipsis;
+}
+
+
+
 /* ---------- Pantallas chicas ---------- */
 @media (max-width: 900px) {
     .stats { 

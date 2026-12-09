@@ -161,7 +161,7 @@ body.registro {
     margin-top: 1.7rem;
 }
 
-.registro-form label.campo-reg {
+.registro-form .campo-reg {
     display: flex;
     flex-direction: column;
     gap: .4rem;
@@ -410,8 +410,54 @@ body.una-pantalla .registro-pantalla {
     padding: .85rem 2.2rem;
 }
 
-/* Pantallas bajas: se aprietan los espacios antes de aparecer el scroll */
+.control-contrasena {
+    position: relative;
+    min-width: 0;
+}
 
+.registro-form .control-contrasena input {
+    padding-inline-end: 3.25rem;
+}
+
+.control-contrasena input::-ms-reveal {
+    display: none;
+}
+
+.ver-contrasena {
+    position: absolute;
+    inset-inline-end: .4rem;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    padding: 0;
+    transform: translateY(-50%);
+    color: var(--gris-400);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.ver-contrasena:hover {
+    background: var(--azul-100);
+    color: var(--azul-900);
+}
+
+.ver-contrasena:focus-visible {
+    outline: 2px solid var(--azul-600);
+    outline-offset: 1px;
+}
+
+.ver-contrasena svg {
+    width: 1.2rem;
+    height: 1.2rem;
+}
+
+.ver-contrasena[aria-pressed="false"] .ojo-tachado {
+    display: none;
+}
 
 /* ---------- Responsive ---------- */
 @keyframes aparecer {
@@ -431,7 +477,7 @@ body.una-pantalla .registro-pantalla {
         padding: 1.1rem 1.5rem;
     }
 
-    .registro-form label.campo-reg {
+    .registro-form .campo-reg {
         gap: .3rem;
         margin-bottom: .7rem;
     }

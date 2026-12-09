@@ -1,38 +1,41 @@
 const form = document.getElementById('formLogin');
 const campoCorreo = document.getElementById('correo');
 const campoPassword = document.getElementById('password');
+const ocultarPassword = colocarOjito(campoPassword);
 const casillaRecordar = document.getElementById('recordar');
 const mensaje = document.getElementById('mensaje');
 const boton = document.getElementById('btnEntrar');
 const TIEMPO_MAXIMO_MS = 15000;
 
-// --- Avisos flotantes (globos) de validación ---
 const TEXTO_CORREO = 'Escribe tu correo correctamente';
 const TEXTO_PASSWORD = 'Escribe tu contraseña';
 
 const correoValido = (c) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.value.trim());
 const passwordLleno = (c) => c.value.length > 0;
 
-// Correo: avisa cuando deja de teclear
-Globos.vincular(campoCorreo, { valido: correoValido, texto: TEXTO_CORREO });
+Globos.vincular(campoCorreo, {
+  valido: correoValido,
+  texto: TEXTO_CORREO
+});
 
-// Contraseña: avisa si queda vacía (al teclear y al llegar al campo)
-Globos.vincular(campoPassword, { valido: passwordLleno, texto: TEXTO_PASSWORD, alEnfocar: true });
+Globos.vincular(campoPassword, {
+  valido: passwordLleno,
+  texto: TEXTO_PASSWORD,
+  alEnfocar: true
+});
 
 campoPassword.addEventListener('blur', () => {
   if (!correoValido(campoCorreo)) Globos.mostrar(campoCorreo, TEXTO_CORREO);
 });
 
 function mostrarError(texto, campo) {
-  Aviso.mostrar(texto);             
+  Aviso.mostrar(texto);
   if (campo) Globos.enfocar(campo);
 }
 
-// El aviso inferior desaparece en cuanto el usuario vuelve a escribir
 form.addEventListener('input', () => avisar(mensaje, ''));
 
 function guardarSesion(datos, recordar) {
-  // Se limpian ambos almacenes para que no quede un token viejo en el otro
   localStorage.removeItem('token');
   localStorage.removeItem('usuario');
   sessionStorage.removeItem('token');
@@ -51,7 +54,7 @@ form.addEventListener('submit', async (evento) => {
   const password = campoPassword.value;
 
   const ok = Globos.validar([
-    { campo: campoCorreo,   valido: correoValido,  texto: TEXTO_CORREO },
+    { campo: campoCorreo, valido: correoValido, texto: TEXTO_CORREO },
     { campo: campoPassword, valido: passwordLleno, texto: TEXTO_PASSWORD }
   ]);
   if (!ok) return;
@@ -73,14 +76,13 @@ form.addEventListener('submit', async (evento) => {
 
     if (!respuesta.ok) {
       campoPassword.value = '';
+      ocultarPassword();
       return mostrarError(datos.msg || 'No se pudo iniciar sesión', campoPassword);
     }
 
     guardarSesion(datos, casillaRecordar.checked);
     window.location.href = 'principal.html';
-
   } catch (error) {
-    // Falla de red o tiempo agotado: la contraseña NO se borra ya que en si el usuario no se equivocó
     mostrarError(error.name === 'AbortError'
       ? 'El servidor tardó demasiado en responder ➜ Intenta de nuevo'
       : 'No se pudo conectar con el servidor ➜ Intenta de nuevo');
@@ -90,3 +92,39 @@ form.addEventListener('submit', async (evento) => {
     boton.textContent = 'Entrar';
   }
 });
+
+function colocarOjito(campo, etiqueta = 'Mostrar contraseña') {
+  const control = document.createElement('div');
+  control.className = 'control-contrasena';
+
+  const ojito = document.createElement('button');
+  ojito.type = 'button';
+  ojito.className = 'ver-contrasena';
+  ojito.setAttribute('aria-controls', campo.id);
+  ojito.setAttribute('aria-label', etiqueta);
+  ojito.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
+    <circle cx="12" cy="12" r="2.5"/>
+    <path class="ojo-tachado" d="m4 4 16 16"/>
+  </svg>`;
+
+  campo.before(control);
+  control.append(campo, ojito);
+
+  function mostrar(visible) {
+    campo.type = visible ? 'text' : 'password';
+    ojito.setAttribute('aria-pressed', String(visible));
+  }
+
+  const ocultar = () => mostrar(false);
+  ocultar();
+
+  ojito.addEventListener('click', () => mostrar(campo.type === 'password'));
+  campo.addEventListener('input', () => {
+    if (!campo.value && campo.type === 'text') ocultar();
+  });
+  campo.form.addEventListener('reset', ocultar);
+
+  return ocultar;
+}

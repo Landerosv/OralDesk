@@ -1,136 +1,252 @@
 const sesion = validarAcceso();
-const esPropietario = sesion && sesion.usuario.rol === 'propietario';
+const esPropietario = sesion?.usuario.rol === 'propietario';
 
-const secciones = document.querySelectorAll('[data-seccion]');
-const mensajeGeneral = document.getElementById('mensajeGeneral');
-const formPerfil = document.getElementById('formPerfil');
-const formPassword = document.getElementById('formPassword');
-const formClinica = document.getElementById('formClinica');
+const formPerfil = $('formPerfil');
+const formClinica = $('formClinica');
+const formPassword = $('formPassword');
+const btnCerrarTodas = $('btnCerrarTodas');
+const mensajeCuenta = $('mensajeCuenta');
 
-// --- Pestañas: solo muestran una sección y ocultan las demás ---
-function mostrarPestana(id) {
-  for (const s of secciones) s.hidden = s.id !== id;
-}
-document.querySelectorAll('[data-pestana]').forEach((b) =>
-  b.addEventListener('click', () => mostrarPestana(b.dataset.pestana))
-);
-if (esPropietario) document.getElementById('tabClinica').hidden = false; // solo comodidad: la API lo exige igual
-document.getElementById('filaDentista').hidden = !esPropietario;
-// --- Envío genérico: bloquea el botón, muestra errores y llama a alExito si salió bien ---
-async function enviar(boton, mensajeEl, peticion, alExito) {
-  mensajeEl.textContent = '';
-  boton.disabled = true;
-  try {
-    const r = await peticion();
-    if (!r.ok) {
-      mensajeEl.textContent = r.datos.msg || 'No se pudo guardar';
-      return; // el formulario conserva lo escrito
-    }
-    await alExito(r.datos);
-  } catch (error) {
-    mensajeEl.textContent = 'No se pudo conectar con el servidor ➜ Intenta de nuevo';
-  } finally {
-    boton.disabled = false;
+let cuentaCargada = false;
+let enviando = false;
+let cerrando = false;
+
+const perfil = formPerfil.elements;
+const clinica = formClinica.elements;
+const claves = formPassword.elements;
+
+const ojos = [
+  [claves.actual, 'Mostrar contraseña actual'],
+  [claves.nueva, 'Mostrar contraseña nueva'],
+  [claves.nueva2, 'Mostrar confirmación de contraseña']
+];
+
+for (const [campo, etiqueta] of ojos) {
+  const control = document.createElement('div');
+  control.className = 'cuenta-control-clave';
+
+  const boton = document.createElement('button');
+  boton.type = 'button';
+  boton.className = 'cuenta-ver-clave';
+  boton.setAttribute('aria-controls', campo.id);
+  boton.setAttribute('aria-label', etiqueta);
+  boton.setAttribute('aria-pressed', 'false');
+  boton.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
+    <circle cx="12" cy="12" r="2.5"/>
+    <path class="cuenta-ojo-tachado" d="m4 4 16 16"/>
+  </svg>`;
+
+  campo.before(control);
+  control.append(campo, boton);
+
+  function mostrar(visible) {
+    campo.type = visible ? 'text' : 'password';
+    boton.setAttribute('aria-pressed', String(visible));
   }
+
+  boton.addEventListener('click', () => mostrar(campo.type === 'password'));
+
+  campo.addEventListener('input', () => {
+    if (!campo.value && campo.type === 'text') mostrar(false);
+  });
+
+  formPassword.addEventListener('reset', () => mostrar(false));
 }
 
-// --- Cargar datos ---
+const reglasPerfil = [
+  {
+    campo: perfil.nombre,
+    valido: (c) => tieneLetra(c.value),
+    texto: 'Escribe un nombre con al menos una letra.'
+  }
+];
+
+const reglasClinica = [
+  {
+    campo: clinica.nombre,
+    valido: (c) => Boolean(c.value.trim()),
+    texto: 'Escribe el nombre de la clínica.'
+  }
+];
+
+const reglasPassword = [
+  {
+    campo: claves.actual,
+    valido: (c) => Boolean(c.value),
+    texto: 'Escribe tu contraseña actual.'
+  },
+  {
+    campo: claves.nueva,
+    valido: (c) => c.value.length >= 8,
+    texto: 'La contraseña nueva debe tener al menos 8 caracteres.'
+  },
+  {
+    campo: claves.nueva2,
+    valido: (c) => c.value !== '' && c.value === claves.nueva.value,
+    texto: 'Las contraseñas nuevas no coinciden.'
+  }
+];
+
+for (const regla of [...reglasPerfil, ...reglasClinica, ...reglasPassword]) {
+  Globos.vincular(regla.campo, { valido: regla.valido, texto: regla.texto });
+}
+claves.nueva.addEventListener('input', () => Globos.ocultar(claves.nueva2));
+
+function actualizarControles() {
+  const bloqueado = !sesion || enviando || cerrando;
+  formPerfil.querySelector('fieldset').disabled = bloqueado || !cuentaCargada;
+  formClinica.querySelector('fieldset').disabled = bloqueado || !cuentaCargada || !esPropietario;
+  formPassword.querySelector('fieldset').disabled = bloqueado;
+  btnCerrarTodas.disabled = bloqueado;
+}
+
 async function cargarCuenta() {
-  mensajeGeneral.textContent = 'Cargando...';
+  const datos = [
+    [$('datoCorreo'), '11rem'],
+    [$('datoRol'), '5rem'],
+    [$('datoDentista'), '2.5rem'],
+    [$('datoDesde'), '6rem'],
+    [$('datoClinica'), '10rem']
+  ];
+  const secciones = [formPerfil.closest('section'), formClinica.closest('section')];
+
+  mensajeCuenta.hidden = true;
+
+  for (const seccion of secciones) {
+    seccion.setAttribute('aria-busy', 'true');
+  }
+
+  for (const [elemento, ancho] of datos) {
+    const barra = Esqueleto.barra(ancho, '.8rem', 'cuenta-skeleton');
+    barra.setAttribute('aria-hidden', 'true');
+    elemento.replaceChildren(barra);
+  }
+
   try {
     const r = await api('/api/cuenta');
     if (!r.ok) {
-      mensajeGeneral.textContent = r.datos.msg || 'No se pudieron cargar tus datos';
+      mensajeCuenta.textContent = r.datos?.msg || 'No se pudieron cargar los datos de tu cuenta.';
+      mensajeCuenta.hidden = false;
       return;
     }
+
     const { usuario, organizacion } = r.datos;
-    document.getElementById('datoCorreo').textContent = usuario.correo;
-    document.getElementById('datoRol').textContent = usuario.rol;
-    document.getElementById('datoDentista').textContent = usuario.esDentista ? 'Sí' : 'No';
-    document.getElementById('datoClinica').textContent = organizacion.nombre;
-    document.getElementById('datoDesde').textContent = new Date(usuario.createdAt).toLocaleDateString('es-MX');
-    formPerfil.elements.nombre.value = usuario.nombre;
-    formPerfil.elements.esDentista.checked = usuario.esDentista;
-    formClinica.elements.nombre.value = organizacion.nombre;
-    mensajeGeneral.textContent = '';
-  } catch (error) {
-    mensajeGeneral.textContent = 'No se pudo conectar con el servidor ➜ Intenta de nuevo';
+
+    $('datoCorreo').textContent = usuario.correo || '—';
+    $('datoRol').textContent = usuario.rol || '—';
+    $('datoDentista').textContent = usuario.esDentista ? 'Sí' : 'No';
+    $('datoDesde').textContent = usuario.createdAt
+      ? new Date(usuario.createdAt).toLocaleDateString('es-MX')
+      : '—';
+    $('datoClinica').textContent = organizacion?.nombre || '—';
+
+    perfil.nombre.value = usuario.nombre || '';
+    perfil.esDentista.checked = Boolean(usuario.esDentista);
+    clinica.nombre.value = organizacion?.nombre || '';
+
+    cuentaCargada = true;
+  } catch {
+    mensajeCuenta.textContent = ERROR_RED;
+    mensajeCuenta.hidden = false;
+  } finally {
+    for (const seccion of secciones) {
+      seccion.removeAttribute('aria-busy');
+    }
+
+    if (!cuentaCargada) {
+      for (const [elemento] of datos) elemento.textContent = '—';
+    }
+
+    actualizarControles();
   }
 }
 
-// --- Perfil ---
+async function enviar(ruta, metodo, cuerpo, alGuardar) {
+  if (!sesion || enviando || cerrando) return;
+
+  enviando = true;
+  actualizarControles();
+  Aviso.cargando('Guardando…');
+
+  try {
+    const r = await api(ruta, metodo, cuerpo);
+    if (!r.ok) {
+      Aviso.mostrar(r.datos?.msg || 'No se pudo completar el cambio.');
+      return;
+    }
+
+    alGuardar(r.datos);
+  } catch {
+    Aviso.mostrar(ERROR_RED);
+  } finally {
+    enviando = false;
+    actualizarControles();
+  }
+}
+
+function salirDespuesDe(mensaje, demora) {
+  cerrando = true;
+  Aviso.mostrar(mensaje);
+  setTimeout(cerrarSesion, demora);
+}
+
 formPerfil.addEventListener('submit', (evento) => {
   evento.preventDefault();
-  const datos = { nombre: formPerfil.elements.nombre.value.trim() };
-  if (esPropietario) datos.esDentista = formPerfil.elements.esDentista.checked;
+  if (!cuentaCargada || enviando || cerrando || !Globos.validar(reglasPerfil)) return;
 
-  enviar(
-    formPerfil.querySelector('button'),
-    document.getElementById('mensajePerfil'),
-    () => api('/api/cuenta', 'PUT', datos),
-    (respuesta) => {
-      actualizarUsuarioGuardado({ nombre: respuesta.nombre, esDentista: respuesta.esDentista });
-      formPerfil.elements.nombre.value = respuesta.nombre;
-      formPerfil.elements.esDentista.checked = respuesta.esDentista;
-      document.getElementById('datoDentista').textContent = respuesta.esDentista ? 'Sí' : 'No';
-      document.getElementById('mensajePerfil').textContent = 'Perfil actualizado';
-    }
-  );
+  const datos = { nombre: perfil.nombre.value.trim() };
+  if (esPropietario) datos.esDentista = perfil.esDentista.checked;
+
+  enviar('/api/cuenta', 'PUT', datos, (usuario) => {
+    actualizarUsuarioGuardado({ nombre: usuario.nombre, esDentista: usuario.esDentista });
+    perfil.nombre.value = usuario.nombre;
+    perfil.esDentista.checked = Boolean(usuario.esDentista);
+    $('datoDentista').textContent = usuario.esDentista ? 'Sí' : 'No';
+    Aviso.mostrar('Perfil actualizado.');
+  });
 });
 
-// --- Contraseña ---
-formPassword.addEventListener('submit', (evento) => {
-  evento.preventDefault();
-  const c = formPassword.elements;
-  const mensajeEl = document.getElementById('mensajePassword');
-
-  if (c.nueva.value !== c.nueva2.value) {
-    mensajeEl.textContent = 'Las contraseñas nuevas no coinciden';
-    c.nueva2.focus();
-    return;
-  }
-  enviar(
-    formPassword.querySelector('button'),
-    mensajeEl,
-    () => api('/api/auth/password', 'PUT', { passwordActual: c.actual.value, passwordNueva: c.nueva.value }),
-    (datos) => {
-      formPassword.reset();
-      mensajeEl.textContent = datos.msg;
-      setTimeout(cerrarSesion, 2000); // la sesión vieja ya no sirve: se vuelve al login
-    }
-  );
-});
-
-// --- Cerrar todas las sesiones ---
-document.getElementById('btnCerrarTodas').addEventListener('click', () => {
-  if (!confirm('¿Cerrar tu sesión en todos los dispositivos?')) return;
-  enviar(
-    document.getElementById('btnCerrarTodas'),
-    document.getElementById('mensajeSesiones'),
-    () => api('/api/cuenta/cerrar-sesiones', 'POST'),
-    (datos) => {
-      document.getElementById('mensajeSesiones').textContent = datos.msg;
-      setTimeout(cerrarSesion, 1500);
-    }
-  );
-});
-
-// --- Mi clínica (solo propietario) ---
 formClinica.addEventListener('submit', (evento) => {
   evento.preventDefault();
-  enviar(
-    formClinica.querySelector('button'),
-    document.getElementById('mensajeClinica'),
-    () => api('/api/cuenta/organizacion', 'PUT', { nombre: formClinica.elements.nombre.value.trim() }),
-    (datos) => {
-      formClinica.elements.nombre.value = datos.nombre;
-      document.getElementById('datoClinica').textContent = datos.nombre;
-      document.getElementById('mensajeClinica').textContent = 'Nombre de la clínica actualizado';
-    }
-  );
+  if (!esPropietario || !cuentaCargada || enviando || cerrando || !Globos.validar(reglasClinica)) return;
+
+  enviar('/api/cuenta/organizacion', 'PUT', { nombre: clinica.nombre.value.trim() }, (organizacion) => {
+    clinica.nombre.value = organizacion.nombre;
+    $('datoClinica').textContent = organizacion.nombre;
+    Aviso.mostrar('Nombre de la clínica actualizado.');
+  });
+});
+
+formPassword.addEventListener('submit', (evento) => {
+  evento.preventDefault();
+  if (enviando || cerrando || !Globos.validar(reglasPassword)) return;
+
+  enviar('/api/auth/password', 'PUT', {
+    passwordActual: claves.actual.value,
+    passwordNueva: claves.nueva.value
+  }, (datos) => {
+    formPassword.reset();
+    salirDespuesDe(datos?.msg || 'Contraseña actualizada. Inicia sesión de nuevo.', 2000);
+  });
+});
+
+btnCerrarTodas.addEventListener('click', async () => {
+  if (enviando || cerrando) return;
+
+  const aceptado = await confirmar('¿Quieres cerrar tu sesión en todos los dispositivos, incluido este?');
+  if (!aceptado) return;
+
+  enviar('/api/cuenta/cerrar-sesiones', 'POST', undefined, (datos) => {
+    salirDespuesDe(datos?.msg || 'Se cerraron todas las sesiones.', 1500);
+  });
 });
 
 if (sesion) {
-  mostrarPestana('perfil');
+  $('filaDentista').hidden = !esPropietario;
+  $('datoClinica').hidden = esPropietario;
+  formClinica.hidden = !esPropietario;
+  actualizarControles();
   cargarCuenta();
 }

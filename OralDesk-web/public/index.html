@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title> OralDesk - Iniciar sesión</title>
+  <title>OralDesk - Iniciar sesión</title>
   <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/registro.css">
 </head>
 <body>
   <div class="pantalla">
@@ -50,9 +51,12 @@
         <g clip-path="url(#dForma)">
           <rect width="240" height="310" fill="url(#dRosa)"/>
           <rect width="240" height="310" fill="url(#dBrillo)"/>
-          <ellipse cx="62" cy="92" rx="14" ry="38" fill="#fff" fill-opacity=".55" filter="url(#dDifuso)" transform="rotate(14 62 92)"/>
-          <ellipse cx="170" cy="70" rx="22" ry="8" fill="#fff" fill-opacity=".35" filter="url(#dDifuso)"/>
-          <path d="M192 120c-6 40-14 80-26 118" stroke="#1f4f88" stroke-opacity=".35" stroke-width="14" fill="none" filter="url(#dDifuso)"/>
+          <ellipse cx="62" cy="92" rx="14" ry="38" fill="#fff" fill-opacity=".55"
+            filter="url(#dDifuso)" transform="rotate(14 62 92)"/>
+          <ellipse cx="170" cy="70" rx="22" ry="8" fill="#fff" fill-opacity=".35"
+            filter="url(#dDifuso)"/>
+          <path d="M192 120c-6 40-14 80-26 118" stroke="#1f4f88" stroke-opacity=".35"
+            stroke-width="14" fill="none" filter="url(#dDifuso)"/>
         </g>
       </svg>
 
@@ -68,15 +72,16 @@
         <p class="subtitulo">Usa el correo con el que registraste tu clínica.</p>
 
         <form id="formLogin" novalidate>
-
           <label for="correo">Correo electrónico</label>
           <div class="campo">
-            <input type="email" id="correo" name="correo" autocomplete="username" maxlength="254" autofocus>
+            <input type="email" id="correo" name="correo" autocomplete="username"
+              maxlength="254" autofocus>
           </div>
 
           <label for="password">Contraseña</label>
-          <div class="campo">
-            <input type="password" id="password" name="password" autocomplete="current-password" maxlength="72">
+          <div class="campo registro-form">
+            <input type="password" id="password" name="password"
+              autocomplete="current-password" maxlength="72">
           </div>
 
           <label>
@@ -85,14 +90,14 @@
 
           <button type="submit" id="btnEntrar">Entrar</button>
         </form>
-        
+
         <p><a href="olvide.html">¿Olvidaste tu contraseña?</a></p>
         <p><a href="registro.html">¿Nueva clínica? Regístrate aquí</a></p>
         <p id="mensaje" role="alert"></p>
       </div>
     </main>
-
   </div>
+
   <script src="js/ui.js"></script>
   <script src="js/login.js"></script>
 </body>

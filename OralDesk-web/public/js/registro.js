@@ -3,6 +3,23 @@ form.noValidate = true;
 const boton = document.getElementById('btnRegistrar');
 const c = form.elements;
 
+for (const ojito of form.querySelectorAll('.ver-contrasena')) {
+  const campo = document.getElementById(ojito.getAttribute('aria-controls'));
+
+  function mostrarContraseña(visible) {
+    campo.type = visible ? 'text' : 'password';
+    ojito.setAttribute('aria-pressed', String(visible));
+  }
+
+  ojito.addEventListener('click', () => mostrarContraseña(campo.type === 'password'));
+
+  campo.addEventListener('input', () => {
+    if (!campo.value && campo.type === 'text') mostrarContraseña(false);
+  });
+
+  form.addEventListener('reset', () => mostrarContraseña(false));
+}
+
 const correoValido = (campo) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(campo.value.trim());
 const noVacio = (campo) => campo.value.trim().length > 0;
 const passwordLargo = (campo) => campo.value.length >= 8;

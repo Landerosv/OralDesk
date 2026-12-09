@@ -4,58 +4,136 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OralDesk - Mi cuenta</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/registro.css">
+  <link rel="stylesheet" href="css/cuenta.css">
 </head>
-<body>
-  <p><a href="principal.html">← Volver al panel</a></p>
-  <h1>Mi cuenta</h1>
+<body class="registro">
+  <div class="registro-pantalla">
+    <header class="registro-cab">
+      <a class="registro-marca" href="principal.html">
+        <i>
+          <svg viewBox="3.2 2.47 16 17" fill="none" aria-hidden="true">
+            <path d="M12 5.2c-1.4-1.2-4.6-1.5-5.6 1.4-.8 2.3.6 3.6.9 5.4.3 2 .6 5.6 1.9 5.6 1.1 0 1-2.4 1.4-3.2.3-.6.9-.6 1.2 0 .4.8.3 3.2 1.4 3.2 1.3 0 1.6-3.6 1.9-5.6.3-1.8 1.7-3.1.9-5.4-1-2.9-4.2-2.6-6-1.4Z" fill="#fff"/>
+          </svg>
+        </i>
+        OralDesk
+      </a>
+      <a class="btn-volver" href="principal.html">
+        <span class="cuenta-flecha" aria-hidden="true">➜</span> Volver al panel
+      </a>
+    </header>
 
-  <nav>
-    <button type="button" data-pestana="perfil">Perfil</button>
-    <button type="button" data-pestana="seguridad">Seguridad</button>
-    <button type="button" data-pestana="clinica" id="tabClinica" hidden>Mi clínica</button>
-  </nav>
-  <p id="mensajeGeneral"></p>
+    <main class="registro-main cuenta-main">
+      <article class="registro-tarjeta cuenta-tarjeta" aria-labelledby="tituloCuenta">
+        <header class="cuenta-titulo">
+          <h1 id="tituloCuenta">Mi cuenta</h1>
+          <p>Administra tu perfil, los datos de tu clínica y la seguridad de tu cuenta.</p>
+        </header>
 
-  <section id="perfil" data-seccion>
-    <h2>Perfil</h2>
-    <p>Correo: <span id="datoCorreo"></span></p>
-    <p>Rol: <span id="datoRol"></span> · Atiende como dentista: <span id="datoDentista"></span></p>
-    <p>Clínica: <span id="datoClinica"></span></p>
-    <p>Miembro desde: <span id="datoDesde"></span></p>
-    <form id="formPerfil">
-      <p><label>Nombre: <input name="nombre" maxlength="80" required></label></p>
-            <p id="filaDentista" hidden><label><input name="esDentista" type="checkbox"> Atiendo como dentista</label></p>
-      <p><button type="submit">Guardar nombre</button></p>
-      <p id="mensajePerfil"></p>
-    </form>
-  </section>
+        <p id="mensajeCuenta" class="cuenta-ayuda" role="status" hidden></p>
 
-  <section id="seguridad" data-seccion hidden>
-    <h2>Cambiar mi contraseña</h2>
-    <form id="formPassword" autocomplete="off">
-      <p><label>Contraseña actual: <input name="actual" type="password" maxlength="72" required autocomplete="current-password"></label></p>
-      <p><label>Contraseña nueva (mínimo 8 caracteres): <input name="nueva" type="password" minlength="8" maxlength="72" required autocomplete="new-password"></label></p>
-      <p><label>Repite la nueva: <input name="nueva2" type="password" minlength="8" maxlength="72" required autocomplete="new-password"></label></p>
-      <p><button type="submit">Cambiar contraseña</button></p>
-      <p id="mensajePassword"></p>
-    </form>
+        <div class="cuenta-columnas">
+          <div class="cuenta-columna">
+            <section aria-labelledby="tituloPerfil">
+              <h2 id="tituloPerfil">Perfil</h2>
+              <dl class="cuenta-datos">
+                <div><dt>Correo</dt><dd id="datoCorreo">—</dd></div>
+                <div><dt>Rol</dt><dd id="datoRol">—</dd></div>
+                <div><dt>Atiende como dentista</dt><dd id="datoDentista">—</dd></div>
+                <div><dt>Miembro desde</dt><dd id="datoDesde">—</dd></div>
+              </dl>
 
-    <h2>Sesiones</h2>
-    <p>Si crees que alguien más usó tu cuenta, cierra todas tus sesiones. También se cerrará esta.</p>
-    <p><button type="button" id="btnCerrarTodas">Cerrar sesión en todos los dispositivos</button></p>
-    <p id="mensajeSesiones"></p>
-  </section>
+              <form id="formPerfil" class="registro-form" novalidate>
+                <fieldset class="cuenta-campos" disabled>
+                  <label class="campo-reg">
+                    <span>Nombre</span>
+                    <input name="nombre" maxlength="80" autocomplete="name" required>
+                  </label>
+                  <label class="check" id="filaDentista" hidden>
+                    <input name="esDentista" type="checkbox"> Atiendo como dentista
+                  </label>
+                  <div class="cuenta-acciones">
+                    <button type="submit">Guardar perfil</button>
+                  </div>
+                </fieldset>
+              </form>
+            </section>
 
-  <section id="clinica" data-seccion hidden>
-    <h2>Mi clínica</h2>
-    <form id="formClinica">
-      <p><label>Nombre de la clínica: <input name="nombre" maxlength="100" required></label></p>
-      <p><button type="submit">Guardar</button></p>
-      <p id="mensajeClinica"></p>
-    </form>
-  </section>
+            <section class="cuenta-bloque" aria-labelledby="tituloClinica">
+              <h2 id="tituloClinica">Mi clínica</h2>
+              <p class="cuenta-ayuda" id="datoClinica">—</p>
+
+              <form id="formClinica" class="registro-form" novalidate hidden>
+                <fieldset class="cuenta-campos" disabled>
+                  <label class="campo-reg">
+                    <span>Nombre de la clínica</span>
+                    <input name="nombre" maxlength="100" autocomplete="organization" required>
+                  </label>
+                  <div class="cuenta-acciones">
+                    <button type="submit">Guardar clínica</button>
+                  </div>
+                </fieldset>
+              </form>
+            </section>
+          </div>
+
+          <section class="cuenta-columna cuenta-seguridad" aria-labelledby="tituloSeguridad">
+            <h2 id="tituloSeguridad">Seguridad</h2>
+            <h3>Cambiar contraseña</h3>
+
+            <form id="formPassword" class="registro-form" novalidate>
+              <fieldset class="cuenta-campos" disabled>
+                <div class="campo-reg cuenta-clave cuenta-clave-actual">
+                  <label for="cuentaClaveActual">Contraseña actual</label>
+                  <input id="cuentaClaveActual" name="actual" type="password"
+                    maxlength="72" autocomplete="current-password" required>
+                </div>
+
+                <div class="campo-reg cuenta-clave">
+                  <label for="cuentaClaveNueva">Contraseña nueva <small>(8 a 72 caracteres)</small></label>
+                  <input id="cuentaClaveNueva" name="nueva" type="password"
+                    minlength="8" maxlength="72" autocomplete="new-password" required>
+                </div>
+
+                <div class="campo-reg cuenta-clave">
+                  <label for="cuentaClaveConfirmar">Repite la contraseña nueva</label>
+                  <input id="cuentaClaveConfirmar" name="nueva2" type="password"
+                    minlength="8" maxlength="72" autocomplete="new-password" required>
+                </div>
+                <div class="cuenta-acciones">
+                  <button type="submit">Cambiar contraseña</button>
+                </div>
+              </fieldset>
+            </form>
+
+            <div class="cuenta-bloque">
+              <h3>Sesiones</h3>
+              <p class="cuenta-ayuda">Cierra tu sesión en todos los dispositivos, incluido este.</p>
+              <button type="button" class="cuenta-boton-secundario" id="btnCerrarTodas" disabled>
+                Cerrar sesión en todos los dispositivos
+              </button>
+            </div>
+          </section>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <dialog class="cuenta-confirmar" id="dialogoConfirmar"
+    aria-labelledby="tituloConfirmar" aria-describedby="textoConfirmar">
+    <h2 id="tituloConfirmar">Cerrar todas las sesiones</h2>
+    <p id="textoConfirmar"></p>
+    <div class="cuenta-acciones">
+      <button type="button" class="cuenta-boton-secundario" id="btnCancelarConfirmar" autofocus>
+        Cancelar
+      </button>
+      <button type="button" class="btn-azul" id="btnAceptarConfirmar">Cerrar sesiones</button>
+    </div>
+  </dialog>
 
   <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
   <script src="js/cuenta.js"></script>
 </body>
 </html>

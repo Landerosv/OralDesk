@@ -9,12 +9,7 @@ if (sesion) {
   const $ = (id) => document.getElementById(id);
   const ZONA_DEFECTO = 'America/Mexico_City';
   const dinero = (n) => Number(n).toLocaleString('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
-  const aTexto = (f) => f.toLocaleDateString('en-CA'); // AAAA-MM-DD
-  const enDias = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return aTexto(d); };
-  const zonaDe = (c) => (c.sucursalId && c.sucursalId.zonaHoraria) || ZONA_DEFECTO;
-  const fechaLocal = (c) => new Date(c.inicio).toLocaleDateString('en-CA', { timeZone: zonaDe(c) });
-  const horaLocal = (c) => new Date(c.inicio).toLocaleTimeString('en-GB', { timeZone: zonaDe(c), hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-
+ 
   // Conserva las partículas iniciales en el saludo y en los apellidos de las listas.
   const PARTICULAS = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'san', 'santa']);
   const primerNombre = (texto) => String(texto || '').trim().split(/\s+/)[0] || '';
@@ -136,42 +131,176 @@ if (sesion) {
 
   // Cada bloque tiene dos fases: pide sus datos y devuelve una función que los pinta.
   // Así se espera a que lleguen todos antes de pintar y los esqueletos desaparecen juntos.
-  // ---- Citas: próximos 7 días (mismo rango que la pantalla de citas) ----
-  async function cargarCitas() {
-    const r = await api('/api/citas?' + new URLSearchParams({ desde: aTexto(new Date()), hasta: enDias(6) }).toString());
-    return () => {
-      if (!r.ok) { sinDato('statCitas'); aviso('listaCitas', errorDe(r)); return; }
-      const ahora = new Date();
-      const hoyTxt = aTexto(ahora);
-      const manana = enDias(1);
-      const todas = r.datos.datos;
-      const abiertas = todas.filter((c) => c.estado === 'pendiente' || c.estado === 'confirmada');
+  // ---- Citas: siete días del calendario de la sucursal ----
+  const selectorSucursal = $('sucursalCitas');
+  let sucursalesCitas = [];
+  let solicitudCitas = 0;
 
-      const deHoy = todas.filter((c) => fechaLocal(c) === hoyTxt && !['cancelada', 'noAsistio'].includes(c.estado)).length;
-      const porVenir = abiertas.filter((c) => fechaLocal(c) === hoyTxt && new Date(c.fin) >= ahora).length;
+  function zonaValida(zona) {
+    if (!zona) return ZONA_DEFECTO;
+    try {
+      return new Intl.DateTimeFormat('es-MX', { timeZone: zona }).resolvedOptions().timeZone;
+    } catch {
+      return ZONA_DEFECTO;
+    }
+  }
+
+  function fechaEnZona(instante, zona) {
+    const formato = new Intl.DateTimeFormat('es-MX', {
+      timeZone: zona,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    });
+    const partes = Object.fromEntries(
+      formato.formatToParts(instante).map(({ type, value }) => [type, value])
+    );
+    return partes.year + '-' + partes.month + '-' + partes.day;
+  }
+
+  function sumarDias(fechaISO, dias) {
+    const fecha = new Date(fechaISO + 'T12:00:00Z');
+    fecha.setUTCDate(fecha.getUTCDate() + dias);
+    return fecha.toISOString().slice(0, 10);
+  }
+
+  async function consultarCitas(sucursal, desde) {
+    const params = new URLSearchParams({
+      sucursalId: sucursal._id,
+      desde,
+      hasta: sumarDias(desde, 6)
+    });
+    return api('/api/citas?' + params.toString());
+  }
+
+  function mostrarErrorCitas(texto) {
+    setStat('statCitas', '—', 'No disponible');
+    aviso('listaCitas', texto);
+  }
+
+  async function cargarCitasSucursal(sucursal) {
+    const ahora = new Date();
+    let zona = zonaValida(sucursal.zonaHoraria);
+    let hoy = fechaEnZona(ahora, zona);
+    let r = await consultarCitas(sucursal, hoy);
+
+    // La respuesta de Citas también proporciona la zona de la sucursal.
+    const zonaRespuesta = r.ok && r.datos?.zonaHoraria;
+    if (zonaRespuesta) {
+      zona = zonaValida(zonaRespuesta);
+      const hoySucursal = fechaEnZona(ahora, zona);
+      if (hoySucursal !== hoy) {
+        hoy = hoySucursal;
+        r = await consultarCitas(sucursal, hoy);
+      }
+    }
+
+    return () => {
+      if (!r.ok) {
+        mostrarErrorCitas(errorDe(r));
+        return;
+      }
+
+      const manana = sumarDias(hoy, 1);
+      const todas = r.datos.datos;
+      const disponibles = todas.filter((c) =>
+        c.estado === 'pendiente' || c.estado === 'confirmada'
+      );
+      const deHoy = todas.filter((c) =>
+        fechaEnZona(new Date(c.inicio), zona) === hoy &&
+        !['cancelada', 'noAsistio'].includes(c.estado)
+      ).length;
+      const porVenir = disponibles.filter((c) =>
+        fechaEnZona(new Date(c.inicio), zona) === hoy && new Date(c.fin) >= ahora
+      ).length;
+
       setStat('statCitas', deHoy, porVenir ? porVenir + ' por venir hoy' : 'ninguna por venir');
 
-      const proximas = abiertas
+      const proximas = disponibles
         .filter((c) => new Date(c.fin) >= ahora)
         .sort((a, b) => new Date(a.inicio) - new Date(b.inicio))
         .slice(0, 6);
-      if (!proximas.length) { aviso('listaCitas', 'No hay citas próximas'); return; }
+
+      if (!proximas.length) {
+        aviso('listaCitas', 'No hay citas próximas en esta sucursal');
+        return;
+      }
 
       llenar('listaCitas', proximas.map((c) => {
-        const f = fechaLocal(c);
-        const dia = f === hoyTxt ? 'Hoy' : f === manana ? 'Mañana'
-          : new Date(f + 'T12:00:00').toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric' });
+        const inicio = new Date(c.inicio);
+        const diaLocal = fechaEnZona(inicio, zona);
+        const dia = diaLocal === hoy ? 'Hoy' : diaLocal === manana ? 'Mañana'
+          : inicio.toLocaleDateString('es-MX', { timeZone: zona, weekday: 'short', day: 'numeric' });
+        const horaLocal = inicio.toLocaleTimeString('es-MX', {
+          timeZone: zona,
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23'
+        });
+
         const fila = el('div', 'fila');
         const hora = el('div', 'fila-hora');
-        hora.append(el('b', '', horaLocal(c)), el('small', '', dia));
-        const info = el('div', 'fila-info');      
-        info.append(nombreConTip(c.pacienteId),
-          el('small', '', c.motivo + (c.dentistaId ? ' · ' + c.dentistaId.nombre : '')));
-        fila.append(hora, info, c.estado === 'confirmada' ? crearInsignia('Confirmada', 'ok') : insigniaAlerta('Pendiente'));
+        hora.append(el('b', '', horaLocal), el('small', '', dia));
+
+        const info = el('div', 'fila-info');
+        info.append(
+          nombreConTip(c.pacienteId),
+          el('small', '', c.motivo + (c.dentistaId ? ' · ' + c.dentistaId.nombre : ''))
+        );
+
+        const estado = c.estado === 'confirmada'
+          ? crearInsignia('Confirmada', 'ok')
+          : insigniaAlerta('Pendiente');
+        fila.append(hora, info, estado);
         return fila;
       }));
     };
   }
+
+  async function cargarCitas() {
+    const r = await api('/api/citas/catalogos');
+    if (!r.ok) return () => mostrarErrorCitas(errorDe(r));
+
+    sucursalesCitas = (r.datos.sucursales || []).filter((s) => s._id && s.activo !== false);
+    if (!sucursalesCitas.length) {
+      return () => mostrarErrorCitas('No hay sucursales disponibles');
+    }
+
+    const sucursalInicial = sucursalesCitas[0];
+    let pintar;
+    try {
+      pintar = await cargarCitasSucursal(sucursalInicial);
+    } catch {
+      pintar = () => mostrarErrorCitas('No se pudieron cargar las citas');
+    }
+
+    return () => {
+      llenarSelect(selectorSucursal, sucursalesCitas.map((s) => ({
+        valor: String(s._id),
+        texto: s.nombre
+      })));
+      selectorSucursal.value = String(sucursalInicial._id);
+      $('filtroSucursalCitas').hidden = sucursalesCitas.length < 2;
+      pintar();
+    };
+  }
+
+  selectorSucursal.addEventListener('change', async () => {
+    const sucursal = sucursalesCitas.find((s) => String(s._id) === selectorSucursal.value);
+    if (!sucursal) return;
+
+    const solicitud = ++solicitudCitas;
+    Esqueleto.lista($('listaCitas'), 4, esqueletoCita);
+    Esqueleto.texto($('statCitas').querySelector('strong'));
+    Esqueleto.texto($('statCitas').querySelector(':scope > span'));
+
+    try {
+      const pintar = await cargarCitasSucursal(sucursal);
+      if (solicitud === solicitudCitas) pintar();
+    } catch {
+      if (solicitud === solicitudCitas) mostrarErrorCitas('No se pudieron cargar las citas');
+    }
+  });
 
   // ---- Pacientes activos ----
   async function cargarPacientes() {
