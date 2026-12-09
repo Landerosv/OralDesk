@@ -1,5 +1,6 @@
-/* OralDesk - Catálogo de productos
-   Orden de carga: estilos.css → app.css → productos.css */
+/* =========================================================
+   OralDesk - productos.css (Catálogo de productos)
+   ========================================================= */
 
 .tabla-scroll.tabla-productos table {
     table-layout: fixed;

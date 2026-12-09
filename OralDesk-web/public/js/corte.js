@@ -1,182 +1,419 @@
 const sesion = validarAcceso();
-const $ = (id) => document.getElementById(id);
-const METODOS = { efectivo: 'Efectivo', tarjeta: 'Tarjeta', transferencia: 'Transferencia' };
+const METODOS = {
+  efectivo: 'Efectivo',
+  tarjeta: 'Tarjeta',
+  transferencia: 'Transferencia'
+};
+
+const selectSucursal = $('selSucursal');
+const campoFecha = $('fecha');
+const formCierre = $('formCierre');
+const btnCerrar = $('btnCerrar');
+const btnImprimir = $('btnImprimir');
+const ayudaCorrecciones = $('ayudaCorrecciones');
+const panelDia = $('panelDia');
+const historial = $('cuerpoHistorial');
+const btnAnterior = $('btnAnteriorHistorial');
+const btnSiguiente = $('btnSiguienteHistorial');
+
 let sucursales = [];
-let vista = null; // lo que se está mostrando: { sucursalId, fecha, total, cerrado }
+let vista = null;
+let turnoDia = 0;
 let pagina = 1;
 let paginas = 1;
+let turnoHistorial = 0;
+let cerrando = false;
 
-const dinero = (n) => Number(n).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
-const error = (r, porDefecto) => (r && r.datos && r.datos.msg) || porDefecto;
+const mensajeError = (r, texto) => r ? (r.datos?.msg || texto) : ERROR_RED;
 
-// El día de hoy en la zona horaria de la sucursal (el del navegador podría ser otro)
+async function pedir(url, ...args) {
+  try {
+    return await api(url, ...args);
+  } catch {
+    return null;
+  }
+}
+
 function hoyEn(zona) {
   try {
-    return new Intl.DateTimeFormat('en-CA', { timeZone: zona, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-  } catch (e) {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: zona, year: 'numeric', month: '2-digit', day: '2-digit'
+    }).format(new Date());
+  } catch {
     return new Date().toLocaleDateString('en-CA');
   }
 }
 
-function sucursalElegida() {
-  return sucursales.find((s) => s._id === $('selSucursal').value);
+function mostrarFechaHoy(iso) {
+  const fecha = $('hoyCorte');
+  fecha.dateTime = iso;
+  fecha.textContent = new Intl.DateTimeFormat('es-MX', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
+  }).format(new Date(iso + 'T00:00:00Z'));
 }
 
-function celda(fila, texto, clase) {
-  const td = fila.insertCell();
-  td.textContent = texto;
-  if (clase) td.className = clase;
-  return td;
+const avisoCorrecciones = document.createElement('div');
+avisoCorrecciones.className = 'tip tip-correcciones noimprimir';
+avisoCorrecciones.setAttribute('role', 'tooltip');
+avisoCorrecciones.setAttribute('popover', 'manual');
+avisoCorrecciones.hidden = true;
+avisoCorrecciones.textContent = ayudaCorrecciones.dataset.tip;
+document.body.appendChild(avisoCorrecciones);
+
+let temporizadorAyuda;
+
+function ocultarAyudaCorrecciones() {
+  if (avisoCorrecciones.hidden) return;
+  clearTimeout(temporizadorAyuda);
+  avisoCorrecciones.hidePopover?.();
+  avisoCorrecciones.hidden = true;
+  avisoCorrecciones.classList.remove('visible');
 }
 
-function pintar(datos) {
+function mostrarAyudaCorrecciones() {
+  requestAnimationFrame(() => {
+    if (panelDia.hasAttribute('aria-busy') || document.querySelector('#tipGlobal.visible')) return;
+
+    const { left, top, width, height, bottom } = ayudaCorrecciones.getBoundingClientRect();
+    const centro = document.elementFromPoint(left + width / 2, top + height / 2);
+    if (!ayudaCorrecciones.contains(centro)) return;
+
+    ocultarAyudaCorrecciones();
+    avisoCorrecciones.hidden = false;
+    avisoCorrecciones.showPopover?.();
+
+    const caja = avisoCorrecciones.getBoundingClientRect();
+    const arriba = top >= caja.height + 16;
+    const x = Math.max(8, Math.min(left + (width - caja.width) / 2, innerWidth - caja.width - 8));
+
+    avisoCorrecciones.style.left = x + 'px';
+    avisoCorrecciones.style.top = (arriba ? top - caja.height - 8 : bottom + 8) + 'px';
+    avisoCorrecciones.dataset.lado = arriba ? 'arriba' : 'abajo';
+    avisoCorrecciones.classList.add('visible');
+    temporizadorAyuda = setTimeout(ocultarAyudaCorrecciones, 4500);
+  });
+}
+
+function pintarDia(datos) {
   const cerrado = datos.cerrado;
-  const t = cerrado ? datos.corte : datos;
-  $('detalle').hidden = false;
+  const corte = cerrado ? datos.corte : datos;
+
+  mostrarFechaHoy(datos.hoy || hoyEn(datos.sucursal.zonaHoraria));
   $('titulo').textContent = datos.sucursal.nombre + ' · ' + datos.fecha;
+  $('estado').replaceChildren(cerrado
+    ? crearInsignia('Cerrado', 'ok')
+    : crearInsignia('Abierto', 'info', 'neutra'));
+
+  const datosCierre = $('datosCierre');
+  datosCierre.hidden = !cerrado;
+  if (cerrado) {
+    const fechaCierre = new Date(corte.cerradoEn).toLocaleString('es-MX', {
+      dateStyle: 'medium', timeStyle: 'short', timeZone: datos.sucursal.zonaHoraria || undefined
+    });
+    const quien = corte.cerradoPor?.nombre ? ' por ' + corte.cerradoPor.nombre : '';
+
+    $('folioCierre').textContent = 'Folio ' + corte.folio;
+    $('registroCierre').textContent = ' · ' + fechaCierre + quien;
+  }
+
+  const notas = cerrado ? corte.notas : '';
+  $('notasCorte').textContent = notas ? 'Notas: ' + notas : '';
+  $('notasCorte').hidden = !notas;
+
   const cuerpo = $('cuerpo');
   cuerpo.replaceChildren();
   let pagos = 0;
   let correcciones = 0;
-  for (const m of t.porMetodo) {
-    const fila = cuerpo.insertRow();
-    celda(fila, METODOS[m.metodo] || m.metodo);
-    celda(fila, dinero(m.pagos) + ' (' + m.numPagos + ')', 'num');
-    celda(fila, m.numCorrecciones ? '−' + dinero(m.correcciones) + ' (' + m.numCorrecciones + ')' : dinero(0), 'num');
-    celda(fila, dinero(m.neto), 'num');
-    pagos += m.pagos;
-    correcciones += m.correcciones;
-  }
-  $('totPagos').textContent = dinero(pagos);
-  $('totCorrecciones').textContent = correcciones ? '−' + dinero(correcciones) : dinero(0);
-  $('total').textContent = dinero(t.total);
 
-  if (cerrado) {
-    const c = datos.corte;
-    const quien = c.cerradoPor && c.cerradoPor.nombre ? ' por ' + c.cerradoPor.nombre : '';
-    $('estado').textContent = 'CERRADO · folio ' + c.folio + ' · ' + new Date(c.cerradoEn).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short', timeZone: datos.sucursal.zonaHoraria || undefined }) + quien + (c.notas ? ' · Notas: ' + c.notas : '');
-  } else {
-    $('estado').textContent = 'ABIERTO · lo cobrado hasta este momento';
+  for (const m of corte.porMetodo) {
+    const fila = cuerpo.insertRow();
+
+    crearCelda(fila, METODOS[m.metodo] || m.metodo);
+    crearCelda(fila, dinero.format(m.pagos) + ' (' + m.numPagos + ')', 'num');
+    crearCelda(fila, m.numCorrecciones
+      ? '−' + dinero.format(m.correcciones) + ' (' + m.numCorrecciones + ')'
+      : dinero.format(0), 'num');
+    crearCelda(fila, dinero.format(m.neto), 'num');
+
+    pagos += Number(m.pagos);
+    correcciones += Number(m.correcciones);
   }
-  $('formCierre').hidden = cerrado;
-  $('btnImprimir').hidden = !cerrado;
-  vista = { sucursalId: datos.sucursal._id, fecha: datos.fecha, total: t.total, cerrado };
+
+  $('totPagos').textContent = dinero.format(pagos);
+  $('totCorrecciones').textContent = (correcciones ? '−' : '') + dinero.format(correcciones);
+  $('total').textContent = dinero.format(corte.total);
+
+  vista = { sucursalId: datos.sucursal._id, fecha: datos.fecha, total: corte.total, cerrado };
+  formCierre.hidden = cerrado;
+  btnCerrar.disabled = cerrando;
+  btnImprimir.hidden = !cerrado;
+  btnImprimir.disabled = false;
+  $('seleccionCorte').hidden = false;
+  $('detalle').hidden = false;
+  mostrarAyudaCorrecciones();
+}
+
+function crearEsqueletoCierre() {
+  const bloque = document.createElement('div');
+  const campo = document.createElement('div');
+
+  bloque.className = 'corte-cierre noimprimir';
+  bloque.setAttribute('aria-hidden', 'true');
+  bloque.hidden = true;
+  campo.className = 'campo';
+
+  campo.append(Esqueleto.barra('7rem'), Esqueleto.barra('100%', '2.65rem'));
+  bloque.append(campo, Esqueleto.barra('11rem', '2.5rem', 'skeleton-pastilla'));
+  formCierre.before(bloque);
+
+  return bloque;
+}
+
+const esqueletoCierre = crearEsqueletoCierre();
+
+function mostrarEsqueletoDia() {
+  ocultarAyudaCorrecciones();
+  if (ayudaCorrecciones.hasAttribute('aria-describedby')) Tip.ocultar();
+
+  panelDia.setAttribute('aria-busy', 'true');
+  Esqueleto.texto($('titulo'), '10rem');
+  $('estado').replaceChildren(Esqueleto.barra('5rem', '1.4rem', 'skeleton-pastilla'));
+
+  Esqueleto.tabla($('cuerpo'), 3, [
+    { ancho: 7 },
+    { ancho: 5, clase: 'num' },
+    { ancho: 5, clase: 'num' },
+    { ancho: 5, clase: 'num' }
+  ]);
+
+  for (const id of ['totPagos', 'totCorrecciones', 'total']) {
+    Esqueleto.texto($(id), '5rem');
+  }
+
+  $('datosCierre').hidden = true;
+  $('notasCorte').hidden = true;
+  $('mensajeDia').hidden = true;
+  formCierre.hidden = true;
+  btnImprimir.hidden = true;
+  esqueletoCierre.hidden = false;
+  $('seleccionCorte').hidden = false;
+  $('detalle').hidden = false;
+}
+
+function terminarEsqueletoDia() {
+  esqueletoCierre.hidden = true;
+  panelDia.removeAttribute('aria-busy');
+}
+
+function mostrarErrorDia(texto) {
+  $('seleccionCorte').hidden = true;
+  $('detalle').hidden = true;
+  $('mensajeDia').textContent = texto;
+  $('mensajeDia').hidden = false;
+}
+
+async function prepararDia() {
+  const turno = ++turnoDia;
+  vista = null;
+  btnCerrar.disabled = true;
+  btnImprimir.disabled = true;
+  if (!panelDia.hasAttribute('aria-busy')) mostrarEsqueletoDia();
+
+  const sucursal = sucursales.find((s) => s._id === selectSucursal.value);
+  const params = new URLSearchParams({ sucursalId: selectSucursal.value });
+  if (campoFecha.value) params.set('fecha', campoFecha.value);
+  const r = sucursal ? await pedir('/api/cortes/dia?' + params) : null;
+
+  return () => {
+    if (turno !== turnoDia) return;
+    terminarEsqueletoDia();
+
+    if (!r?.ok) {
+      mostrarErrorDia(sucursal ? mensajeError(r, 'No se pudo cargar el día') : 'Elige una sucursal');
+      return;
+    }
+
+    campoFecha.value = r.datos.fecha;
+    campoFecha.max = r.datos.hoy;
+    pintarDia(r.datos);
+  };
 }
 
 async function verDia() {
-  $('mensaje').textContent = '';
-  $('resultado').textContent = '';
-  const s = sucursalElegida();
-  if (!s) { $('mensaje').textContent = 'Elige una sucursal'; $('detalle').hidden = true; return; }
-  const fecha = $('fecha').value;
-  const q = new URLSearchParams({ sucursalId: s._id });
-  if (fecha) q.set('fecha', fecha);
-  const r = await api('/api/cortes/dia?' + q.toString());
-  if (!r.ok) {
-    $('detalle').hidden = true;
-    $('mensaje').textContent = error(r, 'No se pudo cargar el día');
-    return;
-  }
-  if (!fecha) $('fecha').value = r.datos.fecha;
-  $('fecha').max = r.datos.hoy;
-  pintar(r.datos);
+  const pintar = await prepararDia();
+  pintar();
 }
 
-async function cargarHistorial() {
-  const r = await api('/api/cortes?pagina=' + pagina + '&limite=10');
-  const cuerpo = $('cuerpoHistorial');
-  cuerpo.replaceChildren();
-  $('mensajeHistorial').textContent = '';
-  if (!r.ok) { $('mensajeHistorial').textContent = error(r, 'No se pudo cargar el historial'); return; }
-  paginas = Math.max(r.datos.paginas, 1);
-  if (!r.datos.datos.length) {
-    const td = cuerpo.insertRow().insertCell();
-    td.colSpan = 6;
-    td.textContent = 'Todavía no hay cortes cerrados';
-  }
-  for (const c of r.datos.datos) {
-    const fila = cuerpo.insertRow();
-    celda(fila, c.fecha);
-    celda(fila, c.folio);
-    celda(fila, (c.sucursalId && c.sucursalId.nombre) || '');
-    celda(fila, dinero(c.total), 'num');
-    celda(fila, (c.cerradoPor && c.cerradoPor.nombre) || '');
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = 'Ver';
-    b.addEventListener('click', () => {
-      if (c.sucursalId && c.sucursalId._id) $('selSucursal').value = c.sucursalId._id;
-      $('fecha').value = c.fecha;
-      verDia();
-      window.scrollTo(0, 0);
-    });
-    fila.insertCell().appendChild(b);
-  }
-  $('paginacion').textContent = 'Página ' + r.datos.pagina + ' de ' + paginas + ' (' + r.datos.total + ' cortes)';
-  $('btnAnterior').disabled = pagina <= 1;
-  $('btnSiguiente').disabled = pagina >= paginas;
+function filaHistorial(corte) {
+  const fila = document.createElement('tr');
+
+  crearCelda(fila, corte.fecha);
+  crearCelda(fila, corte.folio);
+  crearCelda(fila, corte.sucursalId?.nombre || '—');
+  crearCelda(fila, dinero.format(corte.total), 'num');
+  crearCelda(fila, corte.cerradoPor?.nombre || '—');
+  crearCelda(fila, crearBoton('Ver', () => {
+    if (corte.sucursalId?._id) selectSucursal.value = corte.sucursalId._id;
+    campoFecha.value = corte.fecha;
+    verDia();
+    desplazarA(panelDia);
+  }));
+
+  return fila;
 }
 
-$('formCierre').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  if (!vista || vista.cerrado) return;
-  const texto = 'Vas a cerrar la caja del ' + vista.fecha + ' con un total de ' + dinero(vista.total) + '. Después no se podrá modificar. ¿Continuar?';
-  if (!window.confirm(texto)) return;
-  const boton = $('btnCerrar');
-  boton.disabled = true;
-  $('resultado').className = '';
-  $('resultado').textContent = '';
+function mostrarEsqueletoHistorial() {
+  Esqueleto.tabla(historial, 5, [
+    { ancho: 5 },
+    { ancho: 7 },
+    { ancho: 9 },
+    { ancho: 5, clase: 'num' },
+    { ancho: 8 },
+    { ancho: 3 }
+  ]);
+  Esqueleto.texto($('contadorHistorial'));
+}
+
+async function prepararHistorial(solicitada = 1) {
+  const turno = ++turnoHistorial;
+  historial.setAttribute('aria-busy', 'true');
+  btnAnterior.disabled = btnSiguiente.disabled = true;
+
+  const params = new URLSearchParams({ pagina: solicitada, limite: 10 });
+  const r = await pedir('/api/cortes?' + params);
+
+  return () => {
+    if (turno !== turnoHistorial) return;
+
+    if (r?.ok) {
+      const { datos, total } = r.datos;
+      pagina = Number(r.datos.pagina) || solicitada;
+      paginas = Math.max(Number(r.datos.paginas) || 1, 1);
+      historial.replaceChildren(...datos.map(filaHistorial));
+
+      if (!datos.length) filaVacia(historial, 6, 'Todavía no hay cortes cerrados');
+      pintarPaginacion('Historial', pagina, paginas, total, total === 1 ? 'corte' : 'cortes');
+    } else {
+      const texto = mensajeError(r, 'No se pudo cargar el historial');
+      if (historial.querySelector('.esqueleto-fila')) {
+        historial.replaceChildren();
+        $('contadorHistorial').textContent = '';
+        filaVacia(historial, 6, texto);
+      } else {
+        Aviso.mostrar(texto);
+      }
+    }
+
+    historial.removeAttribute('aria-busy');
+    btnAnterior.disabled = pagina <= 1;
+    btnSiguiente.disabled = pagina >= paginas;
+  };
+}
+
+async function cargarHistorial(solicitada) {
+  const pintar = await prepararHistorial(solicitada);
+  pintar();
+}
+
+async function pintarTablas(resumen, registros) {
+  const [pintarResumen, pintarHistorial] = await Promise.all([resumen, registros]);
+  pintarResumen?.();
+  pintarHistorial();
+}
+
+formCierre.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  if (!vista || vista.cerrado || cerrando) return;
+
+  const corte = vista;
+  const cuerpo = {
+    sucursalId: corte.sucursalId,
+    fecha: corte.fecha,
+    totalConfirmado: corte.total
+  };
+  const notas = formCierre.elements.notas.value.trim();
+  if (notas) cuerpo.notas = notas;
+
+  cerrando = true;
+  btnCerrar.disabled = true;
   try {
-    const cuerpo = { sucursalId: vista.sucursalId, fecha: vista.fecha, totalConfirmado: vista.total };
-    const notas = $('formCierre').elements.notas.value.trim();
-    if (notas) cuerpo.notas = notas;
-    const r = await api('/api/cortes', 'POST', cuerpo);
-    if (!r.ok) {
-      $('resultado').className = 'aviso';
-      $('resultado').textContent = error(r, 'No se pudo cerrar el corte');
-      if (r.status === 409) await verDia2(); // el total cambió o ya estaba cerrado: se muestra lo vigente
+    const aceptado = await confirmar(
+      'Vas a cerrar la caja del ' + corte.fecha + ' con un total de ' + dinero.format(corte.total)
+        + '. Después no se podrá modificar y ese día ya no admite pagos ni ajustes en esta sucursal.',
+      { titulo: 'Cerrar corte del día', aceptar: 'Cerrar corte' }
+    );
+    if (!aceptado || vista !== corte) return;
+
+    Aviso.cargando('Cerrando corte…');
+    const r = await pedir('/api/cortes', 'POST', cuerpo);
+
+    if (!r?.ok) {
+      if (r?.status === 409 && vista === corte) await verDia();
+      Aviso.mostrar(mensajeError(r, 'No se pudo cerrar el corte'));
       return;
     }
-    $('formCierre').reset();
-    pagina = 1;
-    await Promise.all([verDia(), cargarHistorial()]);
-    $('resultado').className = 'ok';
-    $('resultado').textContent = 'Corte cerrado: ' + r.datos.folio;
-  } catch (e) {
-    $('resultado').className = 'aviso';
-    $('resultado').textContent = 'No se pudo conectar con el servidor';
+
+    formCierre.reset();
+    Aviso.mostrar('Corte cerrado: ' + r.datos.folio);
+    await pintarTablas(vista === corte ? prepararDia() : null, prepararHistorial(1));
   } finally {
-    boton.disabled = false;
+    cerrando = false;
+    btnCerrar.disabled = !vista || vista.cerrado;
   }
 });
 
-// Recarga el día sin borrar el aviso del intento fallido
-async function verDia2() {
-  const aviso = $('resultado').textContent;
-  await verDia();
-  $('resultado').className = 'aviso';
-  $('resultado').textContent = aviso;
-}
-
-$('btnVer').addEventListener('click', verDia);
-$('selSucursal').addEventListener('change', () => {
-  const s = sucursalElegida();
-  if (s) $('fecha').value = hoyEn(s.zonaHoraria);
+selectSucursal.addEventListener('change', () => {
+  const sucursal = sucursales.find((s) => s._id === selectSucursal.value);
+  if (sucursal) campoFecha.value = hoyEn(sucursal.zonaHoraria);
   verDia();
 });
-$('fecha').addEventListener('change', verDia);
-$('btnImprimir').addEventListener('click', () => window.print());
-$('btnAnterior').addEventListener('click', () => { if (pagina > 1) { pagina--; cargarHistorial(); } });
-$('btnSiguiente').addEventListener('click', () => { if (pagina < paginas) { pagina++; cargarHistorial(); } });
 
-async function iniciar() {
-  const r = await api('/api/sucursales?activo=true');
-  sucursales = r.ok && Array.isArray(r.datos) ? r.datos : [];
-  const sel = $('selSucursal');
-  for (const s of sucursales) sel.appendChild(new Option(s.nombre, s._id));
-  if (!sucursales.length) { sel.appendChild(new Option('No hay sucursales activas', '')); }
-  else { $('fecha').value = hoyEn(sucursales[0].zonaHoraria); await verDia(); }
-  await cargarHistorial();
+campoFecha.addEventListener('change', verDia);
+btnImprimir.addEventListener('click', () => window.print());
+btnAnterior.addEventListener('click', () => cargarHistorial(pagina - 1));
+btnSiguiente.addEventListener('click', () => cargarHistorial(pagina + 1));
+
+ayudaCorrecciones.addEventListener('click', mostrarAyudaCorrecciones);
+document.addEventListener('mouseover', (evento) => {
+  if (evento.target instanceof Element && evento.target.closest('[data-tip]')) {
+    ocultarAyudaCorrecciones();
+  }
+});
+document.addEventListener('focusin', ocultarAyudaCorrecciones);
+document.addEventListener('pointerdown', ocultarAyudaCorrecciones);
+document.addEventListener('keydown', (evento) => {
+  if (evento.key === 'Escape') ocultarAyudaCorrecciones();
+});
+window.addEventListener('scroll', ocultarAyudaCorrecciones, true);
+window.addEventListener('resize', ocultarAyudaCorrecciones);
+
+async function prepararDiaInicial() {
+  const r = await pedir('/api/sucursales?activo=true');
+  sucursales = r?.ok && Array.isArray(r.datos) ? r.datos : [];
+
+  if (!sucursales.length) {
+    const texto = r?.ok ? 'No hay sucursales activas' : mensajeError(r, 'No se pudieron cargar las sucursales');
+    return () => {
+      llenarSelect(selectSucursal, [], texto);
+      terminarEsqueletoDia();
+      mostrarErrorDia(texto);
+    };
+  }
+
+  llenarSelect(selectSucursal, sucursales.map((s) => ({ valor: s._id, texto: s.nombre })));
+  campoFecha.value = hoyEn(sucursales[0].zonaHoraria);
+  const pintar = await prepararDia();
+
+  return () => {
+    pintar();
+    selectSucursal.disabled = campoFecha.disabled = false;
+  };
 }
 
-if (sesion) iniciar();
+if (sesion) {
+  iniciarEncabezado(sesion);
+  mostrarFechaHoy(hoyEn());
+  mostrarEsqueletoDia();
+  mostrarEsqueletoHistorial();
+  pintarTablas(prepararDiaInicial(), prepararHistorial());
+}

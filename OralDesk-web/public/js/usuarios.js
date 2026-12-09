@@ -1,159 +1,263 @@
 const sesion = validarAcceso();
 const esPropietario = sesion && sesion.usuario.rol === 'propietario';
-// Solo el propietario usa esta pantalla; el personal regresa al panel
 if (sesion && !esPropietario) window.location.replace('principal.html');
 
-const tabla = document.getElementById('tabla');
-const mensaje = document.getElementById('mensaje');
-const form = document.getElementById('formUsuario');
-const formFiltro = document.getElementById('formFiltro');
-const mensajeForm = document.getElementById('mensajeForm');
-const tituloForm = document.getElementById('tituloForm');
-const textoPassword = document.getElementById('textoPassword');
-const btnGuardar = document.getElementById('btnGuardar');
-const btnCancelar = document.getElementById('btnCancelar');
+const tabla = $('tabla');
+const contador = $('contador');
+const formFiltro = $('formFiltro');
+const dialogoUsuario = $('dialogoUsuario');
+const form = $('formUsuario');
+const campos = form.elements;
+const btnNuevo = $('btnNuevo');
+const btnGuardar = $('btnGuardar');
+const btnCancelar = $('btnCancelar');
+const COLUMNAS = 6;
 
-let idEditando = null; // null = creando; con valor = editando ese usuario
+const COLUMNAS_ESQUELETO = [
+  { ancho: 10 },
+  { ancho: 14 },
+  { ancho: 5 },
+  { ancho: 2 },
+  { ancho: 3 },
+  { circulos: 2 }
+];
 
-function limpiarFormulario() {
+let idEditando = null;
+let turno = 0;
+let guardando = false;
+let cambiandoEstado = false;
+
+const hayTexto = (campo) => campo.value.trim() !== '';
+const nombreValido = (campo) => tieneLetra(campo.value.trim()) && campo.value.trim().length <= 80;
+const correoValido = (campo) => hayTexto(campo) && !campo.validity.typeMismatch && campo.value.trim().length <= 254;
+const passwordValida = (campo) => (idEditando && !campo.value) ||
+  (campo.value.length >= 8 && campo.value.length <= 72);
+
+const REGLA_NOMBRE = {
+  campo: campos.nombre,
+  valido: nombreValido,
+  texto: (campo) => {
+    if (!hayTexto(campo)) return 'Escribe el nombre del usuario';
+    if (!tieneLetra(campo.value)) return 'El nombre debe contener al menos una letra';
+    return 'El nombre puede tener hasta 80 caracteres';
+  }
+};
+
+const REGLAS = [
+  REGLA_NOMBRE,
+  {
+    campo: campos.correo,
+    valido: correoValido,
+    texto: 'Escribe un correo electrónico válido'
+  },
+  {
+    campo: campos.password,
+    valido: passwordValida,
+    texto: 'La contraseña debe tener entre 8 y 72 caracteres'
+  },
+  {
+    campo: campos.password2,
+    valido: (campo) => campo.value === campos.password.value,
+    texto: 'Las contraseñas no coinciden'
+  }
+];
+
+for (const regla of REGLAS) Globos.vincular(regla.campo, regla);
+
+campos.nombre.addEventListener('input', () => {
+  if (hayTexto(campos.nombre) && !nombreValido(campos.nombre)) {
+    Globos.mostrar(campos.nombre, REGLA_NOMBRE.texto(campos.nombre));
+  } else {
+    Globos.ocultar(campos.nombre);
+  }
+});
+
+function limpiarGlobos() {
+  for (const regla of REGLAS) Globos.ocultar(regla.campo);
+}
+
+function abrirFormulario(usuario = null) {
+  if (guardando || dialogoUsuario.open) return;
+
   form.reset();
-  idEditando = null;
-  tituloForm.textContent = 'Nuevo usuario (personal)';
-  textoPassword.textContent = 'Contraseña (mínimo 8 caracteres)';
-  form.elements.password.required = true;
-  form.elements.password2.required = true;
-  btnGuardar.textContent = 'Crear usuario';
-  btnCancelar.hidden = true;
-  mensajeForm.textContent = '';
+  limpiarGlobos();
+  idEditando = usuario?._id ?? null;
+
+  if (usuario) {
+    campos.nombre.value = usuario.nombre;
+    campos.correo.value = usuario.correo;
+    campos.esDentista.checked = usuario.esDentista;
+  }
+
+  campos.password.required = campos.password2.required = !usuario;
+  $('tituloForm').textContent = usuario ? 'Editar usuario' : 'Nuevo usuario';
+  $('textoPassword').textContent = usuario ? 'Contraseña nueva' : 'Contraseña';
+  $('ayudaPassword').textContent = usuario
+    ? 'Déjala vacía para conservar la contraseña actual.'
+    : 'De 8 a 72 caracteres.';
+  btnGuardar.textContent = usuario ? 'Guardar cambios' : 'Crear usuario';
+
+  dialogoUsuario.showModal();
+  Globos.enfocar(campos.nombre);
 }
 
-function editar(u) {
-  const c = form.elements;
-  idEditando = u._id;
-  c.nombre.value = u.nombre;
-  c.correo.value = u.correo;
-  c.esDentista.checked = u.esDentista;
-  c.password.value = '';
-  c.password.required = false; // al editar, vacía significa "no cambiarla"
-  c.password2.value = '';
-  c.password2.required = false;
-  tituloForm.textContent = 'Editar usuario';
-  textoPassword.textContent = 'Contraseña nueva (déjala vacía para no cambiarla)';
-  btnGuardar.textContent = 'Guardar cambios';
-  btnCancelar.hidden = false;
-  mensajeForm.textContent = '';
-  form.scrollIntoView();
+function crearFila(usuario) {
+  const fila = document.createElement('tr');
+  crearCelda(fila, usuario.nombre);
+  crearCelda(fila, usuario.correo);
+  crearCelda(fila, usuario.rol);
+  crearCelda(fila, usuario.esDentista ? 'Sí' : 'No');
+  crearCelda(fila, usuario.activo ? 'Activo' : 'Inactivo', 'ayuda');
+
+  const acciones = document.createElement('div');
+  acciones.className = 'acciones';
+
+  if (usuario.rol !== 'propietario') {
+    acciones.append(
+      crearBotonIcono('editar', 'Editar', usuario.nombre, () => abrirFormulario(usuario)),
+      usuario.activo
+        ? crearBotonIcono('desactivar', 'Desactivar', usuario.nombre, () => cambiarEstado(usuario))
+        : crearBotonIcono('reactivar', 'Reactivar', usuario.nombre, () => cambiarEstado(usuario))
+    );
+  }
+
+  crearCelda(fila, acciones);
+  return fila;
 }
 
-function crearBoton(texto, alHacerClic) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.textContent = texto;
-  b.addEventListener('click', alHacerClic);
-  return b;
-}
+function mostrarErrorTabla(texto, silencioso) {
+  Aviso.mostrar(texto);
 
-async function cambiarEstado(u) {
-  mensaje.textContent = '';
-  if (u.activo && !confirm('¿Desactivar a ' + u.nombre + '? Perderá el acceso de inmediato.')) return;
-  try {
-    const r = u.activo
-      ? await api('/api/usuarios/' + u._id, 'DELETE')
-      : await api('/api/usuarios/' + u._id, 'PUT', { activo: true });
-    if (!r.ok) {
-      mensaje.textContent = r.datos.msg || 'No se pudo cambiar el estado.';
-      return;
-    }
-    if (idEditando === u._id) limpiarFormulario();
-    await cargarUsuarios();
-  } catch (error) {
-    mensaje.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
+  if (!silencioso || tabla.querySelector('.esqueleto-fila')) {
+    tabla.replaceChildren();
+    contador.textContent = '';
+    filaVacia(tabla, COLUMNAS, texto);
   }
 }
 
-  function crearFila(u) {
-    const tr = document.createElement('tr');
-    const valores = [u.nombre, u.correo, u.rol, u.esDentista ? 'Sí' : 'No', u.activo ? 'Activo' : 'Inactivo'];
-    for (const valor of valores) {
-      const td = document.createElement('td');
-      td.textContent = valor; // texto, nunca HTML
-      tr.appendChild(td);
-    }
+async function cargarUsuarios(silencioso = false) {
+  if (!esPropietario) return;
 
-    const tdAcciones = document.createElement('td');
-    if (u.rol !== 'propietario') { // el propietario no se modifica desde aquí
-      tdAcciones.appendChild(crearBoton('Editar', () => editar(u)));
-      tdAcciones.appendChild(crearBoton(u.activo ? 'Desactivar' : 'Reactivar', () => cambiarEstado(u)));
-    }
-    tr.appendChild(tdAcciones);
-    return tr;
-}
+  const consulta = ++turno;
+  if (!silencioso) {
+    Esqueleto.tabla(tabla, 6, COLUMNAS_ESQUELETO);
+    Esqueleto.texto(contador);
+  }
 
-  async function cargarUsuarios() {
-    mensaje.textContent = 'Cargando...';
-    try {
-      const params = new URLSearchParams();
-      const buscar = formFiltro.elements.buscar.value.trim();
-      if (buscar) params.set('buscar', buscar);
-      if (formFiltro.elements.activo.value) params.set('activo', formFiltro.elements.activo.value);
+  const params = new URLSearchParams();
+  const buscar = formFiltro.elements.buscar.value.trim();
+  const activo = formFiltro.elements.activo.value;
+  if (buscar) params.set('buscar', buscar);
+  if (activo) params.set('activo', activo);
 
-      const r = await api('/api/usuarios?' + params.toString());
-      if (!r.ok) {
-        mensaje.textContent = r.datos.msg || 'No se pudieron cargar los usuarios.';
-        return;
-      }
-      tabla.innerHTML = '';
-      for (const usuario of r.datos) tabla.appendChild(crearFila(usuario));
-      mensaje.textContent = r.datos.length ? '' : 'No hay usuarios que coincidan.';
-    } catch (error) {
-      mensaje.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
-    }
-}
+  try {
+    const r = await api('/api/usuarios?' + params);
+    if (consulta !== turno) return;
 
-  form.addEventListener('submit', async (evento) => {
-    evento.preventDefault();
-    mensajeForm.textContent = '';
-
-    const c = form.elements;
-  
-    if (c.password.value !== c.password2.value) {
-      mensajeForm.textContent = 'Las contraseñas no coinciden.';
-      c.password2.focus();
+    if (!r.ok) {
+      mostrarErrorTabla(r.datos?.msg || 'No se pudieron cargar los usuarios', silencioso);
       return;
     }
-    const datos = {
-      nombre: c.nombre.value.trim(),
-      correo: c.correo.value.trim(),
-      esDentista: c.esDentista.checked
-    };
-    if (c.password.value) datos.password = c.password.value; // la contraseña no se recorta
 
-    btnGuardar.disabled = true;
-    try {
-      const r = idEditando
-      ? await api('/api/usuarios/' + idEditando, 'PUT', datos)
+    tabla.replaceChildren(...r.datos.map(crearFila));
+    const total = r.datos.length;
+    contador.textContent = total ? total + (total === 1 ? ' usuario' : ' usuarios') : '';
+
+    if (!total) filaVacia(tabla, COLUMNAS, 'No hay usuarios que coincidan');
+  } catch {
+    if (consulta === turno) mostrarErrorTabla(ERROR_RED, silencioso);
+  }
+}
+
+async function cambiarEstado(usuario) {
+  if (cambiandoEstado) return;
+  cambiandoEstado = true;
+
+  try {
+    if (usuario.activo) {
+      const aceptado = await confirmar(
+        '¿Desactivar a ' + usuario.nombre + '? Perderá el acceso de inmediato.',
+        { titulo: 'Desactivar usuario', aceptar: 'Desactivar' }
+      );
+      if (!aceptado) return;
+    }
+
+    const url = '/api/usuarios/' + encodeURIComponent(usuario._id);
+    const r = usuario.activo
+      ? await api(url, 'DELETE')
+      : await api(url, 'PUT', { activo: true });
+
+    if (!r.ok) {
+      Aviso.mostrar(r.datos?.msg || 'No se pudo cambiar el estado');
+      return;
+    }
+
+    Aviso.mostrar(usuario.activo ? 'Usuario desactivado' : 'Usuario reactivado');
+    await cargarUsuarios(true);
+  } catch {
+    Aviso.mostrar(ERROR_RED);
+  } finally {
+    cambiandoEstado = false;
+  }
+}
+
+form.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  if (!esPropietario || guardando || !Globos.validar(REGLAS)) return;
+
+  const datos = {
+    nombre: campos.nombre.value.trim(),
+    correo: campos.correo.value.trim(),
+    esDentista: campos.esDentista.checked
+  };
+  if (campos.password.value) datos.password = campos.password.value;
+
+  guardando = true;
+  btnGuardar.disabled = btnCancelar.disabled = true;
+  Aviso.cargando('Guardando usuario…');
+
+  try {
+    const r = idEditando
+      ? await api('/api/usuarios/' + encodeURIComponent(idEditando), 'PUT', datos)
       : await api('/api/usuarios', 'POST', datos);
 
-      if (!r.ok) {
-        mensajeForm.textContent = r.datos.msg || 'No se pudo guardar.';
-        return; 
-      }
-
-    limpiarFormulario();
-    mensajeForm.textContent = 'Usuario guardado correctamente.';
-    await cargarUsuarios();
-    } catch (error) {
-      mensajeForm.textContent = 'No se pudo conectar con el servidor. Intenta de nuevo.';
-    } finally {
-      btnGuardar.disabled = false;
+    if (!r.ok) {
+      Aviso.mostrar(r.datos?.msg || 'No se pudo guardar el usuario');
+      return;
     }
-  });
 
-  formFiltro.addEventListener('submit', (evento) => {
-    evento.preventDefault();
-    cargarUsuarios();
-  });
+    dialogoUsuario.close();
+    Aviso.mostrar('Usuario guardado correctamente');
+    await cargarUsuarios(true);
+  } catch {
+    Aviso.mostrar(ERROR_RED);
+  } finally {
+    guardando = false;
+    btnGuardar.disabled = btnCancelar.disabled = false;
+  }
+});
 
-  formFiltro.elements.activo.addEventListener('change', cargarUsuarios);
-  btnCancelar.addEventListener('click', limpiarFormulario);
-  if (esPropietario) cargarUsuarios();
+dialogoUsuario.addEventListener('cancel', (evento) => {
+  if (guardando) evento.preventDefault();
+});
+
+dialogoUsuario.addEventListener('close', () => {
+  idEditando = null;
+  form.reset();
+  limpiarGlobos();
+});
+
+btnNuevo.addEventListener('click', () => abrirFormulario());
+btnCancelar.addEventListener('click', () => dialogoUsuario.close());
+
+formFiltro.addEventListener('submit', (evento) => {
+  evento.preventDefault();
+  cargarUsuarios();
+});
+formFiltro.elements.activo.addEventListener('change', () => cargarUsuarios());
+
+if (esPropietario) {
+  iniciarEncabezado(sesion);
+  btnNuevo.hidden = false;
+  cargarUsuarios();
+}

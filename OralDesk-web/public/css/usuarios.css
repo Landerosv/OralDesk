@@ -1,0 +1,60 @@
+/* =========================================================
+   OralDesk - usuarios.css 
+   ========================================================= */
+
+.tabla-scroll.tabla-usuarios table {
+    table-layout: fixed;
+    width: 72rem;
+    min-width: 72rem;
+}
+
+.tabla-usuarios th:nth-child(1) { width: 17rem; }
+.tabla-usuarios th:nth-child(2) { width: 22rem; }
+.tabla-usuarios th:nth-child(3) { width: 10rem; }
+.tabla-usuarios th:nth-child(4) { width: 8rem; }
+.tabla-usuarios th:nth-child(5) { width: 9rem; }
+.tabla-usuarios th:nth-child(6) { width: 6rem; }
+
+.tabla-usuarios .acciones {
+    flex-wrap: nowrap;
+    gap: .1rem;
+}
+
+.tabla-usuarios .acciones .icono-btn {
+    flex: none;
+}
+
+.tabla-scroll.tabla-usuarios table:has(tbody td.vacio) {
+    width: 100%;
+    min-width: 0;
+}
+
+.tabla-usuarios table:has(tbody td.vacio) thead {
+    display: none;
+}
+
+.app form .usuario-dentista {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    cursor: pointer;
+}
+
+.usuario-dentista input {
+    margin: 0;
+    accent-color: var(--azul-700);
+}
+
+.app form .usuario-dentista {
+    display: flex;
+    width: fit-content;
+    margin: 0;
+}
+
+#dialogoUsuario .rejilla-form {
+    row-gap: .75rem;
+}
+
+#dialogoUsuario .acciones-dialogo {
+    margin-top: .8rem;
+}
