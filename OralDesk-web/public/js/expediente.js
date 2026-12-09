@@ -1,10 +1,12 @@
 const sesion = validarAcceso();
-// Solo el propietario y los dentistas entran; el servidor lo vuelve a comprobar en cada petición
-const puedeUsar = sesion && (sesion.usuario.rol === 'propietario' || sesion.usuario.esDentista === true);
-if (sesion && !puedeUsar) window.location.replace('principal.html');
-
+const puedeUsar = sesion && (
+  sesion.usuario.rol === 'propietario' || sesion.usuario.esDentista === true
+);
 const idPaciente = new URLSearchParams(window.location.search).get('id');
-if (sesion && puedeUsar && !/^[0-9a-fA-F]{24}$/.test(idPaciente || '')) window.location.replace('pacientes.html');
+const idValido = /^[0-9a-fA-F]{24}$/.test(idPaciente || '');
+
+if (sesion && !puedeUsar) window.location.replace('principal.html');
+if (puedeUsar && !idValido) window.location.replace('pacientes.html');
 
 const ESTADOS = {
   sano: 'Sano',
@@ -19,440 +21,576 @@ const ESTADOS = {
   extraccion_indicada: 'Extracción indicada'
 };
 
-// Disposición del odontograma, como lo ve el dentista de frente al paciente
 const ARCADAS = [
-  { titulo: 'Dentición permanente', filas: [[18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28], [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38]] },
-  { titulo: 'Dentición temporal', filas: [[55, 54, 53, 52, 51, 61, 62, 63, 64, 65], [85, 84, 83, 82, 81, 71, 72, 73, 74, 75]] }
+  {
+    titulo: 'Dentición permanente',
+    filas: [
+      [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28],
+      [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38]
+    ]
+  },
+  {
+    titulo: 'Dentición temporal',
+    filas: [
+      [55, 54, 53, 52, 51, 61, 62, 63, 64, 65],
+      [85, 84, 83, 82, 81, 71, 72, 73, 74, 75]
+    ]
+  }
 ];
 
-const $ = (id) => document.getElementById(id);
-const mensaje = $('mensaje');
-const formAntecedentes = $('formAntecedentes');
-const formPieza = $('formPieza');
-const formConsulta = $('formConsulta');
-const LIMITE = 10; // consultas por página
+const rutaExpediente = '/api/expedientes/' + idPaciente;
+const antecedentes = $('formAntecedentes');
+const pieza = $('formPieza');
+const consulta = $('formConsulta');
+const correccion = $('formCorreccion');
+const dialogoPieza = $('dialogoPieza');
+const dialogoConsulta = $('dialogoConsulta');
+const dialogoDetalle = $('dialogoDetalle');
+const tabla = $('consultas');
+const columnasEsqueleto = [
+  { ancho: 8 }, { ancho: 14 }, { ancho: 7 }, { ancho: 8 }, { ancho: 6, grupo: 1 }
+];
 
-let piezas = new Map(); // número de pieza -> { estado, notas }
-let piezaElegida = null;
+let activo = false;
+let piezas = new Map();
+let diente = null;
+let consultaElegida = null;
 let pagina = 1;
-let sucursales = []; // para mostrar las horas en la zona de cada sucursal
+let peticionConsultas = 0;
+let peticionCitas = 0;
 
-// ---------- Utilidades ----------
-function mostrarError(elemento, r, textoPorDefecto) {
-  elemento.textContent = (r && r.datos && r.datos.msg) || textoPorDefecto;
+function elemento(etiqueta, texto = '', clase = '') {
+  const el = document.createElement(etiqueta);
+  el.className = clase;
+  el.textContent = texto;
+  return el;
 }
 
-function crearBoton(texto, accion, tipo = 'button') {
-  const b = document.createElement('button');
-  b.type = tipo;
-  b.textContent = texto;
-  b.addEventListener('click', accion);
-  return b;
-}
-
-function formatoFecha(iso, zona) {
+function fecha(iso, zona) {
+  const dia = new Date(iso);
+  const formato = { dateStyle: 'medium', timeStyle: 'short' };
   try {
-    return new Date(iso).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short', timeZone: zona || undefined });
-  } catch (e) {
-    return new Date(iso).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
+    return dia.toLocaleString('es-MX', { ...formato, timeZone: zona });
+  } catch {
+    return dia.toLocaleString('es-MX', formato);
   }
 }
 
-const lineas = (texto) => texto.split('\n').map((l) => l.trim()).filter(Boolean);
+async function guardar(form, url, metodo, cuerpo, error, exito) {
+  if (!activo || form.dataset.guardando) return null;
 
-// ---------- Historial médico ----------
-function agregarCampoAdicional(campo = '', valor = '') {
-  const fila = document.createElement('p');
-  const nombre = document.createElement('input');
-  nombre.placeholder = 'Dato (ej. Fuma)';
-  nombre.maxLength = 40;
-  nombre.value = campo;
-  nombre.className = 'adicional-campo';
-  const contenido = document.createElement('input');
-  contenido.placeholder = 'Valor';
-  contenido.maxLength = 200;
-  contenido.size = 35;
-  contenido.value = valor;
-  contenido.className = 'adicional-valor';
-  fila.append(nombre, ' ', contenido, ' ', crearBoton('Quitar', () => fila.remove()));
-  $('adicionales').appendChild(fila);
-}
+  const dialogo = form.closest('dialog');
+  const controles = [
+    ...form.querySelectorAll('button, input, select, textarea'),
+    ...(dialogo?.querySelectorAll('[data-cerrar]') || [])
+  ];
+  const bloqueados = [...new Set(controles)].filter((el) => !el.disabled);
 
-function llenarAntecedentes(a) {
-  const c = formAntecedentes.elements;
-  c.alergias.value = a.alergias.join('\n');
-  c.padecimientos.value = a.padecimientos.join('\n');
-  c.medicamentos.value = a.medicamentos.join('\n');
-  c.notas.value = a.notas || '';
-  $('adicionales').innerHTML = '';
-  for (const item of a.adicionales) agregarCampoAdicional(item.campo, item.valor);
-}
+  form.dataset.guardando = 'true';
+  bloqueados.forEach((el) => { el.disabled = true; });
 
-formAntecedentes.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const c = formAntecedentes.elements;
-  const adicionales = [...document.querySelectorAll('#adicionales p')]
-    .map((p) => ({ campo: p.querySelector('.adicional-campo').value, valor: p.querySelector('.adicional-valor').value }))
-    .filter((x) => x.campo.trim() || x.valor.trim()); // las filas totalmente vacías se ignoran
-  const salida = $('mensajeAntecedentes');
-  salida.textContent = 'Guardando...';
-  $('btnGuardarAntecedentes').disabled = true;
   try {
-    const r = await api('/api/expedientes/' + idPaciente + '/antecedentes', 'PUT', {
-      alergias: lineas(c.alergias.value),
-      padecimientos: lineas(c.padecimientos.value),
-      medicamentos: lineas(c.medicamentos.value),
-      notas: c.notas.value,
-      adicionales
-    });
-    if (!r.ok) return mostrarError(salida, r, 'No se pudo guardar el historial médico');
-    salida.textContent = 'Historial médico guardado';
-    pintarExpediente(r.datos);
-  } catch (error) {
-    salida.textContent = 'No se pudo conectar con el servidor ➜ Intenta de nuevo';
+    const r = await api(url, metodo, cuerpo);
+    Aviso.mostrar(r.ok ? exito : r.datos?.msg || error);
+    return r.ok ? r : null;
+  } catch {
+    Aviso.mostrar(ERROR_RED);
+    return null;
   } finally {
-    $('btnGuardarAntecedentes').disabled = false;
+    delete form.dataset.guardando;
+    bloqueados.forEach((el) => { el.disabled = false; });
   }
-});
+}
+
+function filaEditable(contenedor, etiquetas, valores = [], limites = []) {
+  const fila = elemento('div', '', 'fila-dinamica');
+  const campos = etiquetas.map((etiqueta, i) => {
+    const label = elemento('label', etiqueta, 'campo');
+    const input = elemento('input', '', 'entrada');
+    input.value = valores[i] || '';
+    if (limites[i]) input.maxLength = limites[i];
+    label.append(input);
+    fila.append(label);
+    return input;
+  });
+
+  fila.append(crearBoton('Quitar', () => fila.remove(), 'boton secundario mini'));
+  contenedor.append(fila);
+  return campos;
+}
+
+// Historial clínico y cambios del expediente
+function pintarExpediente(datos, leerHistorial = false) {
+  const paciente = datos.paciente;
+  activo = Boolean(paciente.activo);
+  const nombre = [paciente.apellidos, paciente.nombre].filter(Boolean).join(', ');
+  const edad = paciente.edad == null ? '' : ' · ' + paciente.edad + ' años';
+  $('datosPaciente').textContent = nombre + edad + (activo ? '' : ' · Paciente desactivado (solo lectura)');
+  $('camposAntecedentes').disabled = !activo;
+  $('btnRegistrar').disabled = !activo;
+
+  if (leerHistorial) {
+    const historial = datos.antecedentes || {};
+    for (const campo of ['alergias', 'padecimientos', 'medicamentos']) {
+      antecedentes.elements[campo].value = (historial[campo] || []).join('\n');
+    }
+    antecedentes.elements.notas.value = historial.notas || '';
+    $('adicionales').replaceChildren();
+
+    for (const { campo, valor } of historial.adicionales || []) {
+      filaEditable($('adicionales'), ['Dato', 'Valor'], [campo, valor], [40, 200]);
+    }
+  }
+
+  piezas = new Map((datos.piezas || []).map((p) => [Number(p.numero), p]));
+  for (const boton of $('odontograma').querySelectorAll('.pieza')) {
+    const registro = piezas.get(Number(boton.dataset.pieza));
+    const estado = ESTADOS[registro?.estado] ? registro.estado : 'sano';
+    const titulo = 'Pieza ' + boton.dataset.pieza + ' · ' + ESTADOS[estado];
+    boton.dataset.estado = estado;
+    boton.dataset.tip = titulo + (registro?.notas ? ' — ' + registro.notas : '');
+    boton.setAttribute('aria-label', titulo);
+    boton.querySelector('small').textContent = ESTADOS[estado];
+  }
+
+  const cambios = (datos.historial || []).map((cambio) => elemento(
+    'li',
+    fecha(cambio.fecha) + ' · ' + (cambio.usuarioId?.nombre || 'Usuario eliminado') + ' · ' + cambio.detalle
+  ));
+
+  if (!cambios.length) cambios.push(elemento('li', 'Todavía no hay cambios registrados.'));
+  $('bitacora').replaceChildren(...cambios);
+}
+
 $('btnAgregarCampo').addEventListener('click', () => {
-  if (document.querySelectorAll('#adicionales p').length >= 20) {
-    $('mensajeAntecedentes').textContent = 'No puede haber más de 20 campos adicionales';
+  const lista = $('adicionales');
+  if (lista.children.length >= 20) {
+    Aviso.mostrar('Puedes agregar hasta 20 campos adicionales.');
     return;
   }
-  agregarCampoAdicional();
+  filaEditable(lista, ['Dato', 'Valor'], [], [40, 200])[0].focus();
 });
 
-// ---------- Odontograma ----------
+antecedentes.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  if (pieza.dataset.guardando) return;
+
+  const campos = antecedentes.elements;
+  const lineas = (texto) => texto.split('\n').map((linea) => linea.trim()).filter(Boolean);
+  const adicionales = [...$('adicionales').children].map((fila) => {
+    const [campo, valor] = fila.querySelectorAll('input');
+    return { campo: campo.value, valor: valor.value };
+  }).filter(({ campo, valor }) => campo.trim() || valor.trim());
+
+  const datos = {
+    alergias: lineas(campos.alergias.value),
+    padecimientos: lineas(campos.padecimientos.value),
+    medicamentos: lineas(campos.medicamentos.value),
+    notas: campos.notas.value,
+    adicionales
+  };
+
+  const r = await guardar(antecedentes, rutaExpediente + '/antecedentes', 'PUT', datos,
+    'No se pudo guardar el historial clínico.', 'Historial clínico guardado.');
+  if (r) pintarExpediente(r.datos, true);
+});
+
+// Odontograma
 function dibujarOdontograma() {
-  const cont = $('odontograma');
-  cont.innerHTML = '';
-  for (const arcada of ARCADAS) {
-    const titulo = document.createElement('h3');
-    titulo.textContent = arcada.titulo;
-    cont.appendChild(titulo);
-    const tabla = document.createElement('table');
-    tabla.className = 'arcada';
-    for (const fila of arcada.filas) {
-      const tr = document.createElement('tr');
-      fila.forEach((numero, i) => {
-        const td = document.createElement('td');
-        if (i === fila.length / 2) td.className = 'centro'; // línea media
-        const boton = document.createElement('button');
-        boton.type = 'button';
-        boton.className = 'pieza';
+  for (const { titulo, filas } of ARCADAS) {
+    const arcada = elemento('section', '', 'arcada');
+    const scroll = elemento('div', '', 'arcada-scroll');
+    const rejilla = elemento('div', '', 'arcada-filas');
+
+    filas.forEach((numeros, fila) => {
+      const renglon = elemento('div', '', 'arcada-fila');
+      renglon.setAttribute('role', 'group');
+      renglon.setAttribute('aria-label', fila ? 'Inferior' : 'Superior');
+
+      numeros.forEach((numero, indice) => {
+        const boton = crearBoton('', () => abrirPieza(boton), 'pieza');
+        boton.classList.toggle('centro', indice === numeros.length / 2);
         boton.dataset.pieza = numero;
-        boton.textContent = numero;
-        boton.addEventListener('click', () => elegirPieza(numero));
-        td.appendChild(boton);
-        tr.appendChild(td);
+        boton.setAttribute('aria-haspopup', 'dialog');
+        boton.setAttribute('aria-expanded', 'false');
+        boton.append(
+          $('formaDiente').content.cloneNode(true),
+          elemento('span', String(numero)),
+          elemento('small')
+        );
+        renglon.append(boton);
       });
-      tabla.appendChild(tr);
-    }
-    cont.appendChild(tabla);
+
+      rejilla.append(renglon);
+    });
+
+    scroll.append(rejilla);
+    arcada.append(elemento('h3', titulo), scroll);
+    $('odontograma').append(arcada);
   }
 }
 
-function pintarOdontograma() {
-  for (const boton of document.querySelectorAll('.pieza')) {
-    const numero = Number(boton.dataset.pieza);
-    const p = piezas.get(numero);
-    boton.className = 'pieza' + (p ? ' e-' + p.estado : '') + (numero === piezaElegida ? ' elegida' : '');
-    boton.title = p ? ESTADOS[p.estado] + (p.notas ? ' — ' + p.notas : '') : 'Sano';
-    boton.textContent = '';
-    boton.append(String(numero));
-    if (p) {
-      const small = document.createElement('small');
-      small.textContent = ESTADOS[p.estado]; // el color no es lo único que indica el estado
-      boton.appendChild(small);
-    }
-  }
+function colocarDialogoPieza() {
+  if (!diente || !dialogoPieza.open) return;
+
+  const rect = diente.getBoundingClientRect();
+  const ancho = dialogoPieza.offsetWidth;
+  const alto = dialogoPieza.offsetHeight;
+  const ventana = document.documentElement;
+  const margen = 8;
+  const x = Math.max(margen, Math.min(
+    rect.left + (rect.width - ancho) / 2,
+    ventana.clientWidth - ancho - margen
+  ));
+  const abajo = rect.bottom + margen;
+  const y = abajo + alto <= ventana.clientHeight - margen
+    ? abajo
+    : rect.top - alto - margen;
+
+  dialogoPieza.style.setProperty('--pieza-x', x + 'px');
+  dialogoPieza.style.setProperty('--pieza-y', Math.max(margen, y) + 'px');
 }
 
-function elegirPieza(numero) {
-  piezaElegida = numero;
-  const p = piezas.get(numero);
+function abrirPieza(boton) {
+  const numero = Number(boton.dataset.pieza);
+  const registro = piezas.get(numero);
+  const campos = pieza.elements;
+  diente = boton;
   $('tituloPieza').textContent = 'Pieza ' + numero;
-  formPieza.elements.estado.value = p ? p.estado : 'sano';
-  formPieza.elements.notas.value = p && p.notas ? p.notas : '';
-  formPieza.hidden = false;
-  $('mensajePieza').textContent = '';
-  pintarOdontograma();
+
+  campos.estado.value = ESTADOS[registro?.estado] ? registro.estado : 'sano';
+  campos.notas.value = registro?.notas || '';
+  campos.estado.disabled = !activo;
+  campos.notas.readOnly = !activo;
+  $('btnGuardarPieza').hidden = !activo;
+  dialogoPieza.querySelector('[data-cerrar]').textContent = activo ? 'Cancelar' : 'Cerrar';
+
+  Tip.ocultar();
+  boton.setAttribute('aria-expanded', 'true');
+  dialogoPieza.showModal();
+  colocarDialogoPieza();
 }
 
-function cerrarPieza() {
-  piezaElegida = null;
-  formPieza.hidden = true;
-  pintarOdontograma();
-}
-$('btnCancelarPieza').addEventListener('click', cerrarPieza);
-
-formPieza.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  if (piezaElegida === null) return;
-  const salida = $('mensajePieza');
-  salida.textContent = 'Guardando...';
-  $('btnGuardarPieza').disabled = true;
-  try {
-    const estado = formPieza.elements.estado.value;
-    const cuerpo = { estado };
-    if (estado !== 'sano' && formPieza.elements.notas.value.trim()) cuerpo.notas = formPieza.elements.notas.value;
-    const r = await api('/api/expedientes/' + idPaciente + '/odontograma/' + piezaElegida, 'PUT', cuerpo);
-    if (!r.ok) return mostrarError(salida, r, 'No se pudo guardar la pieza');
-    salida.textContent = 'Pieza ' + piezaElegida + ' guardada';
-    cerrarPieza();
-    pintarExpediente(r.datos);
-  } catch (error) {
-    salida.textContent = 'No se pudo conectar con el servidor ➜ Intenta de nuevo';
-  } finally {
-    $('btnGuardarPieza').disabled = false;
-  }
+dialogoPieza.addEventListener('close', () => {
+  if (dialogoPieza.open) return;
+  diente?.setAttribute('aria-expanded', 'false');
+  diente = null;
 });
 
-// ---------- Expediente completo ----------
-function pintarExpediente(d) {
-  const p = d.paciente;
-  $('datosPaciente').textContent = p.apellidos + ', ' + p.nombre + ' · ' + p.edad + ' años' + (p.activo ? '' : ' · PACIENTE DESACTIVADO (solo lectura)');
-  const soloLectura = !p.activo;
-  for (const el of document.querySelectorAll('#formAntecedentes button, #formAntecedentes input, #formAntecedentes textarea, #formConsulta button, #formConsulta input, #formConsulta textarea, #formConsulta select, #formPieza button')) {
-    el.disabled = soloLectura;
-  }
+window.addEventListener('resize', colocarDialogoPieza);
 
-  llenarAntecedentes(d.antecedentes);
-  piezas = new Map(d.piezas.map((x) => [x.numero, x]));
-  pintarOdontograma();
+pieza.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  if (!diente || antecedentes.dataset.guardando) return;
 
-  const lista = $('bitacora');
-  lista.innerHTML = '';
-  if (!d.historial.length) {
-    const li = document.createElement('li');
-    li.textContent = 'Todavía no hay cambios registrados';
-    lista.appendChild(li);
-  }
-  for (const c of d.historial) {
-    const li = document.createElement('li');
-    const quien = c.usuarioId && c.usuarioId.nombre ? c.usuarioId.nombre : 'Usuario eliminado';
-    li.textContent = formatoFecha(c.fecha) + ' — ' + quien + ': ' + c.detalle;
-    lista.appendChild(li);
-  }
-}
+  const { estado, notas } = pieza.elements;
+  const cuerpo = { estado: estado.value };
+  if (cuerpo.estado !== 'sano' && notas.value.trim()) cuerpo.notas = notas.value;
 
-async function cargarExpediente() {
-  mensaje.textContent = 'Cargando...';
-  try {
-    const r = await api('/api/expedientes/' + idPaciente);
-    if (!r.ok) {
-      mostrarError(mensaje, r, 'No se pudo cargar el expediente');
-      if (r.status === 403 || r.status === 404) setTimeout(() => window.location.replace('pacientes.html'), 2500);
-      return false;
-    }
-    mensaje.textContent = '';
-    pintarExpediente(r.datos);
-    return true;
-  } catch (error) {
-    mensaje.textContent = 'No se pudo conectar con el servidor ➜ Intenta de nuevo';
-    return false;
-  }
-}
+  const r = await guardar(pieza, rutaExpediente + '/odontograma/' + diente.dataset.pieza, 'PUT',
+    cuerpo, 'No se pudo guardar la pieza.', 'Pieza guardada.');
+  if (!r) return;
 
-// ---------- Consultas ----------
-function agregarTratamiento() {
-  const cont = $('tratamientos');
-  if (cont.children.length >= 30) {
-    $('mensajeConsulta').textContent = 'Una consulta no puede tener más de 30 tratamientos';
+  pintarExpediente(r.datos);
+  dialogoPieza.close();
+});
+
+// Registro de consultas
+const c = consulta.elements;
+const requerida = (campo) => Boolean(campo.value.trim());
+const reglaMotivo = { campo: c.motivo, valido: requerida, texto: 'Escribe el motivo de la consulta.' };
+const reglaCorreccion = { campo: correccion.elements.nota, valido: requerida, texto: 'Escribe la corrección.' };
+const numerosDe = (input) => input.value.trim().split(/[\s,;]+/).filter(Boolean).map(Number);
+
+Globos.vincular(c.motivo, reglaMotivo);
+Globos.vincular(reglaCorreccion.campo, reglaCorreccion);
+
+$('btnAgregarTratamiento').addEventListener('click', () => {
+  const lista = $('tratamientos');
+  if (lista.children.length >= 30) {
+    Aviso.mostrar('Puedes agregar hasta 30 tratamientos.');
     return;
   }
-  const fila = document.createElement('p');
-  const desc = document.createElement('input');
-  desc.placeholder = 'Tratamiento (ej. Resina)';
-  desc.maxLength = 200;
-  desc.size = 30;
-  desc.className = 'trat-desc';
-  const piezasInput = document.createElement('input');
-  piezasInput.placeholder = 'Piezas (ej. 11, 12)';
-  piezasInput.size = 14;
-  piezasInput.className = 'trat-piezas';
-  fila.append(desc, ' ', piezasInput, ' ', crearBoton('Quitar', () => fila.remove()));
-  cont.appendChild(fila);
-}
-$('btnAgregarTratamiento').addEventListener('click', agregarTratamiento);
 
-function leerTratamientos() {
-  const resultado = [];
-  for (const fila of document.querySelectorAll('#tratamientos p')) {
-    const descripcion = fila.querySelector('.trat-desc').value.trim();
-    const texto = fila.querySelector('.trat-piezas').value.trim();
-    if (!descripcion && !texto) continue; // fila vacía
-    if (!descripcion) throw new Error('Cada tratamiento necesita una descripción');
-    const numeros = texto ? texto.split(/[\s,;]+/).filter(Boolean).map(Number) : [];
-    if (numeros.some((n) => !Number.isInteger(n))) throw new Error('Las piezas deben ser números, separados por comas (ej. 11, 12)');
-    resultado.push({ descripcion, piezas: numeros });
-  }
-  return resultado;
-}
+  const [descripcion, piezasInput] = filaEditable(lista, ['Descripción', 'Piezas (ej. 11, 12)'], [], [200]);
+  Globos.vincular(piezasInput, {
+    valido: (campo) => numerosDe(campo).every(Number.isInteger),
+    texto: 'Separa los números de pieza con comas.'
+  });
+  descripcion.focus();
+});
 
 async function cargarSucursales() {
-  const r = await api('/api/sucursales?activo=true');
-  sucursales = r.ok && Array.isArray(r.datos) ? r.datos : [];
-  const select = formConsulta.elements.sucursalId;
-  select.innerHTML = '';
-  for (const s of sucursales) select.appendChild(new Option(s.nombre, s._id));
-  if (!sucursales.length) select.appendChild(new Option('No hay sucursales activas', ''));
+  try {
+    const r = await api('/api/sucursales?activo=true');
+    if (!r.ok || !Array.isArray(r.datos)) throw new Error();
+
+    const opciones = r.datos.map((sucursal) => ({ texto: sucursal.nombre, valor: sucursal._id }));
+    llenarSelect(c.sucursalId, opciones, opciones.length ? undefined : 'Sin sucursales activas');
+  } catch {
+    llenarSelect(c.sucursalId, [], 'No se pudieron cargar las sucursales');
+    Aviso.mostrar('No se pudieron cargar las sucursales.');
+  }
 }
 
-// Las citas del paciente en esa sucursal durante los últimos 30 días (el máximo que permite la API es un rango de 31 días)
-async function cargarCitasDelPaciente() {
-  const select = formConsulta.elements.citaId;
-  select.innerHTML = '';
-  select.appendChild(new Option('Sin cita (consulta sin agendar)', ''));
-  const sucursalId = formConsulta.elements.sucursalId.value;
+async function cargarCitas() {
+  const peticion = ++peticionCitas;
+  llenarSelect(c.citaId, [], 'Sin cita');
+  const sucursalId = c.sucursalId.value;
+  c.citaId.disabled = !sucursalId;
   if (!sucursalId) return;
+
   const hoy = new Date();
   const hace30 = new Date(hoy.getTime() - 30 * 86400000);
-  const fecha = (d) => d.toLocaleDateString('en-CA');
-  try {
-    const params = new URLSearchParams({ sucursalId, pacienteId: idPaciente, desde: fecha(hace30), hasta: fecha(hoy) });
-    const r = await api('/api/citas?' + params.toString());
-    if (!r.ok) return;
-    const zona = r.datos.zonaHoraria;
-    for (const c of r.datos.datos) {
-      if (['cancelada', 'noAsistio'].includes(c.estado)) continue;
-      if (new Date(c.inicio).getTime() > Date.now() + 15 * 60 * 1000) continue; // la cita aún no ha empezado
-      select.appendChild(new Option(formatoFecha(c.inicio, zona) + ' — ' + c.motivo, c._id));
-    }
-  } catch (error) {
-    // si no se pueden cargar las citas, se puede registrar la consulta sin cita
-  }
-}
-formConsulta.elements.sucursalId.addEventListener('change', cargarCitasDelPaciente);
-
-// Con una cita elegida, la sucursal sale de la cita
-formConsulta.elements.citaId.addEventListener('change', () => {
-  formConsulta.elements.sucursalId.disabled = !!formConsulta.elements.citaId.value;
-});
-
-formConsulta.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const salida = $('mensajeConsulta');
-  let tratamientos;
-  try {
-    tratamientos = leerTratamientos();
-  } catch (error) {
-    salida.textContent = error.message;
-    return;
-  }
-  const c = formConsulta.elements;
-  const cuerpo = { pacienteId: idPaciente, motivo: c.motivo.value, notas: c.notas.value, tratamientos };
-  if (c.citaId.value) cuerpo.citaId = c.citaId.value;
-  else cuerpo.sucursalId = c.sucursalId.value;
-
-  salida.textContent = 'Guardando...';
-  $('btnGuardarConsulta').disabled = true;
-  try {
-    const r = await api('/api/consultas', 'POST', cuerpo);
-    if (!r.ok) return mostrarError(salida, r, 'No se pudo guardar la consulta');
-    salida.textContent = 'Consulta guardada';
-    formConsulta.reset();
-    $('tratamientos').innerHTML = '';
-    c.sucursalId.disabled = false;
-    await cargarCitasDelPaciente();
-    pagina = 1;
-    await cargarConsultas();
-  } catch (error) {
-    salida.textContent = 'No se pudo conectar con el servidor ➜ Intenta de nuevo';
-  } finally {
-    $('btnGuardarConsulta').disabled = false;
-  }
-});
-
-function dibujarConsulta(c) {
-  const zona = c.sucursalId && c.sucursalId.zonaHoraria;
-  const div = document.createElement('div');
-  div.className = 'consulta';
-  const agregar = (etiqueta, texto) => {
-    const p = document.createElement('p');
-    const b = document.createElement('strong');
-    b.textContent = etiqueta + ' ';
-    p.append(b, document.createTextNode(texto)); // texto, nunca HTML
-    div.appendChild(p);
+  const formato = (dia) => {
+    const partes = new Intl.DateTimeFormat('en', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(dia);
+    const { year, month, day } = Object.fromEntries(partes.map(({ type, value }) => [type, value]));
+    return year + '-' + month + '-' + day;
   };
-  agregar(formatoFecha(c.fecha, zona), '— ' + c.motivo);
-  agregar('Sucursal:', (c.sucursalId && c.sucursalId.nombre) || '—');
-  agregar('Atendió:', (c.dentistaId && c.dentistaId.nombre) || '—');
-  if (c.registradaPor && c.dentistaId && c.registradaPor._id !== c.dentistaId._id) agregar('Registrada por:', c.registradaPor.nombre);
-  if (c.notas) agregar('Notas:', c.notas);
-  if (c.tratamientos.length) {
-    const ul = document.createElement('ul');
-    for (const t of c.tratamientos) {
-      const li = document.createElement('li');
-      li.textContent = t.descripcion + (t.piezas.length ? ' (piezas ' + t.piezas.join(', ') + ')' : '');
-      ul.appendChild(li);
+
+  const params = new URLSearchParams({
+    sucursalId,
+    pacienteId: idPaciente,
+    desde: formato(hace30),
+    hasta: formato(hoy)
+  });
+
+  try {
+    const r = await api('/api/citas?' + params);
+    if (peticion !== peticionCitas || !dialogoConsulta.open) return;
+    if (!r.ok) throw new Error();
+
+    const limite = Date.now() + 15 * 60000;
+    const opciones = r.datos.datos.filter((cita) =>
+      !['cancelada', 'noAsistio'].includes(cita.estado) && new Date(cita.inicio).getTime() <= limite
+    ).map((cita) => ({
+      texto: fecha(cita.inicio, r.datos.zonaHoraria) + ' · ' + cita.motivo,
+      valor: cita._id
+    }));
+
+    llenarSelect(c.citaId, opciones, 'Sin cita');
+  } catch {
+    if (peticion === peticionCitas && dialogoConsulta.open) {
+      llenarSelect(c.citaId, [], 'Sin cita · lista no disponible');
     }
-    div.appendChild(ul);
   }
-  for (const k of c.correcciones) {
-    const p = document.createElement('p');
-    p.textContent = 'Corrección (' + formatoFecha(k.fecha, zona) + ', ' + ((k.usuarioId && k.usuarioId.nombre) || 'Usuario eliminado') + '): ' + k.nota;
-    div.appendChild(p);
-  }
-  div.appendChild(crearBoton('Agregar corrección', () => corregir(c)));
-  return div;
 }
 
-async function corregir(c) {
-  const nota = prompt('Escribe la corrección o aclaración para esta consulta (no se podrá borrar):');
-  if (nota === null) return;
-  if (!nota.trim()) {
-    $('mensajeConsulta').textContent = 'La corrección no puede estar vacía';
+$('btnRegistrar').addEventListener('click', async () => {
+  const boton = $('btnRegistrar');
+  if (!activo) return;
+  boton.disabled = true;
+
+  try {
+    if (!c.sucursalId.value) await cargarSucursales();
+    if (!activo) return;
+
+    consulta.reset();
+    c.sucursalId.disabled = false;
+    $('tratamientos').replaceChildren();
+    Globos.ocultar(c.motivo);
+    Tip.ocultar();
+    dialogoConsulta.showModal();
+    cargarCitas();
+  } finally {
+    boton.disabled = !activo;
+  }
+});
+
+c.sucursalId.addEventListener('change', cargarCitas);
+c.citaId.addEventListener('change', () => {
+  c.sucursalId.disabled = Boolean(c.citaId.value);
+});
+
+consulta.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+
+  const reglas = [
+    { campo: c.sucursalId, valido: requerida, texto: 'Selecciona una sucursal.' },
+    reglaMotivo
+  ];
+  const tratamientos = [];
+
+  for (const fila of $('tratamientos').children) {
+    const [descripcion, piezasInput] = fila.querySelectorAll('input');
+    if (!requerida(descripcion) && !requerida(piezasInput)) continue;
+
+    const numeros = numerosDe(piezasInput);
+    reglas.push(
+      { campo: descripcion, valido: requerida, texto: 'Escribe la descripción del tratamiento.' },
+      { campo: piezasInput, valido: () => numeros.every(Number.isInteger), texto: 'Separa los números de pieza con comas.' }
+    );
+    tratamientos.push({ descripcion: descripcion.value.trim(), piezas: numeros });
+  }
+
+  if (!Globos.validar(reglas)) return;
+
+  const datos = {
+    pacienteId: idPaciente,
+    motivo: c.motivo.value,
+    notas: c.notas.value,
+    tratamientos
+  };
+  if (c.citaId.value) datos.citaId = c.citaId.value;
+  else datos.sucursalId = c.sucursalId.value;
+
+  const r = await guardar(consulta, '/api/consultas', 'POST', datos,
+    'No se pudo guardar la consulta.', 'Consulta guardada.');
+  if (!r) return;
+
+  dialogoConsulta.close();
+  await cargarConsultas(1);
+});
+
+// Historial de consultas, detalle y correcciones
+function abrirDetalle(registro) {
+  consultaElegida = registro;
+  const zona = registro.sucursalId?.zonaHoraria;
+  const detalle = $('detalleConsulta');
+  const dato = (etiqueta, valor) => {
+    if (!valor) return;
+    const p = elemento('p');
+    p.append(elemento('strong', etiqueta + ' '), valor);
+    detalle.append(p);
+  };
+
+  detalle.replaceChildren();
+  dato('Fecha', fecha(registro.fecha, zona));
+  dato('Motivo', registro.motivo);
+  dato('Sucursal', registro.sucursalId?.nombre);
+  dato('Dentista', registro.dentistaId?.nombre);
+
+  if (registro.registradaPor?._id !== registro.dentistaId?._id) {
+    dato('Registró', registro.registradaPor?.nombre);
+  }
+
+  dato('Notas', registro.notas);
+  if (registro.tratamientos?.length) {
+    const lista = elemento('ul');
+    for (const tratamiento of registro.tratamientos) {
+      const numeros = tratamiento.piezas?.length ? ' · Piezas ' + tratamiento.piezas.join(', ') : '';
+      lista.append(elemento('li', tratamiento.descripcion + numeros));
+    }
+    detalle.append(elemento('strong', 'Tratamientos'), lista);
+  }
+
+  for (const cambio of registro.correcciones || []) {
+    const autor = cambio.usuarioId?.nombre || 'Usuario eliminado';
+    dato('Corrección · ' + fecha(cambio.fecha, zona) + ' · ' + autor, cambio.nota);
+  }
+
+  correccion.reset();
+  correccion.hidden = !activo;
+  Globos.ocultar(reglaCorreccion.campo);
+  Tip.ocultar();
+  dialogoDetalle.showModal();
+}
+
+correccion.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  if (!consultaElegida || !Globos.validar([reglaCorreccion])) return;
+
+  const url = '/api/consultas/' + consultaElegida._id + '/correcciones';
+  const r = await guardar(correccion, url, 'POST', { nota: correccion.elements.nota.value },
+    'No se pudo guardar la corrección.', 'Corrección guardada.');
+  if (!r) return;
+
+  dialogoDetalle.close();
+  await cargarConsultas(pagina);
+});
+
+async function cargarConsultas(destino) {
+  const peticion = ++peticionConsultas;
+  $('btnAnterior').disabled = true;
+  $('btnSiguiente').disabled = true;
+  tabla.setAttribute('aria-busy', 'true');
+  Esqueleto.tabla(tabla, 4, columnasEsqueleto);
+
+  try {
+    const params = new URLSearchParams({ pacienteId: idPaciente, pagina: destino, limite: 10 });
+    let r = await api('/api/consultas?' + params);
+
+    if (r.ok && !r.datos.datos.length && destino > 1) {
+      destino = Math.max(1, Math.min(destino - 1, r.datos.paginas));
+      params.set('pagina', destino);
+      r = await api('/api/consultas?' + params);
+    }
+
+    if (peticion !== peticionConsultas) return;
+    tabla.replaceChildren();
+    if (!r.ok) throw new Error(r.datos?.msg || 'No se pudieron cargar las consultas.');
+
+    const { datos, total, paginas } = r.datos;
+    pagina = destino;
+    pintarPaginacion('', pagina, Math.max(paginas, 1), total, total === 1 ? 'consulta' : 'consultas');
+
+    if (!datos.length) filaVacia(tabla, 5, 'Este paciente todavía no tiene consultas registradas.');
+
+    for (const registro of datos) {
+      const fila = elemento('tr');
+      crearCelda(fila, fecha(registro.fecha, registro.sucursalId?.zonaHoraria));
+      crearCelda(fila, registro.motivo || '—');
+      crearCelda(fila, registro.sucursalId?.nombre || '—');
+      crearCelda(fila, registro.dentistaId?.nombre || '—');
+      crearCelda(fila, crearBoton('Ver consulta', () => abrirDetalle(registro)));
+      tabla.append(fila);
+    }
+  } catch (error) {
+    if (peticion !== peticionConsultas) return;
+    tabla.replaceChildren();
+    filaVacia(tabla, 5, error instanceof TypeError ? ERROR_RED : error.message);
+    pintarPaginacion('', 1, 1, 0, 'consultas');
+  } finally {
+    if (peticion === peticionConsultas) tabla.setAttribute('aria-busy', 'false');
+  }
+}
+
+$('btnAnterior').addEventListener('click', () => cargarConsultas(pagina - 1));
+$('btnSiguiente').addEventListener('click', () => cargarConsultas(pagina + 1));
+
+for (const dialogo of [dialogoPieza, dialogoConsulta, dialogoDetalle]) {
+  dialogo.querySelector('[data-cerrar]').addEventListener('click', () => dialogo.close());
+  dialogo.addEventListener('cancel', (evento) => {
+    if (dialogo.querySelector('form[data-guardando]')) evento.preventDefault();
+  });
+}
+
+async function iniciar() {
+  iniciarEncabezado(sesion);
+  Esqueleto.tabla(tabla, 4, columnasEsqueleto);
+  $('bitacora').append(elemento('li', 'Cargando cambios…'));
+  $('odontograma').textContent = 'Cargando odontograma…';
+
+  let r;
+  try {
+    r = await api(rutaExpediente);
+  } catch {
+    r = null;
+  }
+
+  $('bitacora').replaceChildren();
+  $('odontograma').replaceChildren();
+
+  if (!r?.ok) {
+    $('datosPaciente').textContent = r ? r.datos?.msg || 'No se pudo cargar el expediente.' : ERROR_RED;
+    pintarPaginacion('', 1, 1, 0, 'consultas');
+    tabla.replaceChildren();
+    filaVacia(tabla, 5, 'El historial no está disponible.');
+
+    if (r?.status === 403 || r?.status === 404) {
+      setTimeout(() => window.location.replace('pacientes.html'), 2500);
+    }
     return;
   }
-  try {
-    const r = await api('/api/consultas/' + c._id + '/correcciones', 'POST', { nota });
-    if (!r.ok) return mostrarError($('mensajeConsulta'), r, 'No se pudo guardar la corrección');
-    $('mensajeConsulta').textContent = 'Corrección guardada';
-    await cargarConsultas();
-  } catch (error) {
-    $('mensajeConsulta').textContent = 'No se pudo conectar con el servidor ➜ Intenta de nuevo';
-  }
-}
 
-async function cargarConsultas() {
-  const cont = $('consultas');
-  try {
-    const params = new URLSearchParams({ pacienteId: idPaciente, pagina, limite: LIMITE });
-    const r = await api('/api/consultas?' + params.toString());
-    if (!r.ok) {
-      cont.textContent = (r.datos && r.datos.msg) || 'No se pudieron cargar las consultas';
-      return;
-    }
-    const { datos, total, paginas } = r.datos;
-    if (!datos.length && pagina > 1 && paginas > 0) {
-      pagina = paginas;
-      return cargarConsultas();
-    }
-    cont.innerHTML = '';
-    if (!datos.length) cont.textContent = 'Este paciente todavía no tiene consultas registradas';
-    for (const c of datos) cont.appendChild(dibujarConsulta(c));
-    $('infoPagina').textContent = 'Página ' + pagina + ' de ' + Math.max(paginas, 1) + ' (' + total + ' consultas)';
-    $('btnAnterior').disabled = pagina <= 1;
-    $('btnSiguiente').disabled = pagina >= paginas;
-  } catch (error) {
-    cont.textContent = 'No se pudo conectar con el servidor ➜ Intenta de nuevo';
-  }
-}
-$('btnAnterior').addEventListener('click', () => { pagina--; cargarConsultas(); });
-$('btnSiguiente').addEventListener('click', () => { pagina++; cargarConsultas(); });
-
-// ---------- Arranque ----------
-async function iniciar() {
+  llenarSelect(pieza.elements.estado, Object.entries(ESTADOS).map(([valor, texto]) => ({ valor, texto })));
   dibujarOdontograma();
-  for (const [valor, texto] of Object.entries(ESTADOS)) formPieza.elements.estado.appendChild(new Option(texto, valor));
-  if (!(await cargarExpediente())) return;
-  await cargarSucursales();
-  await cargarCitasDelPaciente();
-  await cargarConsultas();
-  // Si el paciente está desactivado, cargarExpediente ya bloqueó los formularios; las listas que se llenaron después se vuelven a bloquear
-  if ($('datosPaciente').textContent.includes('DESACTIVADO')) {
-    for (const el of document.querySelectorAll('#formConsulta select')) el.disabled = true;
-  }
+  pintarExpediente(r.datos, true);
+  await cargarConsultas(1);
 }
-if (sesion && puedeUsar && /^[0-9a-fA-F]{24}$/.test(idPaciente || '')) iniciar();
+
+if (puedeUsar && idValido) iniciar();

@@ -1,0 +1,155 @@
+/* =========================================================
+   OralDesk - reportes.css
+   ========================================================= */
+
+.filtros-reporte {
+    margin-bottom: 0;
+}
+
+.filtros-reporte .campo {
+    flex: 1 1 10rem;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.filtros-reporte .filtro-sucursal {
+    flex-basis: 14rem;
+}
+
+.app .filtros-reporte .entrada {
+    width: 100%;
+    min-width: 0;
+    text-overflow: ellipsis;
+}
+
+.cabecera-reporte {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: .75rem 1rem;
+    overflow-wrap: anywhere;
+}
+
+.acciones-reporte {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.tabla-scroll.tabla-reportes table {
+    table-layout: fixed;
+    width: 100%;
+    min-width: var(--ancho-tabla, 49rem);
+}
+
+.tabla-reportes thead th:not(:first-child) {
+    width: var(--ancho-columna);
+}
+
+.tabla-reportes thead th {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.tabla-reportes .num {
+    text-align: right;
+}
+
+.tabla-reportes .num .skeleton-barra {
+    margin-left: auto;
+}
+
+.tabla-reportes tfoot td {
+    border-top: 1px solid var(--linea);
+    border-bottom: 0;
+    color: var(--azul-900);
+    font-weight: 600;
+}
+
+.tabla-scroll.tabla-reportes table:has(tbody td.vacio) {
+    min-width: 0;
+}
+
+.tabla-reportes table:has(tbody td.vacio) thead {
+    display: none;
+}
+
+#resultado > .ayuda {
+    margin: .75rem 0 0;
+}
+
+@media print {
+    .noimprimir,
+    .app-header,
+    .app-pie,
+    .aviso,
+    .tip {
+        display: none !important;
+    }
+
+    body.app,
+    .contenedor {
+        display: block;
+        background: white;
+        margin: 0;
+        padding: 0;
+    }
+
+    #resultado {
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .tabla-scroll.tabla-reportes {
+        overflow: visible;
+        margin: 0;
+        padding: 0;
+    }
+
+    .tabla-scroll.tabla-reportes table {
+        min-width: 0;
+    }
+
+    .tabla-reportes thead th:not(:first-child) {
+        width: auto;
+    }
+
+    .tabla-reportes th,
+    .tabla-reportes td {
+        font-size: 10pt;
+    }
+
+    .tabla-reportes tr {
+        break-inside: avoid;
+    }
+}
+
+.contenedor:has(> #cargaReporte:not([hidden])) {
+    grid-template-rows: auto auto minmax(10rem, 1fr);
+}
+
+.espera-reporte {
+    display: grid;
+    place-items: center;
+}
+
+.circulo-reporte {
+    width: 2.65rem;
+    height: 2.65rem;
+    border: .2rem solid var(--azul-100);
+    border-top-color: var(--azul-700);
+    border-radius: 50%;
+    animation: girar-reporte .8s linear infinite;
+}
+
+@keyframes girar-reporte {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .circulo-reporte {
+        animation: none;
+    }
+}

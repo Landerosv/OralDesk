@@ -4,111 +4,260 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OralDesk - Expediente clínico</title>
-  <style>
-    /* Odontograma: cada pieza es un botón; el color ayuda, pero el estado también se escribe */
-    .arcada { border-collapse: collapse; margin: 6px 0; }
-    .arcada td { padding: 2px; }
-    .arcada .centro { border-left: 3px solid #555; }
-    .pieza { width: 54px; min-height: 46px; border: 1px solid #555; border-radius: 4px; cursor: pointer; font-size: 12px; background: #fff; }
-    .pieza small { display: block; font-size: 10px; }
-    .pieza.elegida { outline: 3px solid #0057d8; }
-    .e-caries { background: #f4a6a6; }
-    .e-obturado { background: #a6c8f4; }
-    .e-endodoncia { background: #d9b3f0; }
-    .e-corona { background: #f4e2a6; }
-    .e-puente { background: #f4cfa6; }
-    .e-implante { background: #a6f4d9; }
-    .e-ausente { background: #cfcfcf; }
-    .e-fractura { background: #f4c3a6; }
-    .e-extraccion_indicada { background: #f48c8c; }
-    .consulta { border: 1px solid #999; padding: 8px; margin: 8px 0; }
-    .aviso { color: #a00; }
-  </style>
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/expediente.css">
 </head>
-<body>
-  <p><a href="pacientes.html">← Volver a pacientes</a></p>
-  <h1>Expediente clínico</h1>
-  <p id="datosPaciente"></p>
-  <p id="mensaje" class="aviso"></p>
+<body class="app">
+  <header class="app-header">
+    <a class="app-marca" href="principal.html">
+      <i>
+        <svg viewBox="3.2 2.47 16 17" fill="none" aria-hidden="true">
+          <path d="M12 5.2c-1.4-1.2-4.6-1.5-5.6 1.4-.8 2.3.6 3.6.9 5.4.3 2 .6 5.6 1.9 5.6 1.1 0 1-2.4 1.4-3.2.3-.6.9-.6 1.2 0 .4.8.3 3.2 1.4 3.2 1.3 0 1.6-3.6 1.9-5.6.3-1.8 1.7-3.1.9-5.4-1-2.9-4.2-2.6-6-1.4Z" fill="#fff"/>
+        </svg>
+      </i>
+      OralDesk
+    </a>
 
-  <!-- ===== Antecedentes (RF006) ===== -->
-  <section>
-    <h2>Historial médico</h2>
-    <form id="formAntecedentes" autocomplete="off">
-      <p><label>Alergias (una por línea):<br><textarea name="alergias" rows="3" cols="45"></textarea></label></p>
-      <p><label>Padecimientos (uno por línea):<br><textarea name="padecimientos" rows="3" cols="45"></textarea></label></p>
-      <p><label>Medicamentos que toma (uno por línea):<br><textarea name="medicamentos" rows="3" cols="45"></textarea></label></p>
-      <p><label>Notas:<br><textarea name="notas" rows="3" cols="45" maxlength="1000"></textarea></label></p>
+    <nav class="app-nav" aria-label="Secciones">
+      <p><a href="pacientes.html" aria-current="page">Pacientes</a></p>
+      <p><a href="citas.html">Citas</a></p>
 
-      <fieldset>
-        <legend>Otros datos de este paciente</legend>
-        <div id="adicionales"></div>
-        <p><button type="button" id="btnAgregarCampo">Agregar campo</button></p>
-      </fieldset>
+      <div class="desplegable">
+        <button type="button" class="desplegable-btn"
+          aria-expanded="false" aria-haspopup="true" aria-controls="menuFinanzas">Finanzas</button>
+        <div class="desplegable-menu" id="menuFinanzas">
+          <a href="corte.html">Corte de caja</a>
+          <a href="saldos.html">Saldos pendientes</a>
+        </div>
+      </div>
 
-      <p><button type="submit" id="btnGuardarAntecedentes">Guardar historial médico</button></p>
-      <p id="mensajeAntecedentes"></p>
+      <div class="desplegable">
+        <button type="button" class="desplegable-btn"
+          aria-expanded="false" aria-haspopup="true" aria-controls="menuProductos">Productos</button>
+        <div class="desplegable-menu" id="menuProductos">
+          <a href="inventario.html">Inventario</a>
+          <a href="productos.html">Catálogo</a>
+        </div>
+      </div>
+
+      <p id="enlaceReportes" hidden><a href="reportes.html">Reportes</a></p>
+      <p id="enlaceUsuarios" hidden><a href="usuarios.html">Usuarios</a></p>
+      <p><a href="sucursales.html">Sucursales</a></p>
+    </nav>
+
+    <div class="desplegable">
+      <button type="button" class="desplegable-btn avatar" aria-expanded="false"
+        aria-haspopup="true" aria-controls="menuUsuario" aria-label="Menú de usuario">
+        <span id="avatarIniciales">?</span>
+      </button>
+      <div class="desplegable-menu derecha" id="menuUsuario">
+        <div class="menu-usuario">
+          <div><b id="menuNombre"></b><small id="menuRol"></small></div>
+          <a class="menu-detalle" href="cuenta.html"
+            aria-label="Ver detalles de cuenta" data-tip="Ver detalles de cuenta">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m9 6 6 6-6 6"/>
+            </svg>
+          </a>
+        </div>
+        <button type="button" class="item item-salir" onclick="cerrarSesion()">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <div class="titulo-pagina">
+      <h1>Expediente clínico</h1>
+      <p>Consulta y registra los antecedentes, el estado de las piezas y las consultas del paciente.</p>
+    </div>
+
+    <section class="tarjeta-panel" aria-labelledby="tituloAntecedentes">
+      <h2 class="paciente-titulo" id="datosPaciente">
+        <span class="skeleton skeleton-texto"></span>
+      </h2>
+      <div class="panel-cab">
+        <h2 id="tituloAntecedentes">Historial clínico</h2>
+      </div>
+
+      <form id="formAntecedentes" autocomplete="off">
+        <fieldset class="campos-expediente" id="camposAntecedentes" disabled>
+          <div class="rejilla-form">
+            <div class="campo">
+              <label for="alergias">Alergias (una por línea)</label>
+              <textarea class="entrada" id="alergias" name="alergias" rows="3"></textarea>
+            </div>
+            <div class="campo">
+              <label for="padecimientos">Padecimientos (uno por línea)</label>
+              <textarea class="entrada" id="padecimientos" name="padecimientos" rows="3"></textarea>
+            </div>
+            <div class="campo">
+              <label for="medicamentos">Medicamentos (uno por línea)</label>
+              <textarea class="entrada" id="medicamentos" name="medicamentos" rows="3"></textarea>
+            </div>
+            <div class="campo">
+              <label for="notasMedicas">Notas</label>
+              <textarea class="entrada" id="notasMedicas" name="notas" rows="3" maxlength="1000"></textarea>
+            </div>
+          </div>
+
+          <div class="campos-dinamicos">
+            <h3>Otros datos del paciente</h3>
+            <div id="adicionales"></div>
+            <button type="button" class="boton secundario mini" id="btnAgregarCampo">Agregar campo</button>
+          </div>
+
+          <div class="acciones-dialogo">
+            <button type="submit" class="boton primario">Guardar historial clínico</button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+
+    <section class="tarjeta-panel" aria-labelledby="tituloOdontograma">
+      <div class="panel-cab"><h2 id="tituloOdontograma">Odontograma</h2></div>
+      <p class="ayuda">Selecciona una pieza para ver su estado. Las piezas sin registro se muestran como sanas.</p>
+      <div id="odontograma"></div>
+    </section>
+
+    <section class="tarjeta-panel" aria-labelledby="tituloConsultas">
+      <div class="panel-cab con-accion">
+        <h2 id="tituloConsultas">Historial de consultas</h2>
+        <div class="panel-cab-der">
+          <span class="contador" id="contador"><span class="skeleton skeleton-texto"></span></span>
+          <button type="button" class="boton primario" id="btnRegistrar" disabled>Registrar consulta</button>
+        </div>
+      </div>
+
+      <div class="tabla-scroll tabla-expediente">
+        <table aria-labelledby="tituloConsultas">
+          <thead>
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col">Motivo</th>
+              <th scope="col">Sucursal</th>
+              <th scope="col">Dentista</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="consultas"></tbody>
+        </table>
+      </div>
+
+      <nav class="paginacion" id="paginacion" aria-label="Paginación de consultas" hidden>
+        <button type="button" class="icono-btn" id="btnAnterior"
+          aria-label="Página anterior" data-tip="Anterior">←</button>
+        <span id="infoPagina" aria-live="polite"></span>
+        <button type="button" class="icono-btn" id="btnSiguiente"
+          aria-label="Página siguiente" data-tip="Siguiente">→</button>
+      </nav>
+    </section>
+
+    <details class="tarjeta-panel cambios-expediente">
+      <summary>Cambios del expediente</summary>
+      <ul class="bitacora-expediente" id="bitacora"></ul>
+    </details>
+  </main>
+
+  <footer class="app-pie">
+    <div class="pie-marca">
+      <b>OralDesk</b>
+      <p>Gestor de Agenda para consultorios dentales</p>
+      <small>© 2026 OralDesk. Todos los derechos reservados.</small>
+    </div>
+    <div class="pie-equipo">
+      <h2>Desarrollado por</h2>
+      <ul>
+        <li><b>Luis Landeros</b><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=luanlanderosvi@ittepic.edu.mx">luanlanderosvi@ittepic.edu.mx</a></li>
+        <li><b>Jeanely Ibarra</b><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=jefeibarrahe@ittepic.edu.mx">jefeibarrahe@ittepic.edu.mx</a></li>
+        <li><b>Edwar Ibarra</b><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=edroibarrala@ittepic.edu.mx">edroibarrala@ittepic.edu.mx</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <dialog class="dialogo dialogo-pieza" id="dialogoPieza" aria-labelledby="tituloPieza">
+    <form class="dialogo-contenido" id="formPieza" autocomplete="off">
+      <h2 id="tituloPieza"></h2>
+      <div class="campo">
+        <label for="estadoPieza">Estado</label>
+        <select class="entrada" id="estadoPieza" name="estado"></select>
+      </div>
+      <div class="campo">
+        <label for="notasPieza">Notas (opcional)</label>
+        <textarea class="entrada" id="notasPieza" name="notas" rows="2" maxlength="300"></textarea>
+      </div>
+      <div class="acciones-dialogo">
+        <button type="button" class="boton secundario" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton primario" id="btnGuardarPieza">Guardar</button>
+      </div>
     </form>
-  </section>
+  </dialog>
 
-  <!-- ===== Odontograma (RF006) ===== -->
-  <section>
-    <h2>Odontograma</h2>
-    <p>Numeración FDI. Haz clic en una pieza para registrar su estado; las piezas sin registro se consideran sanas.</p>
-    <div id="odontograma"></div>
-    <form id="formPieza" hidden autocomplete="off">
-      <h3 id="tituloPieza"></h3>
-      <p><label>Estado:
-        <select name="estado"></select>
-      </label></p>
-      <p><label>Notas (opcional): <input name="notas" maxlength="300" size="45"></label></p>
-      <p>
-        <button type="submit" id="btnGuardarPieza">Guardar pieza</button>
-        <button type="button" id="btnCancelarPieza">Cancelar</button>
-      </p>
-    </form>
-    <p id="mensajePieza"></p>
-  </section>
+  <dialog class="dialogo dialogo-form" id="dialogoConsulta" aria-labelledby="tituloRegistro">
+    <form class="dialogo-contenido" id="formConsulta" autocomplete="off" novalidate>
+      <h2 id="tituloRegistro">Registrar consulta</h2>
+      <p class="ayuda">Después de guardar, puedes agregar aclaraciones desde el historial.</p>
 
-  <!-- ===== Consultas (RF007) ===== -->
-  <section>
-    <h2>Registrar consulta</h2>
-    <form id="formConsulta" autocomplete="off">
-      <p><label>Sucursal:
-        <select name="sucursalId" required></select>
-      </label></p>
-      <p><label>Cita (opcional, de los últimos 30 días):
-        <select name="citaId"><option value="">Sin cita (consulta sin agendar)</option></select>
-      </label></p>
-      <p><label>Motivo: <input name="motivo" maxlength="200" size="45" required></label></p>
-      <p><label>Notas clínicas:<br><textarea name="notas" rows="4" cols="45" maxlength="2000"></textarea></label></p>
+      <div class="rejilla-form">
+        <div class="campo">
+          <label for="consultaSucursal">Sucursal</label>
+          <select class="entrada" id="consultaSucursal" name="sucursalId" required></select>
+        </div>
+        <div class="campo">
+          <label for="consultaCita">Cita (opcional)</label>
+          <select class="entrada" id="consultaCita" name="citaId"></select>
+        </div>
+        <div class="campo completo">
+          <label for="consultaMotivo">Motivo</label>
+          <input class="entrada" id="consultaMotivo" name="motivo" maxlength="200" required>
+        </div>
+        <div class="campo completo">
+          <label for="consultaNotas">Notas clínicas</label>
+          <textarea class="entrada" id="consultaNotas" name="notas" rows="3" maxlength="2000"></textarea>
+        </div>
+      </div>
 
-      <fieldset>
-        <legend>Tratamientos realizados</legend>
+      <div class="campos-dinamicos">
+        <h3>Tratamientos realizados</h3>
         <div id="tratamientos"></div>
-        <p><button type="button" id="btnAgregarTratamiento">Agregar tratamiento</button></p>
-      </fieldset>
+        <button type="button" class="boton secundario mini" id="btnAgregarTratamiento">Agregar tratamiento</button>
+      </div>
 
-      <p><button type="submit" id="btnGuardarConsulta">Guardar consulta</button></p>
-      <p>Una vez guardada, la consulta no se puede editar ni borrar; si hay un error se agrega una corrección.</p>
-      <p id="mensajeConsulta"></p>
+      <div class="acciones-dialogo">
+        <button type="button" class="boton secundario" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton primario">Guardar consulta</button>
+      </div>
     </form>
+  </dialog>
 
-    <h2>Historial de consultas</h2>
-    <div id="consultas"></div>
-    <p>
-      <button type="button" id="btnAnterior">← Anterior</button>
-      <span id="infoPagina"></span>
-      <button type="button" id="btnSiguiente">Siguiente →</button>
-    </p>
-  </section>
+  <dialog class="dialogo dialogo-form" id="dialogoDetalle" aria-labelledby="tituloDetalle">
+    <div class="dialogo-contenido">
+      <h2 id="tituloDetalle">Detalle de consulta</h2>
+      <div class="detalle-consulta" id="detalleConsulta"></div>
 
-  <section>
-    <h2>Cambios del expediente</h2>
-    <ul id="bitacora"></ul>
-  </section>
+      <form id="formCorreccion" class="campos-dinamicos" autocomplete="off" novalidate hidden>
+        <div class="campo">
+          <label for="notaCorreccion">Agregar corrección</label>
+          <textarea class="entrada" id="notaCorreccion" name="nota" rows="2" required></textarea>
+        </div>
+        <button type="submit" class="boton primario">Guardar corrección</button>
+      </form>
+
+      <div class="acciones-dialogo">
+        <button type="button" class="boton secundario" data-cerrar>Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <template id="formaDiente">
+    <svg class="forma-diente" viewBox="0 0 28 32" aria-hidden="true">
+      <path d="M14 5C10 1.7 3.8 2 2.6 7.7c-1 4.6 1.7 7.7 2.7 12.1 1 4.1 1.4 9.4 4 9.4 1.9 0 2.2-3.5 3-7 .4-1.9 1.1-2.8 1.7-2.8s1.3.9 1.7 2.8c.8 3.5 1.1 7 3 7 2.6 0 3-5.3 4-9.4 1-4.4 3.7-7.5 2.7-12.1C24.2 2 18 1.7 14 5Z"/>
+    </svg>
+  </template>
 
   <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
   <script src="js/expediente.js"></script>
 </body>
 </html>

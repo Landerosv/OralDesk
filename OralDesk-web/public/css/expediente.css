@@ -1,0 +1,294 @@
+/* =========================================================
+   OralDesk - corte.css 
+   ========================================================= */
+
+.campos-expediente {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.campos-dinamicos {
+    margin-top: 1rem;
+}
+
+.campos-dinamicos h3,
+.arcada h3 {
+    margin: 0 0 .55rem;
+    color: var(--azul-900);
+    font-size: .92rem;
+    font-weight: 600;
+}
+
+.fila-dinamica {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: .5rem;
+    align-items: end;
+    margin-bottom: .5rem;
+}
+
+.dialogo .fila-dinamica .campo {
+    margin-bottom: 0;
+}
+
+#odontograma {
+    display: grid;
+    gap: .9rem;
+    margin-top: 1rem;
+}
+
+.arcada {
+    min-width: 0;
+    padding: .85rem;
+    border-radius: 14px;
+    background: var(--gris-100);
+}
+
+.arcada-scroll {
+    overflow-x: auto;
+    padding: .25rem;
+}
+
+.arcada-filas {
+    display: grid;
+    gap: .35rem;
+    width: max-content;
+    margin-inline: auto;
+}
+
+.arcada-fila {
+    display: flex;
+    gap: .3rem;
+}
+
+.pieza {
+    --pieza-fondo: var(--blanco);
+    display: grid;
+    grid-template-rows: 1.7rem auto 1.6rem;
+    justify-items: center;
+    align-items: center;
+    flex: 0 0 3.25rem;
+    width: 3.25rem;
+    padding: .3rem .15rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--azul-800);
+    font: inherit;
+    font-size: .75rem;
+    cursor: pointer;
+    transition: background-color .16s, border-color .16s;
+}
+
+.pieza.centro {
+    margin-left: .55rem;
+}
+
+.pieza:hover,
+.pieza[aria-expanded="true"] {
+    border-color: var(--gris-300);
+    background: var(--azul-100);
+}
+
+.forma-diente {
+    width: 1.45rem;
+    height: 1.65rem;
+    fill: var(--pieza-fondo);
+    stroke: currentColor;
+    stroke-width: 1.25;
+    stroke-linejoin: round;
+}
+
+.pieza small {
+    font-size: .62rem;
+    line-height: 1.05;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.pieza[data-estado="caries"],
+.pieza[data-estado="extraccion_indicada"] { --pieza-fondo: #fac8cb; }
+.pieza[data-estado="obturado"] { --pieza-fondo: #c4daf6; }
+.pieza[data-estado="endodoncia"] { --pieza-fondo: #e1cff5; }
+.pieza[data-estado="corona"] { --pieza-fondo: #f9e9ad; }
+.pieza[data-estado="puente"],
+.pieza[data-estado="fractura"] { --pieza-fondo: #f8d5b4; }
+.pieza[data-estado="implante"] { --pieza-fondo: #bae9da; }
+.pieza[data-estado="ausente"] { --pieza-fondo: #d9dee6; }
+
+dialog.dialogo.dialogo-pieza {
+    position: fixed;
+    inset: var(--pieza-y, 1rem) auto auto var(--pieza-x, 1rem);
+    width: min(21rem, calc(100vw - 1rem));
+    max-height: calc(100dvh - 1rem);
+    margin: 0;
+}
+
+.dialogo-pieza .dialogo-contenido {
+    padding: 1rem;
+}
+
+.dialogo-pieza h2 {
+    margin-bottom: .75rem;
+}
+
+.dialogo-pieza[open]::backdrop {
+    background: rgba(22, 49, 79, .08);
+}
+
+.tabla-scroll.tabla-expediente table {
+    table-layout: fixed;
+    width: 72rem;
+    min-width: 72rem;
+}
+
+.tabla-expediente th:nth-child(1) { width: 11rem; }
+.tabla-expediente th:nth-child(2) { width: 23rem; }
+.tabla-expediente th:nth-child(3) { width: 13rem; }
+.tabla-expediente th:nth-child(4) { width: 13rem; }
+.tabla-expediente th:nth-child(5) { width: 12rem; }
+
+.tabla-scroll.tabla-expediente table:has(td.vacio) {
+    width: 100%;
+    min-width: 0;
+}
+
+.tabla-expediente table:has(td.vacio) thead {
+    display: none;
+}
+
+.bitacora-expediente {
+    display: grid;
+    gap: .4rem;
+    max-height: 12rem;
+    overflow: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--gris-600);
+    font-size: .85rem;
+    overflow-wrap: anywhere;
+}
+
+.detalle-consulta {
+    display: grid;
+    gap: .65rem;
+    margin-top: .8rem;
+    overflow-wrap: anywhere;
+}
+
+.detalle-consulta p,
+.detalle-consulta ul {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+@media (max-width: 480px) {
+    .fila-dinamica {
+        grid-template-columns: minmax(0, 1fr);
+        padding: .65rem;
+        border-radius: var(--radio);
+        background: var(--gris-100);
+    }
+
+    .fila-dinamica .boton {
+        justify-self: end;
+    }
+}
+
+/* Nombre y edad del paciente */
+.paciente-titulo {
+    margin: 0 0 .6rem;
+    color: var(--azul-900);
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.paciente-titulo .skeleton-texto {
+    width: min(12rem, 100%);
+}
+
+/* El diente y su número comparten la primera fila */
+.pieza {
+    grid-template-rows: 2.3rem 1.6rem;
+}
+
+.forma-diente,
+.pieza > span {
+    grid-area: 1 / 1;
+}
+
+.forma-diente {
+    width: 2rem;
+    height: 2.3rem;
+}
+
+.pieza > span {
+    transform: translateY(-.26rem);
+    color: var(--azul-900);
+    font-size: .72rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+/* Desplegable con el mismo patrón que Inventario */
+.tarjeta-panel.cambios-expediente {
+    padding: .9rem 1.3rem;
+}
+
+.cambios-expediente[open] {
+    padding-bottom: 1.3rem;
+}
+
+.cambios-expediente > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .2rem 0;
+    border-radius: 6px;
+    color: var(--azul-700);
+    font-size: .93rem;
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+}
+
+.cambios-expediente > summary::-webkit-details-marker {
+    display: none;
+}
+
+.cambios-expediente > summary::before {
+    content: "";
+    width: .45rem;
+    height: .45rem;
+    border-right: 1.6px solid currentColor;
+    border-bottom: 1.6px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform .2s var(--ease-out);
+}
+
+.cambios-expediente[open] > summary::before {
+    transform: rotate(45deg);
+}
+
+.cambios-expediente .bitacora-expediente {
+    margin-top: 1rem;
+}
+
+.pieza {
+    grid-template-rows: 2.7rem 1.6rem;
+}
+
+.forma-diente {
+    width: 2.35rem;
+    height: 2.7rem;
+}
+
+.pieza > span {
+    transform: translateY(-.3rem);
+}
