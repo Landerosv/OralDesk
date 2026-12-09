@@ -176,6 +176,8 @@ const ICONOS_ACCION = {
   salida: '<path d="M12 15V3m-5 5 5-5 5 5M4 20h16"/>',
   traspaso: '<path d="M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4"/>',
   ajuste: '<path d="M4 8h4m4 0h8M4 16h8m4 0h4"/><circle cx="10" cy="8" r="2"/><circle cx="14" cy="16" r="2"/>',
+  comprobante: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/><path d="M9 8h6M9 12h6"/>',
+  corregir: '<path d="M4 11a8 8 0 1 1 1.5 5"/><path d="M4 5v6h6"/>',
 };
 
 // Botón de ícono con tooltip (lo muestra Tip con data-tip).

@@ -38,7 +38,15 @@
 
       <p id="enlaceReportes" hidden><a href="reportes.html">Reportes</a></p>
       <p id="enlaceUsuarios" hidden><a href="usuarios.html">Usuarios</a></p>
-      <p><a href="sucursales.html">Sucursales</a></p>
+      
+      <div class="desplegable">
+        <button type="button" class="desplegable-btn" aria-expanded="false"
+          aria-haspopup="true" aria-controls="menuClinica">Clínica</button>
+        <div class="desplegable-menu derecha" id="menuClinica">
+          <a href="sucursales.html">Sucursales</a>
+          <a href="horarios.html">Horarios de dentistas</a>
+        </div>
+      </div>
     </nav>
 
     <div class="desplegable">
@@ -254,6 +262,33 @@
         <button type="submit" class="boton primario">Registrar ajuste</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog class="dialogo dialogo-comprobante" id="dialogoComprobante"
+    aria-labelledby="tituloComprobante">
+    <article class="comprobante">
+      <header class="comprobante-cabecera">
+        <p class="comprobante-marca">OralDesk</p>
+        <h2 id="tituloComprobante">Comprobante</h2>
+        <p id="comprobanteFolio"></p>
+      </header>
+
+      <p class="ayuda comprobante-estado" id="comprobanteEstado" role="status" hidden></p>
+
+      <div class="comprobante-cuerpo" id="comprobanteCuerpo" hidden>
+        <p class="comprobante-monto">
+          <span>Monto del movimiento</span>
+          <strong id="comprobanteMonto"></strong>
+        </p>
+        <dl class="comprobante-datos" id="comprobanteDatos"></dl>
+      </div>
+
+      <div class="acciones-dialogo comprobante-acciones">
+        <button type="button" class="boton secundario"
+          data-cerrar="dialogoComprobante" autofocus>Cerrar</button>
+        <button type="button" class="boton primario" id="imprimirComprobante" disabled>Imprimir</button>
+      </div>
+    </article>
   </dialog>
 
   <script src="js/auth.js"></script>

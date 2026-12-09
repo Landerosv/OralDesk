@@ -42,7 +42,15 @@
 
       <p id="enlaceReportes" hidden><a href="reportes.html">Reportes</a></p>
       <p id="enlaceUsuarios" hidden><a href="usuarios.html">Usuarios</a></p>
-      <p><a href="sucursales.html">Sucursales</a></p>
+      
+      <div class="desplegable">
+        <button type="button" class="desplegable-btn" aria-expanded="false"
+          aria-haspopup="true" aria-controls="menuClinica">Clínica</button>
+        <div class="desplegable-menu derecha" id="menuClinica">
+          <a href="sucursales.html">Sucursales</a>
+          <a href="horarios.html">Horarios de dentistas</a>
+        </div>
+      </div>
     </nav>
 
     <div class="desplegable">

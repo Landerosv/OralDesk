@@ -64,17 +64,41 @@ function pintarSemana(franjaNueva) {
   agrupar(franjas).forEach((delDia, i) => {
     const dia = i + 1;
     const fila = dias.insertRow();
+
     const titulo = document.createElement('th');
     titulo.scope = 'row';
     titulo.textContent = DIAS[i];
     fila.append(titulo);
-    const celda = fila.insertCell();
 
-    if (!delDia.length) celda.textContent = 'Sin franjas asignadas';
+    const celda = fila.insertCell();
+    const acciones = fila.insertCell();
+    
+
+    if (puedeEditar) {
+      const agregar = crearBoton('Agregar franja', () => {
+        const s = sucursalElegida();
+        const nueva = {
+          dia,
+          desde: s?.horaApertura || '09:00',
+          hasta: s?.horaCierre || '18:00'
+        };
+        franjas.push(nueva);
+        pintarSemana(nueva);
+      }, 'boton secundario mini agregar-franja');
+
+      agregar.setAttribute('aria-label', 'Agregar franja de ' + DIAS[i]);
+      acciones.append(agregar);
+    }
+
+    if (!delDia.length) {
+      celda.textContent = 'Sin franjas asignadas';
+      return;
+    }
 
     for (const franja of delDia) {
       const bloque = document.createElement('div');
       bloque.className = 'franja';
+
       const desde = controlHora(franja, 'desde', DIAS[i] + ' desde');
       const hasta = controlHora(franja, 'hasta', DIAS[i] + ' hasta');
       bloque.append(desde, 'a', hasta);
@@ -90,22 +114,6 @@ function pintarSemana(franjaNueva) {
       celda.append(bloque);
       if (franja === franjaNueva) desde.firstElementChild.focus();
     }
-
-    if (!puedeEditar) return;
-
-    const agregar = crearBoton('Agregar franja', () => {
-      const s = sucursalElegida();
-      const nueva = {
-        dia,
-        desde: s?.horaApertura || '09:00',
-        hasta: s?.horaCierre || '18:00'
-      };
-      franjas.push(nueva);
-      pintarSemana(nueva);
-    }, 'boton secundario mini agregar-franja');
-
-    agregar.setAttribute('aria-label', 'Agregar franja de ' + DIAS[i]);
-    celda.append(agregar);
   });
 }
 
@@ -301,7 +309,7 @@ for (const select of [dentista, sucursal]) {
 
 async function iniciar() {
   iniciarEncabezado(sesion);
-  Esqueleto.tabla(dias, 7, [{ ancho: 6 }, { ancho: 16 }]);
+  Esqueleto.tabla(dias, 7, [{ ancho: 6 }, { ancho: 16 }, { ancho: 5, grupo: 1 }]);
   Esqueleto.tabla(lista, 5, [{ ancho: 9 }, { ancho: 8 }, { ancho: 14 }, { circulos: 2 }]);
 
   try {

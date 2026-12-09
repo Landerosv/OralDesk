@@ -204,16 +204,91 @@ function celdaConcepto(texto) {
   return recorte;
 }
 
-// Enlace al comprobante con aspecto de botón de ícono
-function enlaceComprobante(m) {
-  const enlace = document.createElement('a');
-  enlace.className = 'icono-btn';
-  enlace.href = 'comprobante.html?paciente=' + encodeURIComponent(idPaciente) + '&id=' + encodeURIComponent(m._id);
-  enlace.dataset.tip = 'Comprobante';
-  enlace.setAttribute('aria-label', 'Ver comprobante ' + m.folio);
-  enlace.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONOS_ACCION.comprobante + '</svg>';
-  return enlace;
+// Comprobante del movimiento
+const dialogoComprobante = $('dialogoComprobante');
+const comprobanteEstado = $('comprobanteEstado');
+const comprobanteCuerpo = $('comprobanteCuerpo');
+const comprobanteDatos = $('comprobanteDatos');
+const imprimirComprobante = $('imprimirComprobante');
+let solicitudComprobante = 0;
+
+function agregarDatoComprobante(etiqueta, valor) {
+  const dt = document.createElement('dt');
+  dt.textContent = etiqueta;
+
+  const dd = document.createElement('dd');
+  dd.textContent = valor ?? '—';
+
+  comprobanteDatos.append(dt, dd);
 }
+
+async function abrirComprobante(movimiento) {
+  if (dialogoComprobante.open) return;
+
+  const solicitud = ++solicitudComprobante;
+  const vigente = () => dialogoComprobante.open && solicitud === solicitudComprobante;
+
+  $('comprobanteFolio').textContent = movimiento.folio || '';
+  $('comprobanteMonto').textContent = '';
+  comprobanteDatos.replaceChildren();
+  comprobanteCuerpo.hidden = true;
+  imprimirComprobante.disabled = true;
+  comprobanteEstado.classList.add('cargando');
+  comprobanteEstado.textContent = 'Cargando comprobante…';
+  comprobanteEstado.hidden = false;
+  dialogoComprobante.showModal();
+
+  try {
+    const url = '/api/cuentas/' + encodeURIComponent(idPaciente)
+      + '/movimientos/' + encodeURIComponent(movimiento._id);
+    const r = await api(url);
+    if (!vigente()) return;
+
+    if (!r.ok) {
+      comprobanteEstado.textContent = mensajeError(r, 'No se pudo cargar el comprobante');
+      return;
+    }
+
+    const { movimiento: m, paciente, saldoActual } = r.datos;
+    $('comprobanteFolio').textContent = m.folio;
+    $('comprobanteMonto').textContent = dinero.format(m.monto);
+
+    agregarDatoComprobante('Tipo', TIPOS[m.tipo] || m.tipo);
+    agregarDatoComprobante('Fecha', fechaHora(m.fecha, m.sucursalId?.zonaHoraria));
+    agregarDatoComprobante('Paciente', [paciente?.nombre, paciente?.apellidos].filter(Boolean).join(' ') || '—');
+    agregarDatoComprobante('Sucursal', m.sucursalId?.nombre);
+    agregarDatoComprobante(m.tipo === 'ajuste' ? 'Motivo' : 'Concepto', m.concepto);
+
+    if (m.tipo === 'pago') {
+      agregarDatoComprobante('Método de pago', METODOS[m.metodo] || m.metodo);
+    }
+
+    if (m.tipo === 'ajuste') {
+      agregarDatoComprobante('Efecto en el saldo', m.sentido === 'aumenta' ? 'Aumenta' : 'Disminuye');
+    }
+
+    agregarDatoComprobante('Saldo después del movimiento', dinero.format(m.saldoDespues));
+    agregarDatoComprobante('Saldo actual', dinero.format(saldoActual));
+
+    if (m.referenciaId?.folio) {
+      agregarDatoComprobante('Corrige el movimiento', m.referenciaId.folio);
+    }
+
+    if (m.registradoPor?.nombre) {
+      agregarDatoComprobante('Registrado por', m.registradoPor.nombre);
+    }
+
+    comprobanteEstado.hidden = true;
+    comprobanteCuerpo.hidden = false;
+    imprimirComprobante.disabled = false;
+  } catch {
+    if (vigente()) comprobanteEstado.textContent = ERROR_RED;
+  } finally {
+    if (vigente()) comprobanteEstado.classList.remove('cargando');
+  }
+}
+
+imprimirComprobante.addEventListener('click', () => window.print());
 
 function crearFila(m) {
   const tr = document.createElement('tr');
@@ -231,7 +306,9 @@ function crearFila(m) {
 
   const acciones = document.createElement('div');
   acciones.className = 'acciones';
-  acciones.appendChild(enlaceComprobante(m));
+  const comprobante = crearBotonIcono('comprobante', 'Comprobante', m.folio, () => abrirComprobante(m));
+  comprobante.setAttribute('aria-haspopup', 'dialog');
+  acciones.appendChild(comprobante);
   // Un cargo o un pago se corrige con un ajuste; los ajustes no se corrigen
   if (m.tipo !== 'ajuste') {
     acciones.appendChild(crearBotonIcono('corregir', 'Corregir', m.tipo + ' ' + m.folio, () => abrirAjuste(m)));

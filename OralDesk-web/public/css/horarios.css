@@ -91,6 +91,38 @@
     gap: .25rem;
 }
 
+.tabla-semana table {
+    min-width: 46rem;
+}
+
+.tabla-semana thead th:first-child {
+    width: 20%;
+}
+
+.tabla-semana thead th:last-child {
+    width: 20%;
+}
+
+
+
+.tabla-semana tbody td:last-child {
+    vertical-align: middle;
+}
+
+.tabla-semana tbody th[scope="row"] {
+    padding-block: .65rem;
+    vertical-align: middle;
+    border-bottom-color: var(--linea);
+    color: var(--azul-900);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.tabla-semana .agregar-franja {
+    margin-top: 0;
+    white-space: nowrap;
+}
+
 @media (max-width: 520px) {
     .filtros-horarios {
         grid-template-columns: minmax(0, 1fr);

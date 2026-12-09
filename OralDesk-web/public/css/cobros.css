@@ -146,3 +146,144 @@
 .correccion .boton.discreto {
     color: var(--alerta-texto);
 }
+
+/* Comprobante del movimiento */
+dialog.dialogo.dialogo-comprobante {
+    width: min(33rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+}
+
+.comprobante-cabecera {
+    padding: 1.2rem 1.5rem;
+    background: var(--azul-900);
+    color: var(--blanco);
+    overflow-wrap: anywhere;
+}
+
+.comprobante-cabecera h2 {
+    margin: .25rem 0;
+    color: inherit;
+    font-size: 1.4rem;
+}
+
+.comprobante-cabecera p {
+    margin: 0;
+}
+
+.comprobante-marca {
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.comprobante-cuerpo,
+.comprobante-estado {
+    margin: 0;
+    padding: 1.15rem 1.5rem;
+}
+
+.comprobante-monto {
+    display: grid;
+    gap: .2rem;
+    margin: 0 0 1rem;
+    padding-bottom: .85rem;
+    border-bottom: 1px dashed var(--gris-300);
+    text-align: center;
+    color: var(--gris-600);
+}
+
+.comprobante-monto strong {
+    color: var(--azul-900);
+    font-size: 1.8rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.comprobante-datos {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: .55rem .85rem;
+    margin: 0;
+    font-size: .9rem;
+    overflow-wrap: anywhere;
+}
+
+.comprobante-datos dt {
+    color: var(--gris-600);
+}
+
+.comprobante-datos dd {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+.comprobante-acciones {
+    margin: 0;
+    padding: .85rem 1.5rem;
+    border-top: 1px dashed var(--gris-300);
+    flex-wrap: wrap;
+}
+
+@media print {
+    body:has(> #dialogoComprobante[open]) > :not(#dialogoComprobante),
+    #dialogoComprobante .comprobante-acciones {
+        display: none !important;
+    }
+
+    dialog.dialogo#dialogoComprobante[open] {
+        position: static;
+        inset: auto;
+        width: 100%;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        opacity: 1;
+        transform: none;
+    }
+
+    #dialogoComprobante::backdrop {
+        display: none;
+    }
+
+    #dialogoComprobante .comprobante-cabecera {
+        background: white;
+        color: black;
+    }
+}
+
+.comprobante-cuerpo,
+.comprobante-estado.cargando {
+    min-height: clamp(15rem, 44dvh, 22rem);
+}
+
+.comprobante-estado.cargando {
+    position: relative;
+    color: transparent;
+}
+
+.comprobante-estado.cargando::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 2.65rem;
+    height: 2.65rem;
+    border: .2rem solid var(--azul-100);
+    border-top-color: var(--azul-700);
+    border-radius: 50%;
+    animation: girar-comprobante .8s linear infinite;
+}
+
+@keyframes girar-comprobante {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .comprobante-estado.cargando::after {
+        animation: none;
+    }
+}
